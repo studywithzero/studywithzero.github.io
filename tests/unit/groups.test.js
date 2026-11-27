@@ -6,9 +6,9 @@ describe("parseInviteCode", () => {
         ["AB23CD45", "AB23CD45"],
         ["ab23cd45", "AB23CD45"],
         ["  AB23 CD45 ", "AB23CD45"],
-        ["https://studymate27.github.io/#/join/AB23CD45", "AB23CD45"],
-        ["https://studymate27.github.io/#/join/ab23cd45/", "AB23CD45"],
-        ["친구가 보낸 링크 https://studymate27.github.io/app/#/join/AB23CD45 눌러줘", "AB23CD45"], // 예전 /app/ 주소도 코드만 뽑아냄
+        ["https://studywithzero.github.io/#/join/AB23CD45", "AB23CD45"],
+        ["https://studywithzero.github.io/#/join/ab23cd45/", "AB23CD45"],
+        ["친구가 보낸 링크 https://studywithzero.github.io/app/#/join/AB23CD45 눌러줘", "AB23CD45"], // 예전 /app/ 주소도 코드만 뽑아냄
     ])("%s → %s", (input, expected) => {
         expect(parseInviteCode(input)).toBe(expected);
     });

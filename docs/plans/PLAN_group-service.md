@@ -304,7 +304,7 @@ UI 코드에는 억지로 커버리지 숫자를 두지 않는다.
 > 진행 방식: Claude가 7~8단계를 끝까지 만들고 직접 검증한 뒤, 9단계에서 사용자가 설정·테스트를 한다.
 
 ### 7단계: legacy 정리 + 기본 주소로 이동
-**목표**: 저장소에 새 서비스만 남기고, 사이트 기본 주소(`https://studymate27.github.io/`)에서 바로 열리게 한다.
+**목표**: 저장소에 새 서비스만 남기고, 사이트 기본 주소(`https://studywithzero.github.io/`)에서 바로 열리게 한다.
 
 **작업**
 - [x] 7.1 `legacy/` 폴더 삭제. 같은 커밋에서 legacy를 불러오는 `tests/unit/legacy-parity.test.js`, `tests/fixtures/legacy-fines.js`도 삭제 (안 지우면 CI의 `npm test`가 깨짐). 점수·벌금 규칙 테스트(`scoring`, `fines` 등)는 그대로 둠
@@ -339,9 +339,11 @@ UI 코드에는 억지로 커버리지 숫자를 두지 않는다.
 
 ### 9단계: 사용자 설정 + 테스트 (사용자가 직접)
 Supabase 접근 토큰이 만료돼서 원격 설정은 Claude가 바꿀 수 없다. 한 번에 2~3단계씩 안내한다.
-- [ ] 9.1 Supabase 대시보드 → Authentication → URL Configuration: Site URL `https://studymate27.github.io/`, Redirect URL `https://studymate27.github.io/**` 추가 (`…/app/**`은 삭제)
+- [ ] 9.1 Supabase 대시보드 → Authentication → URL Configuration: Site URL `https://studywithzero.github.io/`, Redirect URL `https://studywithzero.github.io/**` 추가 (`…/app/**`은 삭제)
 - [ ] 9.2 Google Cloud Console에서 OAuth 클라이언트 생성 (승인된 리디렉션 URI = Supabase의 `https://fkwqaedrqtaohreiweco.supabase.co/auth/v1/callback`) → Supabase Auth → Google에 ID·Secret 등록
   - 2026-11-27: 구글 OAuth는 사용자의 가족 회사 Google Workspace 조직(`crazyupinc.com`) 아래 프로젝트 `studymate`로 만들기로 함 (사용자 결정). 동의 화면은 반드시 **외부(External)** + **게시(프로덕션)**. 나중에 개인 계정으로 옮길 때는 새 OAuth 클라이언트를 만들어 Supabase의 Client ID·Secret만 바꾸면 됨 (기존 사용자 계정·기록 유지)
+  - 2026-11-27: 구글 OAuth 클라이언트 `studymate-web` 생성, 동의 화면 게시(프로덕션), Supabase Google 제공자 켜고 ID·Secret 등록 완료. 게시에 필요해서 개인정보처리방침 페이지(`/privacy.html`) 추가
+- [x] 9.2a 사이트 주소 변경: 27을 빼고 싶다는 요청으로 GitHub 단체 `studywithzero`(사용자 개인 계정 sjlee-cell 소유)를 만들고 저장소 `studywithzero/studywithzero.github.io`로 옮김 → `https://studywithzero.github.io/`. 옛 `studymate27` 계정·사이트는 남아 있음(정리는 나중에, 로컬 원격 이름 `old-studymate27`)
 - [ ] 9.3 예전 30일짜리 Supabase 접근 토큰 삭제 (계정 설정 → Access Tokens)
 - [ ] 9.4 사용자 테스트 체크리스트: 구글 로그인, 카톡에서 초대 링크 열기, 친구 계정으로 가입, 휴대폰에서 장부 조작
 

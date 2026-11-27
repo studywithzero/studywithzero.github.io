@@ -28,7 +28,7 @@ describe("detectInAppBrowser", () => {
 });
 
 describe("externalOpenUrl", () => {
-    const url = "https://studymate27.github.io/#/join/AB23CD45";
+    const url = "https://studywithzero.github.io/#/join/AB23CD45";
 
     it("카카오톡은 외부 브라우저 열기 주소를 쓴다", () => {
         expect(externalOpenUrl({ app: "kakao", os: "ios" }, url))
@@ -37,7 +37,7 @@ describe("externalOpenUrl", () => {
 
     it("안드로이드의 다른 앱은 크롬으로 여는 intent 주소", () => {
         expect(externalOpenUrl({ app: "instagram", os: "android" }, url))
-            .toBe("intent://studymate27.github.io/#/join/AB23CD45#Intent;scheme=https;package=com.android.chrome;end");
+            .toBe("intent://studywithzero.github.io/#/join/AB23CD45#Intent;scheme=https;package=com.android.chrome;end");
     });
 
     it("iOS의 다른 앱은 자동으로 열 방법이 없어 null (안내 문구로 처리)", () => {

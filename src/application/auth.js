@@ -1,7 +1,7 @@
 import { supabase } from "../infrastructure/supabase-client.js";
 import { returnTo } from "./return-to.js";
 
-// 메일·구글 로그인 후 돌아올 주소 (예: https://studymate27.github.io/#/groups)
+// 메일·구글 로그인 후 돌아올 주소 (예: https://studywithzero.github.io/#/groups)
 export function appUrl(hash) {
     return `${window.location.origin}${import.meta.env.BASE_URL}${hash}`;
 }
