@@ -114,7 +114,7 @@ test("방장이 정한 시작 시간이 모든 멤버 장부에 쓰이고, Day O
     await time.pressSequentially("930");
     await time.blur();
     await expect(time).toHaveValue("09:30");
-    await pageA.getByRole("button", { name: "설정 저장" }).click();
+    await pageA.getByRole("button", { name: "Save", exact: true }).click();
     await expect(pageA.getByText("설정을 저장했어요.")).toBeVisible();
 
     await visit(pageB, groupUrl("week"));
@@ -140,7 +140,7 @@ test("방장이 정한 시작 시간이 모든 멤버 장부에 쓰이고, Day O
 test("방장 관리 모드: B는 조회만, A는 B 기록을 고칠 수 있다", async () => {
     await visit(pageA, groupUrl("manage"));
     await pageA.locator("input[name=edit_mode][value=admin_only]").check();
-    await pageA.getByRole("button", { name: "설정 저장" }).click();
+    await pageA.getByRole("button", { name: "Save", exact: true }).click();
     await expect(pageA.getByText("설정을 저장했어요.")).toBeVisible();
 
     await visit(pageB, groupUrl("week"));
@@ -164,7 +164,7 @@ test("상점을 끄면 상점 줄이 사라지고 점수에서 빠진다", async
 
     await visit(pageA, groupUrl("manage"));
     await pageA.locator("input[name=bonus_enabled]").uncheck();
-    await pageA.getByRole("button", { name: "설정 저장" }).click();
+    await pageA.getByRole("button", { name: "Save", exact: true }).click();
     await expect(pageA.getByText("설정을 저장했어요.")).toBeVisible();
 
     await pageB.reload();
@@ -196,7 +196,7 @@ test("방장 2명이면 둘 다 설정을 바꿀 수 있다", async () => {
     await visit(pageB, groupUrl("manage"));
     await expect(pageB.locator("[data-form=settings]")).toBeVisible();
     await pageB.locator("input[name=fine_unit]").fill("1000");
-    await pageB.getByRole("button", { name: "설정 저장" }).click();
+    await pageB.getByRole("button", { name: "Save", exact: true }).click();
     await expect(pageB.getByText("설정을 저장했어요.")).toBeVisible();
 
     await visit(pageA, groupUrl("week"));
@@ -213,7 +213,7 @@ test("방장을 넘기면 이전 방장은 멤버 권한만 가진다", async ()
 
     // A는 이제 규칙을 읽기만 하고, 방장 관리 모드라 기록도 못 고친다
     await expect(pageA.locator("[data-form=settings]")).toHaveCount(0);
-    await expect(pageA.getByText("규칙은 방장이 바꿀 수 있어요.")).toBeVisible();
+    await expect(pageA.getByText("Only admins can change the rules.")).toBeVisible();
     await screens(pageA, "11-manage-member");
     await visit(pageA, groupUrl("week"));
     await expect(mark(pageA, A.id, "study")).toBeDisabled();

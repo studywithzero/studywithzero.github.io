@@ -13,23 +13,23 @@ function settingsSection(group) {
     return `
         <section class="manage-section">
             <form class="auth-form" data-form="settings" novalidate>
-                <label class="auth-field"><span>그룹 이름</span><input name="name" maxlength="40" required value="${escapeHtml(group.name)}"></label>
+                <label class="auth-field"><span>Group name</span><input name="name" maxlength="40" required value="${escapeHtml(group.name)}"></label>
                 <div class="field-row">
-                    <label class="auth-field"><span>최소 공부 시간 (시간)</span><input name="min_study_hours" inputmode="decimal" value="${hoursValue(group.min_study_hours)}"></label>
-                    <label class="auth-field"><span>시작 시간 (모든 멤버 공통)</span><input name="default_start_time" inputmode="numeric" maxlength="5" value="${escapeHtml(String(group.default_start_time).slice(0, 5))}"></label>
+                    <label class="auth-field"><span>Min. study hours</span><input name="min_study_hours" inputmode="decimal" value="${hoursValue(group.min_study_hours)}"></label>
+                    <label class="auth-field"><span>Start time (all members)</span><input name="default_start_time" inputmode="numeric" maxlength="5" value="${escapeHtml(String(group.default_start_time).slice(0, 5))}"></label>
                 </div>
-                <label class="check-field"><input type="checkbox" name="bonus_enabled" ${group.bonus_enabled ? "checked" : ""}> 상점 사용</label>
+                <label class="check-field"><input type="checkbox" name="bonus_enabled" ${group.bonus_enabled ? "checked" : ""}> Use bonus</label>
                 <div class="field-row">
-                    <label class="auth-field"><span>상점 기준 (시간 이상)</span><input name="bonus_hours" inputmode="decimal" value="${hoursValue(group.bonus_hours)}"></label>
-                    <label class="auth-field"><span>벌금 단위 (원/점)</span><input name="fine_unit" inputmode="numeric" value="${group.fine_unit}"></label>
+                    <label class="auth-field"><span>Bonus at (hours or more)</span><input name="bonus_hours" inputmode="decimal" value="${hoursValue(group.bonus_hours)}"></label>
+                    <label class="auth-field"><span>Fine per point</span><span class="money-input"><span aria-hidden="true">₩</span><input name="fine_unit" inputmode="numeric" value="${group.fine_unit}"></span></label>
                 </div>
                 <fieldset class="choice-field">
-                    <legend>기록 권한</legend>
-                    <label><input type="radio" name="edit_mode" value="self" ${group.edit_mode === "self" ? "checked" : ""}> 자율 – 각자 자기 기록을 체크해요 (방장은 모두 가능)</label>
-                    <label><input type="radio" name="edit_mode" value="admin_only" ${group.edit_mode === "admin_only" ? "checked" : ""}> 방장 관리 – 방장만 체크할 수 있어요</label>
+                    <legend>Who can check</legend>
+                    <label><input type="radio" name="edit_mode" value="self" ${group.edit_mode === "self" ? "checked" : ""}> Everyone – each member checks their own (admins can check all)</label>
+                    <label><input type="radio" name="edit_mode" value="admin_only" ${group.edit_mode === "admin_only" ? "checked" : ""}> Admins only – only admins can check</label>
                 </fieldset>
                 <p class="auth-error" role="alert"></p>
-                <button type="submit" class="auth-button is-primary">설정 저장</button>
+                <button type="submit" class="auth-button is-primary">Save</button>
             </form>
         </section>`;
 }
@@ -37,15 +37,15 @@ function settingsSection(group) {
 function rulesReadonly(group) {
     return `
         <section class="manage-section">
-            <h3 class="auth-subtitle">규칙</h3>
+            <h3 class="auth-subtitle">Rules</h3>
             <dl class="account-info">
-                <dt>최소 공부 시간</dt><dd>${hoursValue(group.min_study_hours)}시간</dd>
-                <dt>상점</dt><dd>${group.bonus_enabled ? `${hoursValue(group.bonus_hours)}시간 이상` : "사용 안 함"}</dd>
-                <dt>벌금 단위</dt><dd>₩${Number(group.fine_unit).toLocaleString()}/점</dd>
-                <dt>시작 시간</dt><dd>${escapeHtml(String(group.default_start_time).slice(0, 5))}</dd>
-                <dt>기록 권한</dt><dd>${group.edit_mode === "self" ? "자율 (각자 자기 기록)" : "방장 관리 (방장만)"}</dd>
+                <dt>Min. study hours</dt><dd>${hoursValue(group.min_study_hours)}h</dd>
+                <dt>Bonus</dt><dd>${group.bonus_enabled ? `${hoursValue(group.bonus_hours)}h or more` : "Off"}</dd>
+                <dt>Fine per point</dt><dd>₩${Number(group.fine_unit).toLocaleString()}</dd>
+                <dt>Start time</dt><dd>${escapeHtml(String(group.default_start_time).slice(0, 5))}</dd>
+                <dt>Who can check</dt><dd>${group.edit_mode === "self" ? "Everyone (own records)" : "Admins only"}</dd>
             </dl>
-            <p class="auth-note">규칙은 방장이 바꿀 수 있어요.</p>
+            <p class="auth-note">Only admins can change the rules.</p>
         </section>`;
 }
 

@@ -843,3 +843,21 @@ body.is-landing .study-main { padding: 0 !important; }
         border-right: 0 !important;
     }
 }
+
+/* 금액 입력 칸 앞에 ₩ 표시 */
+.money-input {
+    position: relative;
+    display: block;
+}
+.money-input > span {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+}
+.money-input > input {
+    width: 100%;
+    padding-left: 28px !important;
+}
