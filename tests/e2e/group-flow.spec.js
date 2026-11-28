@@ -35,6 +35,9 @@ test("첫 화면 로고 → 로그인하여 시작하기 → 처음 로그인하
     await loginOnScreen(pageA, A);
     await expect(pageA.getByText("아직 들어간 그룹이 없어요.")).toBeVisible();
     await screens(pageA, "02-groups-empty");
+    // 왼쪽 위 이름은 로고 첫 화면이 아니라 내 그룹(홈)으로 간다
+    await pageA.locator(".study-title-link").click();
+    await expect(pageA.getByRole("heading", { name: "내 그룹" })).toBeVisible();
 });
 
 test("A가 그룹을 만들면 관리 탭에서 초대 링크를 받는다", async () => {
@@ -255,4 +258,10 @@ test("내 계정 화면", async () => {
     await visit(pageB, "/#/account");
     await expect(pageB.getByText(B.email)).toBeVisible();
     await screens(pageB, "13-account");
+});
+
+test("로그아웃하면 로고 첫 화면으로 돌아간다", async () => {
+    await pageB.getByRole("button", { name: "로그아웃" }).click();
+    await expect(pageB.getByRole("heading", { name: "Study With Zero" })).toBeVisible();
+    await expect(pageB.getByRole("link", { name: "→ 로그인하여 시작하기" })).toBeVisible();
 });

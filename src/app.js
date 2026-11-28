@@ -96,7 +96,7 @@ async function boot() {
             setTimeout(() => navigate("#/reset"), 0);
         } else if (changed) {
             // 콜백 안에서 Supabase를 다시 부르면 교착이 생길 수 있어 다음 틱으로 미룬다
-            setTimeout(() => navigate(nextSession ? (window.location.hash || "#/") : "#/login",
+            setTimeout(() => navigate(nextSession ? (window.location.hash || "#/") : "#/",
                 nextSession ? "" : "로그아웃했어요."), 0);
         }
     });

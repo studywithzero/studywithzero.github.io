@@ -110,7 +110,6 @@ export function landingView(container) {
     render(container, `
         <section class="landing">
             <h1 class="landing-logo">Study With Zero</h1>
-            <p class="landing-lead">친구들과 함께 쓰는 공부 벌점 장부</p>
             <a class="landing-start" href="#/login">→ 로그인하여 시작하기</a>
         </section>`);
 }

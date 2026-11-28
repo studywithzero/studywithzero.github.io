@@ -737,11 +737,6 @@ body.is-landing .study-header { display: none; }
     line-height: 1.1;
     color: var(--ink);
 }
-.landing-lead {
-    margin: 0;
-    font-size: 15px;
-    color: #6b6b6b;
-}
 .landing-start {
     margin-top: 28px;
     font-size: 16px;
