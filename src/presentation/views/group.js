@@ -2,7 +2,6 @@ import { errorMessage } from "../../application/errors.js";
 import { upcomingDdays } from "../../application/groups.js";
 import * as repo from "../../infrastructure/groups-repo.js";
 import { escapeHtml, render } from "../dom.js";
-import { editRule } from "../rule-editor.js";
 import { showToast } from "../toast.js";
 import { manageTab } from "./manage.js";
 import { weekTab } from "./week.js";
@@ -19,10 +18,8 @@ function fillHeader(group, isAdmin, tab) {
         <div class="study-chip">${escapeHtml(d.label)}: <span>${escapeHtml(d.text)}</span></div>`).join("");
 
     const manageUrl = `#/g/${escapeHtml(group.id)}/manage`;
-    // 방장: 칩을 누르면 그 값만 고치는 작은 창 (연필은 글자 앞)
-    const rule = (field, label, value) => isAdmin
-        ? `<button type="button" class="rulebar-setting-button" data-rule="${field}"><i class="fa-solid fa-pen" aria-hidden="true"></i> ${label}: ${value}</button>`
-        : `<span class="rulebar-setting-button is-static">${label}: ${value}</span>`;
+    // 규칙 칩은 보기만 (고치는 건 그룹 관리에서)
+    const rule = (field, label, value) => `<span class="rulebar-setting-button is-static">${label}: ${value}</span>`;
     const rulebar = document.getElementById("header-rulebar");
     rulebar.innerHTML = `
         <p>
@@ -34,7 +31,7 @@ function fillHeader(group, isAdmin, tab) {
             ${rule("day_off_limit", "Day Off", Number.isInteger(group.day_off_limit) ? `주 ${group.day_off_limit}번` : "제한 없음")}
             ${group.edit_mode === "admin_only" ? `<span class="rulebar-setting-button is-static">방장만 기록</span>` : ""}
             ${tab === "manage"
-                ? `<a class="rulebar-setting-button rulebar-manage" href="#/g/${escapeHtml(group.id)}/week">‹ 장부로</a>`
+                ? `<a class="rulebar-setting-button rulebar-manage is-active" href="#/g/${escapeHtml(group.id)}/week" aria-current="page" title="다시 누르면 장부로"><i class="fa-solid fa-gear" aria-hidden="true"></i> 그룹 관리</a>`
                 : `<a class="rulebar-setting-button rulebar-manage" href="${manageUrl}"><i class="fa-solid fa-gear" aria-hidden="true"></i> 그룹 관리</a>`}
         </p>`;
     rulebar.hidden = false;
@@ -68,8 +65,6 @@ export async function groupView(container, { session, params, flash, navigate })
             await groupView(container, { session, params, flash: "", navigate });
             if (message) showToast(message);
         };
-        rulebar.querySelectorAll("[data-rule]").forEach(button =>
-            button.addEventListener("click", () => editRule(group, button.dataset.rule, refresh)));
         const context = { group, members, me: { userId: session.user.id, role: myRole }, refresh, navigate };
 
         if (params.tab === "manage") manageTab(body, context);

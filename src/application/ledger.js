@@ -14,6 +14,11 @@ export function nextCheckValue(value) {
     return null;
 }
 
+/** 상점 칸: 빈칸 ↔ ○ 두 가지만 (X 없음. 예전에 X로 저장된 값도 빈칸으로 본다) */
+export function nextBonusValue(current) {
+    return current === true ? null : true;
+}
+
 /** DB의 can_edit_member와 같은 규칙 – 화면에서 버튼을 잠그는 용도 (실제 차단은 DB가 함) */
 export function canEditMember(group, me, targetUserId) {
     if (me.role === "admin") return true;

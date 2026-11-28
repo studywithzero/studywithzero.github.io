@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildLedger, canEditMember, nextCheckValue, toDateKey, weekDays } from "../../src/application/ledger.js";
+import { buildLedger, canEditMember, nextBonusValue, nextCheckValue, toDateKey, weekDays } from "../../src/application/ledger.js";
 
 const MON = new Date(2026, 9, 5); // 2026-10-05(월)
 const group = { id: "g", edit_mode: "self", bonus_enabled: true, fine_unit: 500, default_start_time: "08:40:00" };
@@ -15,6 +15,14 @@ describe("nextCheckValue", () => {
         expect(nextCheckValue(null)).toBe(true);
         expect(nextCheckValue(true)).toBe(false);
         expect(nextCheckValue(false)).toBe(null);
+    });
+});
+
+describe("nextBonusValue", () => {
+    it("상점은 빈칸 ↔ ○ 만 (X 없음)", () => {
+        expect(nextBonusValue(null)).toBe(true);
+        expect(nextBonusValue(true)).toBe(null);
+        expect(nextBonusValue(false)).toBe(true);
     });
 });
 

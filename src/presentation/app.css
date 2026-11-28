@@ -1002,3 +1002,10 @@ label.setting-row:hover {
     font-size: 14px;
 }
 
+
+/* 그룹 관리 화면에 있을 때: 눌린 상태처럼 회색 (다시 누르면 장부로) */
+.rulebar-setting-button.rulebar-manage.is-active {
+    background: var(--grid);
+    border-color: var(--faint);
+    color: var(--muted);
+}

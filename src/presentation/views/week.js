@@ -1,6 +1,6 @@
 // 주간 장부 탭 – 멤버 카드, 체크 토글, Day Off (시작 시간은 방장이 관리 탭에서 그룹 전체로 정한다)
 import { errorMessage } from "../../application/errors.js";
-import { buildLedger, nextCheckValue, toDateKey } from "../../application/ledger.js";
+import { buildLedger, nextBonusValue, nextCheckValue, toDateKey } from "../../application/ledger.js";
 import { mondayOf } from "../../domain/dates.js";
 import * as repo from "../../infrastructure/ledger-repo.js";
 import { escapeHtml } from "../dom.js";
@@ -17,7 +17,8 @@ function formatHours(value) {
     return `${Number.isInteger(n) ? n : n.toFixed(1)}h`;
 }
 
-function markButton(row, dayIndex, kind, value, day) {
+function markButton(row, dayIndex, kind, rawValue, day) {
+    const value = kind === "bonus" && rawValue === false ? null : rawValue; // 상점은 ○ 또는 빈칸만
     const locked = !row.canEdit || day.isFuture || day.isOff;
     const state = day.isOff ? "is-off" : day.isFuture ? "is-locked" : value === true ? "is-on" : value === false ? "is-fail" : "is-empty";
     const text = day.isOff ? "OFF" : day.isFuture ? "" : value === true ? "○" : value === false ? "X" : "";
@@ -151,7 +152,8 @@ export async function weekTab(body, { group, members, me }) {
             const dayIndex = Number(button.dataset.day);
             const day = row.days[dayIndex];
             const field = FIELD_OF_ROW[button.dataset.kind];
-            const next = nextCheckValue(day[button.dataset.kind]);
+            const kind = button.dataset.kind;
+            const next = kind === "bonus" ? nextBonusValue(day.bonus) : nextCheckValue(day[kind]);
             await optimistic(
                 () => upsertLocalRecord(userId, day.key, { [field]: next }),
                 () => repo.setDayValue(group.id, userId, day.key, field, next),

@@ -143,28 +143,17 @@ test("방장이 정한 시작 시간이 모든 멤버 장부에 쓰이고, Day O
     await expect(mark(pageB, B.id, "study", offDay)).toHaveText("OFF");
 });
 
-test("방장이 규칙 칩을 누르면 그 값만 고치는 작은 창이 뜬다 (예전 사이트처럼)", async () => {
+test("규칙 칩은 보기만 하고, 고치는 건 그룹 관리에서", async () => {
     await visit(pageA, groupUrl("week"));
-    const chip = pageA.locator("#header-rulebar [data-rule=default_start_time]");
-    await expect(chip.locator("i.fa-pen")).toHaveCount(1);
-    expect(await chip.evaluate(el => el.firstElementChild?.classList.contains("fa-pen"))).toBe(true); // 연필이 글자 앞
-    await chip.click();
-    const dialog = pageA.getByRole("dialog", { name: "시작 시간" });
-    await expect(dialog).toBeVisible();
-    await expect(pageA).toHaveURL(/\/week$/); // 관리 화면으로 넘어가지 않음
-    const input = dialog.locator("[data-rule-input]");
-    await input.fill("");
-    await input.pressSequentially("1000");
-    await expect(input).toHaveValue("10:00");
-    await screens(pageA, "07-rule-modal");
-    await dialog.locator("[data-ok]").click();
-    await expect(pageA.getByText("시작 시간을 바꿨어요.")).toBeVisible();
+    await expect(pageA.locator("#header-rulebar [data-rule], #header-rulebar .fa-pen")).toHaveCount(0);
+    await pageA.locator("#header-rulebar .rulebar-manage").click();
+    await expect(pageA).toHaveURL(/\/manage$/);
+    await expect(pageA.locator("#header-rulebar .rulebar-manage.is-active")).toBeVisible(); // 눌린 상태(회색)
+    await editSetting(pageA, "default_start_time", "1000", { typed: true, expectValue: "10:00", done: "시작 시간을 바꿨어요." });
     await expect(pageA.locator("#header-rulebar")).toContainText("시작: 10:00");
-
-    // 멤버에게는 연필 없이 보기만
-    await visit(pageB, groupUrl("week"));
-    await expect(pageB.locator("#header-rulebar [data-rule]")).toHaveCount(0);
-    await expect(pageB.locator("#header-rulebar")).toContainText("시작: 10:00");
+    await screens(pageA, "07-rule-chips");
+    await pageA.locator("#header-rulebar .rulebar-manage").click(); // 다시 누르면 장부로
+    await expect(pageA).toHaveURL(/\/week$/);
 });
 
 test("기상 시간을 켜면 기상 줄이 생기고, Day Off는 주당 횟수만큼만 고를 수 있다", async () => {
@@ -212,6 +201,11 @@ test("방장 관리 모드: B는 조회만, A는 B 기록을 고칠 수 있다",
     await screens(pageB, "08-week-member-readonly");
 
     await visit(pageA, groupUrl("week"));
+    await mark(pageA, B.id, "bonus").click();
+    await expect(mark(pageA, B.id, "bonus")).toHaveText("○");
+    // 상점은 ○ ↔ 빈칸만: 한 번 더 누르면 X가 아니라 빈칸, 다시 누르면 ○
+    await mark(pageA, B.id, "bonus").click();
+    await expect(mark(pageA, B.id, "bonus")).toHaveText("");
     await mark(pageA, B.id, "bonus").click();
     await expect(mark(pageA, B.id, "bonus")).toHaveText("○");
     await pageA.waitForTimeout(500);
