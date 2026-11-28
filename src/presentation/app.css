@@ -672,10 +672,11 @@ body.is-landing .study-header { display: none; }
 .landing-logo {
     /* 임시 로고 자리: 작은 둥근 사각형 안에 LOGO (로고가 정해지면 교체) */
     margin: 0;
-    padding: 10px 18px;
-    border: 1px solid var(--faint);
-    border-radius: 12px;
-    font-size: 20px;
+    padding: 30px 54px;
+    border: 2px solid var(--faint);
+    border-radius: 36px;
+    font-size: 60px;
+    line-height: 1;
     font-weight: 600;
     letter-spacing: 0.04em;
     color: var(--ink);
