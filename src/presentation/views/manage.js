@@ -20,11 +20,13 @@ function settingRow(field, label, value, editable, { sub = false } = {}) {
 
 // 켜고 끌 수 있는 줄: 맨 왼쪽 스위치 · 이름 · 오른쪽 값(누르면 작은 창). 필수 항목은 스위치 자리만 비워 맞춘다.
 // toggle: 켜고 끄는 칸 이름(null이면 필수), field: 값을 고치는 칸 이름(null이면 값 없음 – 공부 인증)
-function ruleRow({ toggle, on = true, field, label, name = label, value, editable }) {
-    // name: 화면 읽기용 이름 (label에 아이콘이 들어가도 깨지지 않게 글자만)
-    const sw = toggle
-        ? `<input type="checkbox" class="switch is-small" data-toggle="${toggle}" ${on ? "checked" : ""} ${editable ? "" : "disabled"} aria-label="${escapeHtml(name)} 사용">`
-        : `<span class="switch-spacer" aria-hidden="true"></span>`;
+function ruleRow({ toggle, locked = false, on = true, field, label, name = label, value, editable }) {
+    // name: 화면 읽기용 이름. locked: 항상 켜져 있는 필수 항목 (끄려 하면 안내만)
+    const sw = locked
+        ? `<input type="checkbox" class="switch is-small is-locked" data-locked="${escapeHtml(name)}" checked ${editable ? "" : "disabled"} aria-label="${escapeHtml(name)} (항상 사용)">`
+        : toggle
+            ? `<input type="checkbox" class="switch is-small" data-toggle="${toggle}" ${on ? "checked" : ""} ${editable ? "" : "disabled"} aria-label="${escapeHtml(name)} 사용">`
+            : `<span class="switch-spacer" aria-hidden="true"></span>`;
     const shown = on ? value : "사용 안 함";
     const body = field && editable && on
         ? `<button type="button" class="setting-main" data-edit="${field}"><span class="setting-label">${label}</span><span class="setting-value">${escapeHtml(shown)} ${CHEVRON}</span></button>`
@@ -45,9 +47,9 @@ function rulesSection(group, isAdmin) {
         <section class="manage-section">
             <h3 class="auth-subtitle">벌점 <span class="auth-note">지키지 못하면 −1</span></h3>
             <div class="settings-list">
-                ${ruleRow({ field: "min_study_hours", label: "최소 공부 시간 (필수)", value: hoursText(group.min_study_hours), editable: isAdmin })}
+                ${ruleRow({ locked: true, field: "min_study_hours", label: "최소 공부 시간", value: hoursText(group.min_study_hours), editable: isAdmin })}
                 ${ruleRow({ toggle: "start_enabled", on: group.start_enabled !== false, field: "default_start_time", label: "공부 시작 시간", value: time(group.default_start_time), editable: isAdmin })}
-                ${ruleRow({ toggle: "wake_enabled", on: group.wake_enabled === true, field: "wake_time", label: `기상 <i class="fa-regular fa-sun" aria-hidden="true"></i>`, name: "기상", value: time(group.wake_time), editable: isAdmin })}
+                ${ruleRow({ toggle: "wake_enabled", on: group.wake_enabled === true, field: "wake_time", label: "기상", value: time(group.wake_time), editable: isAdmin })}
                 ${ruleRow({ toggle: "cert_enabled", on: group.cert_enabled === true, field: null, label: "공부 인증", value: "", editable: isAdmin })}
             </div>
         </section>
@@ -147,6 +149,13 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
     // 설정 줄: 누르면 작은 창, 스위치는 바로 저장
     for (const row of body.querySelectorAll("[data-edit]")) {
         row.addEventListener("click", () => editRule(group, row.dataset.edit, refresh));
+    }
+    // 필수 항목 스위치: 끄려 하면 되돌리고 안내
+    for (const locked of body.querySelectorAll("[data-locked]")) {
+        locked.addEventListener("change", () => {
+            locked.checked = true;
+            showToast(`${locked.dataset.locked}은 끌 수 없어요.`);
+        });
     }
     for (const toggle of body.querySelectorAll("[data-toggle]")) {
         toggle.addEventListener("change", () => toggleRule(group, toggle.dataset.toggle, toggle.checked, refresh));
