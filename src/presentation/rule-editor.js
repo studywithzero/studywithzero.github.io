@@ -18,7 +18,7 @@ export const RULE_EDITORS = {
     min_study_hours: { title: "최소 공부 시간", done: "최소 공부 시간을 바꿨어요.", unit: "시간 이상", mode: "numeric", max: 2, isHours: true, value: g => hours(g.min_study_hours) },
     bonus_hours: { title: "상점 공부 시간", done: "상점 공부 시간을 바꿨어요.", unit: "시간 이상", mode: "numeric", max: 2, isHours: true, value: g => hours(g.bonus_hours) },
     fine_unit: { title: "상벌금 단위", done: "상벌금 단위를 바꿨어요.", unit: "원 / 점", mode: "numeric", max: 9, wide: true, value: g => String(g.fine_unit) },
-    day_off_limit: { title: "Day Off 주당 횟수", done: "Day Off 횟수를 바꿨어요.", unit: "번 / 주 (비우면 제한 없음)", mode: "numeric", max: 1, value: g => (Number.isInteger(g.day_off_limit) ? String(g.day_off_limit) : "") },
+    day_off_limit: { title: "Day Off 주당 횟수", done: "Day Off 횟수를 바꿨어요.", unit: "번 / 주", mode: "numeric", max: 1, value: g => (Number.isInteger(g.day_off_limit) ? String(g.day_off_limit) : "") },
 };
 
 const EDIT_MODES = [
