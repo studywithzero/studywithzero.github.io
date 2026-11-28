@@ -1,4 +1,5 @@
 import "./styles.css";
+import { hideSplash } from "./presentation/splash.js";
 import { getSession, onAuthChange } from "./application/auth.js";
 import { parseRoute, resolveNavigation } from "./application/navigation.js";
 import { returnTo } from "./application/return-to.js";
@@ -102,6 +103,6 @@ async function boot() {
     route();
 }
 
-boot().catch(error => {
+boot().finally(hideSplash).catch(error => {
     container.innerHTML = `<p class="auth-lead">문제가 생겼어요: ${escapeHtml(error.message)}</p>`;
 });
