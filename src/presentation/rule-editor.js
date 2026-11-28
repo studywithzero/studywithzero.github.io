@@ -1,7 +1,7 @@
 // 그룹 규칙 하나를 고치는 작은 창 (예전 사이트의 시간·상점·벌금 창과 같은 모양).
 // 머리글 규칙 칩과 그룹 관리 화면의 설정 줄이 같이 쓴다.
 import { errorMessage } from "../application/errors.js";
-import { parseRuleValue } from "../application/settings-form.js";
+import { finishHours, parseRuleValue, typeHours } from "../application/settings-form.js";
 import { formatTimeTyping } from "../domain/time-input.js";
 import * as repo from "../infrastructure/groups-repo.js";
 import { escapeHtml } from "./dom.js";
@@ -15,8 +15,8 @@ export const RULE_EDITORS = {
     name: { title: "그룹 이름", done: "그룹 이름을 바꿨어요.", unit: "", mode: "text", max: 40, wide: true, value: g => g.name },
     default_start_time: { title: "공부 시작 시간", done: "공부 시작 시간을 바꿨어요.", unit: "", mode: "numeric", max: 5, isTime: true, value: g => time(g.default_start_time) },
     wake_time: { title: "기상 시간", done: "기상 시간을 바꿨어요.", unit: "", mode: "numeric", max: 5, isTime: true, value: g => time(g.wake_time) },
-    min_study_hours: { title: "최소 공부 시간", done: "최소 공부 시간을 바꿨어요.", unit: "시간 이상", mode: "decimal", max: 4, value: g => hours(g.min_study_hours) },
-    bonus_hours: { title: "상점 공부 시간", done: "상점 공부 시간을 바꿨어요.", unit: "시간 이상", mode: "decimal", max: 4, value: g => hours(g.bonus_hours) },
+    min_study_hours: { title: "최소 공부 시간", done: "최소 공부 시간을 바꿨어요.", unit: "시간 이상", mode: "numeric", max: 2, isHours: true, value: g => hours(g.min_study_hours) },
+    bonus_hours: { title: "상점 공부 시간", done: "상점 공부 시간을 바꿨어요.", unit: "시간 이상", mode: "numeric", max: 2, isHours: true, value: g => hours(g.bonus_hours) },
     fine_unit: { title: "상벌금 단위", done: "상벌금 단위를 바꿨어요.", unit: "원 / 점", mode: "numeric", max: 9, wide: true, value: g => String(g.fine_unit) },
     day_off_limit: { title: "Day Off 주당 횟수", done: "Day Off 횟수를 바꿨어요.", unit: "번 / 주 (비우면 제한 없음)", mode: "numeric", max: 1, value: g => (Number.isInteger(g.day_off_limit) ? String(g.day_off_limit) : "") },
 };
@@ -37,10 +37,15 @@ function askText(group, field) {
                     autocomplete="off" maxlength="${editor.max}" value="${escapeHtml(editor.value(group))}">
                 ${editor.unit ? `<span>${editor.unit}</span>` : ""}
             </div>`,
-        read: panel => panel.querySelector("[data-rule-input]").value,
+        read: panel => {
+            const value = panel.querySelector("[data-rule-input]").value;
+            return editor.isHours ? finishHours(value) : value;
+        },
         onOpen: panel => {
             const input = panel.querySelector("[data-rule-input]");
             if (editor.isTime) input.addEventListener("input", () => { input.value = formatTimeTyping(input.value); });
+            // 시간(1~24): 숫자만, 24를 넘게 쓰면 바로 24로
+            if (editor.isHours) input.addEventListener("input", () => { input.value = typeHours(input.value); });
             input.addEventListener("keydown", event => { if (event.key === "Enter") panel.querySelector("[data-ok]").click(); });
             input.focus();
             input.select();

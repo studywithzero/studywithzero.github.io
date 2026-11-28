@@ -70,3 +70,16 @@ export function parseRuleValue(field, raw) {
     }
     return fail("바꿀 수 없는 항목이에요.");
 }
+
+/** 시간 칸 입력 정리: 숫자만, 24를 넘으면 24 (예: "3a" → "3", "30" → "24") */
+export function typeHours(value) {
+    const digits = String(value ?? "").replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 2);
+    if (digits === "") return "";
+    return String(Math.min(24, Number(digits)));
+}
+
+/** 확인 누를 때 시간 칸 값: 1~24 사이로 (비었거나 0이면 1) */
+export function finishHours(value) {
+    const n = Number(typeHours(value));
+    return String(Math.min(24, Math.max(1, n || 1)));
+}

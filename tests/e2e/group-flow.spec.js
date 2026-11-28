@@ -151,6 +151,13 @@ test("규칙 칩은 보기만 하고, 고치는 건 그룹 관리에서", async 
     await expect(pageA.locator("#header-rulebar .rulebar-manage.is-active")).toBeVisible(); // 눌린 상태(회색)
     await editSetting(pageA, "default_start_time", "1000", { typed: true, expectValue: "10:00", done: "시작 시간을 바꿨어요." });
     await expect(pageA.locator("#header-rulebar")).toContainText("시작: 10:00");
+    // 시간 칸은 숫자만, 24를 넘게 쓰면 24로
+    await pageA.locator("[data-edit=min_study_hours]").click();
+    const hours = pageA.locator("[data-rule-input]");
+    await hours.fill("");
+    await hours.pressSequentially("3a0");
+    await expect(hours).toHaveValue("24");
+    await pageA.locator(".study-modal [data-cancel]").click();
     await screens(pageA, "07-rule-chips");
     await pageA.locator("#header-rulebar .rulebar-manage").click(); // 다시 누르면 장부로
     await expect(pageA).toHaveURL(/\/week$/);

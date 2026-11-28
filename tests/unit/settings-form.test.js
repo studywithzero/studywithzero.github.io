@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseRuleValue, parseSettingsForm } from "../../src/application/settings-form.js";
+import { finishHours, parseRuleValue, parseSettingsForm, typeHours } from "../../src/application/settings-form.js";
 
 const form = values => new Map(Object.entries({
     name: "수능 스터디", min_study_hours: "3", bonus_enabled: "on", bonus_hours: "7",
@@ -58,5 +58,17 @@ describe("parseRuleValue (규칙 칩 하나만 고치기)", () => {
         ["day_off_limit", "8", "Day Off 횟수는 0~7번으로 입력해 주세요. 제한이 없으면 비워 두세요."],
     ])("%s = %j → 오류", (field, raw, message) => {
         expect(() => parseRuleValue(field, raw)).toThrow(expect.objectContaining({ userMessage: message }));
+    });
+});
+
+describe("시간 칸 입력 (1~24 숫자만)", () => {
+    it.each([["3", "3"], ["3a", "3"], ["2.5", "24"], ["24", "24"], ["25", "24"], ["99", "24"], ["007", "7"], ["", ""]])("입력 %j → %j", (typed, shown) => {
+        expect(typeHours(typed)).toBe(shown);
+    });
+
+    it("확인할 때 비었거나 0이면 1", () => {
+        expect(finishHours("")).toBe("1");
+        expect(finishHours("0")).toBe("1");
+        expect(finishHours("12")).toBe("12");
     });
 });
