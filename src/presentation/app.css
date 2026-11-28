@@ -1009,3 +1009,29 @@ label.setting-row:hover {
     border-color: var(--faint);
     color: var(--muted);
 }
+
+/* 규칙 칩 글씨는 보통 굵기로 (예전 600은 너무 굵어 보임) */
+.rulebar-setting-button {
+    font-weight: 400 !important;
+}
+
+/* 상단바 글씨를 조금 크게 (제목 18→20, 칩·버튼 10→12) */
+.study-title {
+    font-size: 20px !important;
+}
+.study-chip,
+.study-chip span,
+.study-chip-button,
+.study-chip-button span,
+#account-link,
+#account-link span {
+    font-size: 12px !important;
+}
+.study-rulebar p,
+.rulebar-setting-button {
+    font-size: 12px !important;
+}
+.rulebar-setting-button {
+    min-height: 26px;
+    padding: 3px 9px !important;
+}
