@@ -2,7 +2,7 @@
 // 머리글 규칙 칩과 그룹 관리 화면의 설정 줄이 같이 쓴다.
 import { errorMessage } from "../application/errors.js";
 import { finishHours, parseRuleValue, typeHours } from "../application/settings-form.js";
-import { formatTimeTyping } from "../domain/time-input.js";
+import { finishClockPart, typeClockPart } from "../domain/time-input.js";
 import * as repo from "../infrastructure/groups-repo.js";
 import { escapeHtml } from "./dom.js";
 import { openModal } from "./modals.js";
@@ -27,6 +27,40 @@ const EDIT_MODES = [
 ];
 export const editModeLabel = mode => (mode === "admin_only" ? "관리 모드" : "자유 모드");
 
+// 시각(공부 시작·기상): 시 칸과 분 칸을 따로. 시 두 자리를 쓰면 분 칸으로 넘어간다
+function askClock(group, field) {
+    const editor = RULE_EDITORS[field];
+    const [hh, mm] = editor.value(group).split(":");
+    return openModal({
+        title: editor.title,
+        body: `
+            <div class="setting-picker-row clock-picker">
+                <input class="setting-number-input is-clock" data-hh inputmode="numeric" autocomplete="off" maxlength="2" value="${escapeHtml(hh)}" aria-label="시">
+                <span class="clock-colon">:</span>
+                <input class="setting-number-input is-clock" data-mm inputmode="numeric" autocomplete="off" maxlength="2" value="${escapeHtml(mm)}" aria-label="분">
+            </div>`,
+        read: panel => `${finishClockPart(panel.querySelector("[data-hh]").value, 23)}:${finishClockPart(panel.querySelector("[data-mm]").value, 59)}`,
+        onOpen: panel => {
+            const hour = panel.querySelector("[data-hh]");
+            const minute = panel.querySelector("[data-mm]");
+            hour.addEventListener("input", () => {
+                hour.value = typeClockPart(hour.value, 23);
+                if (hour.value.length === 2) { minute.focus(); minute.select(); }
+            });
+            minute.addEventListener("input", () => { minute.value = typeClockPart(minute.value, 59); });
+            for (const input of [hour, minute]) {
+                input.addEventListener("focus", () => input.select());
+                input.addEventListener("keydown", event => { if (event.key === "Enter") panel.querySelector("[data-ok]").click(); });
+            }
+            minute.addEventListener("keydown", event => {
+                if (event.key === "Backspace" && minute.value === "") hour.focus();
+            });
+            hour.focus();
+            hour.select();
+        },
+    });
+}
+
 function askText(group, field) {
     const editor = RULE_EDITORS[field];
     return openModal({
@@ -43,7 +77,6 @@ function askText(group, field) {
         },
         onOpen: panel => {
             const input = panel.querySelector("[data-rule-input]");
-            if (editor.isTime) input.addEventListener("input", () => { input.value = formatTimeTyping(input.value); });
             // 시간(1~24): 숫자만, 24를 넘게 쓰면 바로 24로
             if (editor.isHours) input.addEventListener("input", () => { input.value = typeHours(input.value); });
             input.addEventListener("keydown", event => { if (event.key === "Enter") panel.querySelector("[data-ok]").click(); });
@@ -66,7 +99,9 @@ function askEditMode(group) {
 
 /** field 하나를 작은 창으로 고치고 저장한다. 저장하면 refresh(안내 문구) */
 export async function editRule(group, field, refresh) {
-    const raw = field === "edit_mode" ? await askEditMode(group) : await askText(group, field);
+    const raw = field === "edit_mode" ? await askEditMode(group)
+        : RULE_EDITORS[field].isTime ? await askClock(group, field)
+        : await askText(group, field);
     if (raw === null) return;
     try {
         await repo.updateGroup(group.id, parseRuleValue(field, raw));

@@ -31,7 +31,8 @@ export function openModal({ title, body, read, onOpen, okLabel = "확인" }) {
         document.addEventListener("keydown", onKey);
         document.body.appendChild(modal);
         onOpen?.(panel);
-        panel.querySelector("[data-ok]").focus();
+        // 입력 칸이 있으면 그 칸에 커서를 두고, 없을 때만 확인 버튼에
+        if (!panel.contains(document.activeElement)) panel.querySelector("[data-ok]").focus();
     });
 }
 

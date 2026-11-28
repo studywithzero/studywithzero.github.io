@@ -22,6 +22,16 @@ const groupUrl = tab => `/#/g/${groupId}/${tab}`;
 /** 그룹 관리의 설정 줄을 눌러 작은 창에 값을 넣고 확인 (typed: 한 글자씩 입력해 자동 정리 확인) */
 async function editSetting(page, field, value, { typed = false, expectValue, done } = {}) {
     await page.locator(`[data-edit=${field}]`).click();
+    if (value.includes(":")) { // 시각: 시 칸, 분 칸 따로
+        const [h, m] = value.split(":");
+        await page.locator("[data-hh]").fill("");
+        await page.locator("[data-hh]").pressSequentially(h);
+        await expect(page.locator("[data-mm]")).toBeFocused(); // 시 두 자리 쓰면 분 칸으로
+        await page.locator("[data-mm]").pressSequentially(m);
+        await page.locator(".study-modal [data-ok]").click();
+        if (done) await expect(page.getByText(done).last()).toBeVisible();
+        return;
+    }
     const input = page.locator("[data-rule-input]");
     await input.fill("");
     if (typed) await input.pressSequentially(value); else await input.fill(value);
@@ -120,7 +130,7 @@ test("자율 모드: B는 본인 카드만 조작할 수 있다", async () => {
 
 test("방장이 정한 시작 시간이 모든 멤버 장부에 쓰이고, Day Off를 저장한다", async () => {
     await visit(pageA, groupUrl("manage"));
-    await editSetting(pageA, "default_start_time", "930", { typed: true, expectValue: "09:30", done: "시작 시간을 바꿨어요." });
+    await editSetting(pageA, "default_start_time", "09:30", { done: "시작 시간을 바꿨어요." });
     await expect(pageA.locator("[data-edit=default_start_time]")).toContainText("09:30");
 
     await visit(pageB, groupUrl("week"));
@@ -149,7 +159,7 @@ test("규칙 칩은 보기만 하고, 고치는 건 그룹 관리에서", async 
     await pageA.locator("#header-rulebar .rulebar-manage").click();
     await expect(pageA).toHaveURL(/\/manage$/);
     await expect(pageA.locator("#header-rulebar .rulebar-manage.is-active")).toBeVisible(); // 눌린 상태(회색)
-    await editSetting(pageA, "default_start_time", "1000", { typed: true, expectValue: "10:00", done: "시작 시간을 바꿨어요." });
+    await editSetting(pageA, "default_start_time", "10:00", { done: "시작 시간을 바꿨어요." });
     await expect(pageA.locator("#header-rulebar")).toContainText("시작: 10:00");
     // 시간 칸은 숫자만, 24를 넘게 쓰면 24로
     await pageA.locator("[data-edit=min_study_hours]").click();
@@ -168,7 +178,7 @@ test("기상 시간을 켜면 기상 줄이 생기고, Day Off는 주당 횟수�
     await expect(pageA.locator("[data-edit=wake_time]")).toHaveCount(0); // 꺼져 있으면 기상 시각 줄 없음
     await pageA.locator("[data-toggle=wake_enabled]").check();
     await expect(pageA.locator("[data-edit=wake_time]")).toBeVisible(); // 켜면 기상 시각 줄이 생김 (알림 없음)
-    await editSetting(pageA, "wake_time", "630", { typed: true, expectValue: "06:30", done: "기상 시간을 바꿨어요." });
+    await editSetting(pageA, "wake_time", "06:30", { done: "기상 시간을 바꿨어요." });
     await editSetting(pageA, "day_off_limit", "1", { done: "Day Off 횟수를 바꿨어요." });
     await screens(pageA, "03-manage-list");
     await expect(pageA.locator("#header-rulebar .fa-sun")).toHaveCount(1);

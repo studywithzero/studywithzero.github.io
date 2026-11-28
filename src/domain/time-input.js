@@ -43,3 +43,15 @@ export function formatTimeTyping(value) {
         : String(minute).padStart(2, "0");
     return `${String(hour).padStart(2, "0")}:${minuteText}`;
 }
+
+/** 시·분 칸 입력 정리: 숫자 두 자리까지, max(시 23 / 분 59)를 넘으면 max */
+export function typeClockPart(value, max) {
+    const digits = String(value ?? "").replace(/\D/g, "").slice(0, 2);
+    if (digits === "") return "";
+    return Number(digits) > max ? String(max) : digits;
+}
+
+/** 확인 누를 때 시·분 칸 값: 두 자리로 (비었으면 00) */
+export function finishClockPart(value, max) {
+    return String(Math.min(max, Number(typeClockPart(value, max) || 0))).padStart(2, "0");
+}
