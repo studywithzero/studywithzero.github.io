@@ -19,6 +19,17 @@ test.afterAll(async () => {
 
 const groupUrl = tab => `/#/g/${groupId}/${tab}`;
 
+/** 그룹 관리의 설정 줄을 눌러 작은 창에 값을 넣고 확인 (typed: 한 글자씩 입력해 자동 정리 확인) */
+async function editSetting(page, field, value, { typed = false, expectValue, done } = {}) {
+    await page.locator(`[data-edit=${field}]`).click();
+    const input = page.locator("[data-rule-input]");
+    await input.fill("");
+    if (typed) await input.pressSequentially(value); else await input.fill(value);
+    if (expectValue) await expect(input).toHaveValue(expectValue);
+    await page.locator(".study-modal [data-ok]").click();
+    if (done) await expect(page.getByText(done).last()).toBeVisible();
+}
+
 // 이미 같은 주소면 goto가 화면을 다시 그리지 않으므로 새로고침까지 해서 서버 상태를 본다
 async function visit(page, url) {
     await page.goto(url);
@@ -109,13 +120,8 @@ test("자율 모드: B는 본인 카드만 조작할 수 있다", async () => {
 
 test("방장이 정한 시작 시간이 모든 멤버 장부에 쓰이고, Day Off를 저장한다", async () => {
     await visit(pageA, groupUrl("manage"));
-    const time = pageA.locator("input[name=default_start_time]");
-    await time.fill("");
-    await time.pressSequentially("930");
-    await time.blur();
-    await expect(time).toHaveValue("09:30");
-    await pageA.getByRole("button", { name: "설정 저장" }).click();
-    await expect(pageA.getByText("설정을 저장했어요.")).toBeVisible();
+    await editSetting(pageA, "default_start_time", "930", { typed: true, expectValue: "09:30", done: "시작 시간을 바꿨어요." });
+    await expect(pageA.locator("[data-edit=default_start_time]")).toContainText("09:30");
 
     await visit(pageB, groupUrl("week"));
     const cardB = pageB.locator(".friend-card", { hasText: "비이" });
@@ -163,13 +169,12 @@ test("방장이 규칙 칩을 누르면 그 값만 고치는 작은 창이 뜬�
 
 test("기상 시간을 켜면 기상 줄이 생기고, Day Off는 주당 횟수만큼만 고를 수 있다", async () => {
     await visit(pageA, groupUrl("manage"));
-    await pageA.locator("input[name=wake_enabled]").check();
-    const wake = pageA.locator("input[name=wake_time]");
-    await wake.fill("");
-    await wake.pressSequentially("630");
-    await pageA.locator("input[name=day_off_limit]").fill("1");
-    await pageA.getByRole("button", { name: "설정 저장" }).click();
-    await expect(pageA.getByText("설정을 저장했어요.")).toBeVisible();
+    await expect(pageA.locator("[data-edit=wake_time]")).toHaveCount(0); // 꺼져 있으면 기상 시각 줄 없음
+    await pageA.locator("[data-toggle=wake_enabled]").check();
+    await expect(pageA.getByText("기상 시간을 켰어요.")).toBeVisible();
+    await editSetting(pageA, "wake_time", "630", { typed: true, expectValue: "06:30", done: "기상 시간을 바꿨어요." });
+    await editSetting(pageA, "day_off_limit", "1", { done: "Day Off 횟수를 바꿨어요." });
+    await screens(pageA, "03-manage-list");
     await expect(pageA.locator("#header-rulebar")).toContainText("기상: 06:30");
     await expect(pageA.locator("#header-rulebar")).toContainText("Day Off: 주 1번");
 
@@ -188,17 +193,17 @@ test("기상 시간을 켜면 기상 줄이 생기고, Day Off는 주당 횟수�
 
     // 원래대로 (뒤 시나리오는 기상 없이)
     await visit(pageA, groupUrl("manage"));
-    await pageA.locator("input[name=wake_enabled]").uncheck();
-    await pageA.locator("input[name=day_off_limit]").fill("");
-    await pageA.getByRole("button", { name: "설정 저장" }).click();
-    await expect(pageA.getByText("설정을 저장했어요.")).toBeVisible();
+    await pageA.locator("[data-toggle=wake_enabled]").uncheck();
+    await expect(pageA.getByText("기상 시간을 껐어요.")).toBeVisible();
+    await editSetting(pageA, "day_off_limit", "", { done: "Day Off 횟수를 바꿨어요." });
 });
 
 test("방장 관리 모드: B는 조회만, A는 B 기록을 고칠 수 있다", async () => {
     await visit(pageA, groupUrl("manage"));
-    await pageA.locator("input[name=edit_mode][value=admin_only]").check();
-    await pageA.getByRole("button", { name: "설정 저장" }).click();
-    await expect(pageA.getByText("설정을 저장했어요.")).toBeVisible();
+    await pageA.locator("[data-edit=edit_mode]").click();
+    await pageA.locator(".study-modal input[name=edit_mode][value=admin_only]").check();
+    await pageA.locator(".study-modal [data-ok]").click();
+    await expect(pageA.getByText("기록 권한을 바꿨어요.")).toBeVisible();
 
     await visit(pageB, groupUrl("week"));
     await expect(pageB.getByText("방장만 기록")).toBeVisible();
@@ -220,9 +225,8 @@ test("상점을 끄면 상점 줄이 사라지고 점수에서 빠진다", async
     await expect(cardB.locator(".fine-amount")).toHaveText("₩0");
 
     await visit(pageA, groupUrl("manage"));
-    await pageA.locator("input[name=bonus_enabled]").uncheck();
-    await pageA.getByRole("button", { name: "설정 저장" }).click();
-    await expect(pageA.getByText("설정을 저장했어요.")).toBeVisible();
+    await pageA.locator("[data-toggle=bonus_enabled]").uncheck();
+    await expect(pageA.getByText("상점을 껐어요.")).toBeVisible();
 
     await pageB.reload();
     await expect(pageB.locator("#header-rulebar")).not.toContainText("상점");
@@ -236,7 +240,7 @@ test("디데이는 3개까지", async () => {
     for (const [label, date] of [["수능", `${year}-11-12`], ["모의고사", `${year}-06-04`], ["기말", `${year}-07-01`]]) {
         await pageA.locator("[data-form=dday] input[name=label]").fill(label);
         await pageA.locator("[data-form=dday] input[name=date]").fill(date);
-        await pageA.getByRole("button", { name: "디데이 추가" }).click();
+        await pageA.locator("[data-form=dday]").getByRole("button", { name: "추가" }).click();
         await expect(pageA.getByText("디데이를 추가했어요.").last()).toBeVisible();
         await expect(pageA.locator(".manage-section", { hasText: label }).first()).toBeVisible();
     }
@@ -251,10 +255,8 @@ test("방장 2명이면 둘 다 설정을 바꿀 수 있다", async () => {
     await expect(pageA.getByText("비이 님을 방장으로 지정했어요.")).toBeVisible();
 
     await visit(pageB, groupUrl("manage"));
-    await expect(pageB.locator("[data-form=settings]")).toBeVisible();
-    await pageB.locator("input[name=fine_unit]").fill("1000");
-    await pageB.getByRole("button", { name: "설정 저장" }).click();
-    await expect(pageB.getByText("설정을 저장했어요.")).toBeVisible();
+    await expect(pageB.locator("[data-edit=fine_unit]")).toBeVisible();
+    await editSetting(pageB, "fine_unit", "1000", { done: "벌금 단위를 바꿨어요." });
 
     await visit(pageA, groupUrl("week"));
     await expect(pageA.locator("#header-rulebar")).toContainText("₩1,000");
@@ -269,7 +271,7 @@ test("방장을 넘기면 이전 방장은 멤버 권한만 가진다", async ()
     await expect(pageA.getByText("비이 님에게 방장을 넘겼어요.")).toBeVisible();
 
     // A는 이제 규칙을 읽기만 하고, 방장 관리 모드라 기록도 못 고친다
-    await expect(pageA.locator("[data-form=settings]")).toHaveCount(0);
+    await expect(pageA.locator("[data-edit]")).toHaveCount(0); // 멤버는 보기만
     await expect(pageA.getByText("규칙은 방장이 바꿀 수 있어요.")).toBeVisible();
     await screens(pageA, "11-manage-member");
     await visit(pageA, groupUrl("week"));

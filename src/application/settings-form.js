@@ -47,6 +47,15 @@ export function parseSettingsForm(form) {
  * 잘못된 값이면 { userMessage } 를 던진다
  */
 export function parseRuleValue(field, raw) {
+    if (field === "name") {
+        const name = String(raw ?? "").trim();
+        if (!name || name.length > 40) fail("그룹 이름을 입력해 주세요.");
+        return { name };
+    }
+    if (field === "edit_mode") {
+        if (raw !== "self" && raw !== "admin_only") fail("기록 권한을 골라 주세요.");
+        return { edit_mode: raw };
+    }
     if (field === "default_start_time") return { default_start_time: normalizeTimeText(raw) };
     if (field === "wake_time") return { wake_time: normalizeTimeText(raw) };
     if (field === "day_off_limit") return { day_off_limit: dayOffLimit(raw) };

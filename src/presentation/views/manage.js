@@ -1,58 +1,54 @@
 import { errorMessage } from "../../application/errors.js";
-import { parseSettingsForm } from "../../application/settings-form.js";
-import { formatTimeTyping, normalizeTimeText } from "../../domain/time-input.js";
 import * as repo from "../../infrastructure/groups-repo.js";
 import { escapeHtml, handleSubmit, render } from "../dom.js";
-import { confirmModal } from "../modals.js";
+import { confirmModal, openModal } from "../modals.js";
+import { editModeLabel, editRule, toggleRule } from "../rule-editor.js";
 import { showToast } from "../toast.js";
 import { bindInvitePanel, invitePanel } from "./groups.js";
 
-const hoursValue = v => String(Number(v));
+const time = value => String(value ?? "").slice(0, 5);
+const hoursText = value => `${Number(value)}시간`;
+const CHEVRON = `<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>`;
 
-function settingsSection(group) {
-    return `
-        <section class="manage-section">
-            <form class="auth-form" data-form="settings" novalidate>
-                <label class="auth-field"><span>그룹 이름</span><input name="name" maxlength="40" required value="${escapeHtml(group.name)}"></label>
-                <div class="field-row">
-                    <label class="auth-field"><span>최소 공부 시간 (시간)</span><input name="min_study_hours" inputmode="decimal" value="${hoursValue(group.min_study_hours)}"></label>
-                    <label class="auth-field"><span>시작 시간 (모든 멤버 공통)</span><input name="default_start_time" inputmode="numeric" maxlength="5" value="${escapeHtml(String(group.default_start_time).slice(0, 5))}"></label>
-                </div>
-                <label class="check-field"><input type="checkbox" name="wake_enabled" ${group.wake_enabled ? "checked" : ""}> 기상 시간 사용</label>
-                <div class="field-row">
-                    <label class="auth-field"><span>기상 시간</span><input name="wake_time" inputmode="numeric" maxlength="5" value="${escapeHtml(String(group.wake_time ?? "07:00").slice(0, 5))}"></label>
-                    <label class="auth-field"><span>Day Off (주당 횟수, 비우면 제한 없음)</span><input name="day_off_limit" inputmode="numeric" maxlength="1" value="${Number.isInteger(group.day_off_limit) ? group.day_off_limit : ""}"></label>
-                </div>
-                <label class="check-field"><input type="checkbox" name="bonus_enabled" ${group.bonus_enabled ? "checked" : ""}> 상점 사용</label>
-                <div class="field-row">
-                    <label class="auth-field"><span>상점 기준 (시간 이상)</span><input name="bonus_hours" inputmode="decimal" value="${hoursValue(group.bonus_hours)}"></label>
-                    <label class="auth-field"><span>벌금 단위 (점당)</span><div class="money-input"><em aria-hidden="true">₩</em><input name="fine_unit" inputmode="numeric" value="${group.fine_unit}"></div></label>
-                </div>
-                <fieldset class="choice-field">
-                    <legend>기록 권한</legend>
-                    <label><input type="radio" name="edit_mode" value="self" ${group.edit_mode === "self" ? "checked" : ""}> 자율 – 각자 자기 기록을 체크해요 (방장은 모두 가능)</label>
-                    <label><input type="radio" name="edit_mode" value="admin_only" ${group.edit_mode === "admin_only" ? "checked" : ""}> 방장 관리 – 방장만 체크할 수 있어요</label>
-                </fieldset>
-                <p class="auth-error" role="alert"></p>
-                <button type="submit" class="auth-button is-primary">설정 저장</button>
-            </form>
-        </section>`;
+// 설정 목록 한 줄: 왼쪽 이름 · 오른쪽 값. 방장이면 눌러서 작은 창으로 고친다
+function settingRow(field, label, value, editable, { sub = false } = {}) {
+    const cls = `setting-row ${sub ? "is-sub" : ""}`;
+    return editable
+        ? `<button type="button" class="${cls}" data-edit="${field}"><span class="setting-label">${label}</span><span class="setting-value">${escapeHtml(value)} ${CHEVRON}</span></button>`
+        : `<div class="${cls} is-static"><span class="setting-label">${label}</span><span class="setting-value">${escapeHtml(value)}</span></div>`;
 }
 
-function rulesReadonly(group) {
+// 켜고 끄는 줄 (기상 시간, 상점)
+function toggleRow(field, label, on, editable) {
+    return `
+        <label class="setting-row">
+            <span class="setting-label">${label}</span>
+            <input type="checkbox" class="switch" data-toggle="${field}" ${on ? "checked" : ""} ${editable ? "" : "disabled"} aria-label="${label}">
+        </label>`;
+}
+
+function rulesSection(group, isAdmin) {
     return `
         <section class="manage-section">
+            <h3 class="auth-subtitle">그룹</h3>
+            <div class="settings-list">
+                ${settingRow("name", "그룹 이름", group.name, isAdmin)}
+                ${settingRow("edit_mode", "기록 권한", editModeLabel(group.edit_mode), isAdmin)}
+            </div>
+        </section>
+        <section class="manage-section">
             <h3 class="auth-subtitle">규칙</h3>
-            <dl class="account-info">
-                <dt>최소 공부 시간</dt><dd>${hoursValue(group.min_study_hours)}시간</dd>
-                <dt>상점</dt><dd>${group.bonus_enabled ? `${hoursValue(group.bonus_hours)}시간 이상` : "사용 안 함"}</dd>
-                <dt>벌금 단위</dt><dd>₩${Number(group.fine_unit).toLocaleString()}/점</dd>
-                <dt>시작 시간</dt><dd>${escapeHtml(String(group.default_start_time).slice(0, 5))}</dd>
-                <dt>기상 시간</dt><dd>${group.wake_enabled ? escapeHtml(String(group.wake_time).slice(0, 5)) : "사용 안 함"}</dd>
-                <dt>Day Off</dt><dd>${Number.isInteger(group.day_off_limit) ? `주 ${group.day_off_limit}번` : "제한 없음"}</dd>
-                <dt>기록 권한</dt><dd>${group.edit_mode === "self" ? "자율 (각자 자기 기록)" : "방장 관리 (방장만)"}</dd>
-            </dl>
-            <p class="auth-note">규칙은 방장이 바꿀 수 있어요.</p>
+            <div class="settings-list">
+                ${settingRow("default_start_time", "시작 시간", time(group.default_start_time), isAdmin)}
+                ${settingRow("min_study_hours", "최소 공부 시간", hoursText(group.min_study_hours), isAdmin)}
+                ${toggleRow("wake_enabled", "기상 시간", group.wake_enabled, isAdmin)}
+                ${group.wake_enabled ? settingRow("wake_time", "기상 시각", time(group.wake_time), isAdmin, { sub: true }) : ""}
+                ${toggleRow("bonus_enabled", "상점", group.bonus_enabled, isAdmin)}
+                ${group.bonus_enabled ? settingRow("bonus_hours", "상점 기준", `${hoursText(group.bonus_hours)} 이상`, isAdmin, { sub: true }) : ""}
+                ${settingRow("fine_unit", "벌금 단위", `₩${Number(group.fine_unit).toLocaleString()} / 점`, isAdmin)}
+                ${settingRow("day_off_limit", "Day Off", Number.isInteger(group.day_off_limit) ? `주 ${group.day_off_limit}번` : "제한 없음", isAdmin)}
+            </div>
+            ${isAdmin ? "" : `<p class="auth-note">규칙은 방장이 바꿀 수 있어요.</p>`}
         </section>`;
 }
 
@@ -61,19 +57,20 @@ function ddaySection(group) {
     return `
         <section class="manage-section">
             <h3 class="auth-subtitle">디데이 (${ddays.length}/3)</h3>
-            ${ddays.length ? `<ul class="member-list">${ddays.map(d => `
-                <li><span>${escapeHtml(d.label)} <span class="auth-note">${escapeHtml(d.target_date)}</span></span>
-                    <button type="button" class="text-button is-danger" data-action="dday-delete" data-id="${d.id}">삭제</button></li>`).join("")}</ul>`
-                : `<p class="auth-note">등록된 디데이가 없어요.</p>`}
-            ${ddays.length < 3 ? `
-            <form class="auth-form" data-form="dday" novalidate>
-                <div class="field-row">
-                    <label class="auth-field"><span>이름</span><input name="label" maxlength="20" required placeholder="예) 수능"></label>
-                    <label class="auth-field"><span>날짜</span><input name="date" type="date" required></label>
-                </div>
-                <p class="auth-error" role="alert"></p>
-                <button type="submit" class="auth-button">디데이 추가</button>
-            </form>` : ""}
+            <div class="settings-list">
+                ${ddays.map(d => `
+                <div class="setting-row is-static">
+                    <span class="setting-label">${escapeHtml(d.label)} <span class="auth-note">${escapeHtml(d.target_date)}</span></span>
+                    <button type="button" class="text-button is-danger" data-action="dday-delete" data-id="${d.id}">삭제</button>
+                </div>`).join("")}
+                ${ddays.length < 3 ? `
+                <form class="setting-row dday-add" data-form="dday" novalidate>
+                    <input name="label" maxlength="20" required placeholder="이름 (예: 수능)" aria-label="디데이 이름">
+                    <input name="date" type="date" required aria-label="디데이 날짜">
+                    <button type="submit" class="text-button">추가</button>
+                </form>` : ""}
+            </div>
+            <p class="auth-error" data-dday-error role="alert"></p>
         </section>`;
 }
 
@@ -81,7 +78,7 @@ function memberSection(members, me, isAdmin) {
     return `
         <section class="manage-section">
             <h3 class="auth-subtitle">멤버 ${members.length}명</h3>
-            <ul class="member-list">${members.map((m, i) => `
+            <ul class="member-list settings-list">${members.map((m, i) => `
                 <li class="member-item">
                     <span class="member-name">${escapeHtml(m.nickname)}${m.user_id === me.userId ? ` <span class="auth-note">(나)</span>` : ""}
                         ${m.role === "admin" ? `<span class="role-badge" role="img" aria-label="방장" title="방장"><i class="fa-solid fa-crown" aria-hidden="true"></i></span>` : ""}</span>
@@ -105,13 +102,13 @@ function memberSection(members, me, isAdmin) {
 function mySection(meMember) {
     return `
         <section class="manage-section">
-            <h3 class="auth-subtitle">내 정보</h3>
-            <form class="auth-form" data-form="nickname" novalidate>
-                <label class="auth-field"><span>이 그룹에서 쓰는 닉네임</span><input name="nickname" maxlength="20" required value="${escapeHtml(meMember?.nickname ?? "")}"></label>
-                <p class="auth-error" role="alert"></p>
-                <button type="submit" class="auth-button">닉네임 저장</button>
-            </form>
-            <button type="button" class="auth-button is-danger" data-action="leave">그룹 나가기</button>
+            <h3 class="auth-subtitle">나</h3>
+            <div class="settings-list">
+                <button type="button" class="setting-row" data-action="nickname">
+                    <span class="setting-label">닉네임</span><span class="setting-value">${escapeHtml(meMember?.nickname ?? "")} ${CHEVRON}</span>
+                </button>
+                <button type="button" class="setting-row is-danger" data-action="leave"><span class="setting-label">그룹 나가기</span></button>
+            </div>
         </section>`;
 }
 
@@ -119,8 +116,8 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
     const isAdmin = me.role === "admin";
     const meMember = members.find(m => m.user_id === me.userId);
     // 친구 초대는 맨 아래에 둔다
-    const $ = render(body, `
-        ${isAdmin ? settingsSection(group) : rulesReadonly(group)}
+    const $ = render(body, `<div class="manage-page">
+        ${rulesSection(group, isAdmin)}
         ${isAdmin ? ddaySection(group) : ""}
         ${memberSection(members, me, isAdmin)}
         ${mySection(meMember)}
@@ -128,30 +125,21 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
             <h3 class="auth-subtitle">친구 초대</h3>
             ${invitePanel(group.invite_code)}
             ${isAdmin ? `<button type="button" class="text-button" data-action="regenerate">초대 코드 새로 만들기</button>` : ""}
-        </section>`);
+        </section></div>`);
     bindInvitePanel($, group.invite_code);
 
-    const settingsForm = $("[data-form=settings]");
-    if (settingsForm) {
-        // 930 → 09:30 처럼 입력하는 대로 정리한다
-        for (const timeInput of settingsForm.querySelectorAll("[name=default_start_time], [name=wake_time]")) {
-            timeInput.addEventListener("input", () => { timeInput.value = formatTimeTyping(timeInput.value); });
-            timeInput.addEventListener("blur", () => { timeInput.value = normalizeTimeText(timeInput.value); });
-        }
-        handleSubmit(settingsForm, {
-            errorBox: settingsForm.querySelector(".auth-error"),
-            toMessage: errorMessage,
-            onSubmit: async data => {
-                await repo.updateGroup(group.id, parseSettingsForm(data));
-                await refresh("설정을 저장했어요.");
-            },
-        });
+    // 설정 줄: 누르면 작은 창, 스위치는 바로 저장
+    for (const row of body.querySelectorAll("[data-edit]")) {
+        row.addEventListener("click", () => editRule(group, row.dataset.edit, refresh));
+    }
+    for (const toggle of body.querySelectorAll("[data-toggle]")) {
+        toggle.addEventListener("change", () => toggleRule(group, toggle.dataset.toggle, toggle.checked, refresh));
     }
 
     const ddayForm = $("[data-form=dday]");
     if (ddayForm) {
         handleSubmit(ddayForm, {
-            errorBox: ddayForm.querySelector(".auth-error"),
+            errorBox: $("[data-dday-error]"),
             toMessage: errorMessage,
             onSubmit: async data => {
                 const label = String(data.get("label")).trim();
@@ -163,18 +151,6 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
         });
     }
 
-    const nicknameForm = $("[data-form=nickname]");
-    handleSubmit(nicknameForm, {
-        errorBox: nicknameForm.querySelector(".auth-error"),
-        toMessage: errorMessage,
-        onSubmit: async data => {
-            const nickname = String(data.get("nickname")).trim();
-            if (!nickname) throw { message: "invalid_nickname" };
-            await repo.updateNickname(group.id, me.userId, nickname);
-            await refresh("닉네임을 바꿨어요.");
-        },
-    });
-
     const nameOf = userId => members.find(m => m.user_id === userId)?.nickname ?? "";
 
     body.onclick = async event => {
@@ -182,7 +158,23 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
         if (!button || button.disabled) return;
         const { action, user } = button.dataset;
         try {
-            if (action === "regenerate") {
+            if (action === "nickname") {
+                const nickname = await openModal({
+                    title: "닉네임",
+                    body: `<div class="setting-picker-row"><input class="setting-number-input is-wide" data-nickname-input maxlength="20" value="${escapeHtml(members.find(m => m.user_id === me.userId)?.nickname ?? "")}"></div>`,
+                    read: panel => panel.querySelector("[data-nickname-input]").value.trim(),
+                    onOpen: panel => {
+                        const input = panel.querySelector("[data-nickname-input]");
+                        input.addEventListener("keydown", e => { if (e.key === "Enter") panel.querySelector("[data-ok]").click(); });
+                        input.focus();
+                        input.select();
+                    },
+                });
+                if (nickname === null) return;
+                if (!nickname) throw { message: "invalid_nickname" };
+                await repo.updateNickname(group.id, me.userId, nickname);
+                await refresh("닉네임을 바꿨어요.");
+            } else if (action === "regenerate") {
                 if (!await confirmModal("초대 코드 새로 만들기", "지금까지 보낸 초대 링크는 더 이상 쓸 수 없어요. 새로 만들까요?", "새로 만들기")) return;
                 await repo.regenerateInviteCode(group.id);
                 await refresh("새 초대 코드를 만들었어요.");

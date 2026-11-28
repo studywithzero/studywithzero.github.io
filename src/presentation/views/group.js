@@ -1,10 +1,8 @@
 import { errorMessage } from "../../application/errors.js";
 import { upcomingDdays } from "../../application/groups.js";
-import { parseRuleValue } from "../../application/settings-form.js";
-import { formatTimeTyping } from "../../domain/time-input.js";
 import * as repo from "../../infrastructure/groups-repo.js";
 import { escapeHtml, render } from "../dom.js";
-import { openModal } from "../modals.js";
+import { editRule } from "../rule-editor.js";
 import { showToast } from "../toast.js";
 import { manageTab } from "./manage.js";
 import { weekTab } from "./week.js";
@@ -41,46 +39,6 @@ function fillHeader(group, isAdmin, tab) {
         </p>`;
     rulebar.hidden = false;
     return rulebar;
-}
-
-// 규칙 칩 하나를 고치는 작은 창 (예전 사이트의 시간·상점·벌금 창과 같은 모양)
-const RULE_EDITORS = {
-    wake_time: { title: "기상 시간", done: "기상 시간을 바꿨어요.", unit: "", mode: "numeric", value: g => String(g.wake_time).slice(0, 5) },
-    day_off_limit: { title: "Day Off 주당 횟수", done: "Day Off 횟수를 바꿨어요.", unit: "번 / 주 (비우면 제한 없음)", mode: "numeric", value: g => (Number.isInteger(g.day_off_limit) ? String(g.day_off_limit) : "") },
-    default_start_time: { title: "시작 시간", done: "시작 시간을 바꿨어요.", unit: "", mode: "numeric", value: g => String(g.default_start_time).slice(0, 5) },
-    min_study_hours: { title: "최소 공부 시간", done: "최소 공부 시간을 바꿨어요.", unit: "시간 이상", mode: "decimal", value: g => String(Number(g.min_study_hours)) },
-    bonus_hours: { title: "상점 기준 시간", done: "상점 기준 시간을 바꿨어요.", unit: "시간 이상", mode: "decimal", value: g => String(Number(g.bonus_hours)) },
-    fine_unit: { title: "벌금 단위", done: "벌금 단위를 바꿨어요.", unit: "원 / 점", mode: "numeric", value: g => String(g.fine_unit) },
-};
-
-async function editRule(group, field, refresh) {
-    const editor = RULE_EDITORS[field];
-    const raw = await openModal({
-        title: editor.title,
-        body: `
-            <div class="setting-picker-row">
-                <input class="setting-number-input ${field === "fine_unit" ? "is-wide" : ""}" data-rule-input inputmode="${editor.mode}"
-                    autocomplete="off" maxlength="${field === "default_start_time" || field === "wake_time" ? 5 : 9}" value="${escapeHtml(editor.value(group))}">
-                ${editor.unit ? `<span>${editor.unit}</span>` : ""}
-            </div>`,
-        read: panel => panel.querySelector("[data-rule-input]").value,
-        onOpen: panel => {
-            const input = panel.querySelector("[data-rule-input]");
-            if (field === "default_start_time" || field === "wake_time") {
-                input.addEventListener("input", () => { input.value = formatTimeTyping(input.value); });
-            }
-            input.addEventListener("keydown", event => { if (event.key === "Enter") panel.querySelector("[data-ok]").click(); });
-            input.focus();
-            input.select();
-        },
-    });
-    if (raw === null) return;
-    try {
-        await repo.updateGroup(group.id, parseRuleValue(field, raw));
-        await refresh(editor.done);
-    } catch (error) {
-        showToast(errorMessage(error));
-    }
 }
 
 export async function groupView(container, { session, params, flash, navigate }) {

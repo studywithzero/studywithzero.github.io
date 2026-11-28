@@ -43,6 +43,8 @@ describe("parseRuleValue (규칙 칩 하나만 고치기)", () => {
         expect(parseRuleValue("wake_time", "630")).toEqual({ wake_time: "06:30" });
         expect(parseRuleValue("day_off_limit", "1")).toEqual({ day_off_limit: 1 });
         expect(parseRuleValue("day_off_limit", "")).toEqual({ day_off_limit: null });
+        expect(parseRuleValue("name", "  새벽 스터디 ")).toEqual({ name: "새벽 스터디" });
+        expect(parseRuleValue("edit_mode", "admin_only")).toEqual({ edit_mode: "admin_only" });
     });
 
     it.each([
@@ -50,7 +52,9 @@ describe("parseRuleValue (규칙 칩 하나만 고치기)", () => {
         ["bonus_hours", "", "상점 기준 시간은 0~24시간 사이로 입력해 주세요."],
         ["fine_unit", "-1", "벌금 단위는 0원 이상 1,000,000원 이하로 입력해 주세요."],
         ["fine_unit", "", "벌금 단위는 0원 이상 1,000,000원 이하로 입력해 주세요."],
-        ["name", "x", "바꿀 수 없는 항목이에요."],
+        ["invite_code", "x", "바꿀 수 없는 항목이에요."],
+        ["name", "  ", "그룹 이름을 입력해 주세요."],
+        ["edit_mode", "x", "기록 권한을 골라 주세요."],
         ["day_off_limit", "8", "Day Off 횟수는 0~7번으로 입력해 주세요. 제한이 없으면 비워 두세요."],
     ])("%s = %j → 오류", (field, raw, message) => {
         expect(() => parseRuleValue(field, raw)).toThrow(expect.objectContaining({ userMessage: message }));

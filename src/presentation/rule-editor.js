@@ -1,0 +1,83 @@
+// 그룹 규칙 하나를 고치는 작은 창 (예전 사이트의 시간·상점·벌금 창과 같은 모양).
+// 머리글 규칙 칩과 그룹 관리 화면의 설정 줄이 같이 쓴다.
+import { errorMessage } from "../application/errors.js";
+import { parseRuleValue } from "../application/settings-form.js";
+import { formatTimeTyping } from "../domain/time-input.js";
+import * as repo from "../infrastructure/groups-repo.js";
+import { escapeHtml } from "./dom.js";
+import { openModal } from "./modals.js";
+import { showToast } from "./toast.js";
+
+const time = value => String(value ?? "").slice(0, 5);
+const hours = value => String(Number(value));
+
+export const RULE_EDITORS = {
+    name: { title: "그룹 이름", done: "그룹 이름을 바꿨어요.", unit: "", mode: "text", max: 40, wide: true, value: g => g.name },
+    default_start_time: { title: "시작 시간", done: "시작 시간을 바꿨어요.", unit: "", mode: "numeric", max: 5, isTime: true, value: g => time(g.default_start_time) },
+    wake_time: { title: "기상 시간", done: "기상 시간을 바꿨어요.", unit: "", mode: "numeric", max: 5, isTime: true, value: g => time(g.wake_time) },
+    min_study_hours: { title: "최소 공부 시간", done: "최소 공부 시간을 바꿨어요.", unit: "시간 이상", mode: "decimal", max: 4, value: g => hours(g.min_study_hours) },
+    bonus_hours: { title: "상점 기준 시간", done: "상점 기준 시간을 바꿨어요.", unit: "시간 이상", mode: "decimal", max: 4, value: g => hours(g.bonus_hours) },
+    fine_unit: { title: "벌금 단위", done: "벌금 단위를 바꿨어요.", unit: "원 / 점", mode: "numeric", max: 9, wide: true, value: g => String(g.fine_unit) },
+    day_off_limit: { title: "Day Off 주당 횟수", done: "Day Off 횟수를 바꿨어요.", unit: "번 / 주 (비우면 제한 없음)", mode: "numeric", max: 1, value: g => (Number.isInteger(g.day_off_limit) ? String(g.day_off_limit) : "") },
+};
+
+const EDIT_MODES = [
+    ["self", "자율", "각자 자기 기록을 체크해요 (방장은 모두 가능)"],
+    ["admin_only", "방장 관리", "방장만 체크할 수 있어요"],
+];
+export const editModeLabel = mode => (mode === "admin_only" ? "방장 관리" : "자율");
+
+function askText(group, field) {
+    const editor = RULE_EDITORS[field];
+    return openModal({
+        title: editor.title,
+        body: `
+            <div class="setting-picker-row">
+                <input class="setting-number-input ${editor.wide ? "is-wide" : ""}" data-rule-input inputmode="${editor.mode}"
+                    autocomplete="off" maxlength="${editor.max}" value="${escapeHtml(editor.value(group))}">
+                ${editor.unit ? `<span>${editor.unit}</span>` : ""}
+            </div>`,
+        read: panel => panel.querySelector("[data-rule-input]").value,
+        onOpen: panel => {
+            const input = panel.querySelector("[data-rule-input]");
+            if (editor.isTime) input.addEventListener("input", () => { input.value = formatTimeTyping(input.value); });
+            input.addEventListener("keydown", event => { if (event.key === "Enter") panel.querySelector("[data-ok]").click(); });
+            input.focus();
+            input.select();
+        },
+    });
+}
+
+function askEditMode(group) {
+    return openModal({
+        title: "기록 권한",
+        body: `<div class="choice-list">${EDIT_MODES.map(([value, label, note]) => `
+            <label class="choice-item"><input type="radio" name="edit_mode" value="${value}" ${group.edit_mode === value ? "checked" : ""}>
+                <span><strong>${label}</strong><small>${note}</small></span></label>`).join("")}
+        </div>`,
+        read: panel => panel.querySelector("input[name=edit_mode]:checked")?.value ?? group.edit_mode,
+    });
+}
+
+/** field 하나를 작은 창으로 고치고 저장한다. 저장하면 refresh(안내 문구) */
+export async function editRule(group, field, refresh) {
+    const raw = field === "edit_mode" ? await askEditMode(group) : await askText(group, field);
+    if (raw === null) return;
+    try {
+        await repo.updateGroup(group.id, parseRuleValue(field, raw));
+        await refresh(field === "edit_mode" ? "기록 권한을 바꿨어요." : RULE_EDITORS[field].done);
+    } catch (error) {
+        showToast(errorMessage(error));
+    }
+}
+
+/** 기상·상점 켜고 끄기 */
+export async function toggleRule(group, field, on, refresh) {
+    try {
+        await repo.updateGroup(group.id, { [field]: on });
+        const name = field === "wake_enabled" ? "기상 시간" : "상점";
+        await refresh(`${name}을 ${on ? "켰어요" : "껐어요"}.`);
+    } catch (error) {
+        showToast(errorMessage(error));
+    }
+}
