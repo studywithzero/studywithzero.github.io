@@ -7,7 +7,7 @@ import { escapeHtml } from "./presentation/dom.js";
 import { accountView } from "./presentation/views/account.js";
 import { forgotView, landingView, loginView, resetView, signupView } from "./presentation/views/auth.js";
 import { groupView } from "./presentation/views/group.js";
-import { groupsView, joinView, notFoundView } from "./presentation/views/groups.js";
+import { addGroupView, groupsView, joinView, notFoundView } from "./presentation/views/groups.js";
 
 const container = document.getElementById("app");
 const accountLink = document.getElementById("account-link");
@@ -25,6 +25,7 @@ const views = {
     forgot: emailAuth ? forgotView : loginView,
     reset: emailAuth ? resetView : loginView,
     groups: groupsView,
+    add: addGroupView,
     account: accountView,
     join: joinView,
     group: groupView,

@@ -32,60 +32,45 @@ export function bindInvitePanel($, code) {
     });
 }
 
-/**
- * 그룹 추가: [그룹 만들기] / [초대 코드로 참여] 버튼과, 누르면 열리는 입력 칸.
- * 홈(그룹이 없을 때)과 내 계정에서 같이 쓴다.
- */
-export function mountGroupAdd(host, { session, navigate }) {
-    host.innerHTML = `
-        <div class="group-actions">
-            <button type="button" class="auth-button is-primary" data-open="create">그룹 만들기</button>
-            <button type="button" class="auth-button" data-open="join">초대 코드로 참여</button>
-        </div>
-        <div data-form></div>`;
-    const formBox = host.querySelector("[data-form]");
-    const nickname = defaultNickname(session.user);
-
-    host.querySelector("[data-open=create]").addEventListener("click", () => {
-        formBox.innerHTML = `
-            <form class="auth-form group-form" novalidate>
-                <h3 class="auth-subtitle">새 그룹</h3>
+/** 그룹 추가 화면: 새 그룹 만들기와 초대 코드로 참여를 한 화면에 */
+export function addGroupView(container, { session, navigate }) {
+    const $ = render(container, `
+        <section class="page-panel add-group">
+            <h2 class="auth-title">그룹 추가</h2>
+            <form class="auth-form group-form" data-create novalidate>
+                <h3 class="auth-subtitle">새 그룹 만들기</h3>
                 <label class="auth-field"><span>그룹 이름</span><input name="name" maxlength="40" required placeholder="예) 수능 스터디"></label>
-                ${nicknameField(nickname)}
+                ${nicknameField(defaultNickname(session.user))}
                 <p class="auth-error" role="alert"></p>
                 <button type="submit" class="auth-button is-primary">만들기</button>
-            </form>`;
-        formBox.querySelector("input").focus();
-        handleSubmit(formBox.querySelector("form"), {
-            errorBox: formBox.querySelector(".auth-error"),
-            toMessage: errorMessage,
-            onSubmit: async data => {
-                const name = data.get("name").trim();
-                if (!name) throw { userMessage: "그룹 이름을 입력해 주세요." };
-                const groupId = await repo.createGroup(name, data.get("nickname"));
-                navigate(`#/g/${groupId}/manage`, "그룹을 만들었어요! 아래 초대 링크를 친구들에게 보내 주세요.");
-            },
-        });
-    });
-
-    host.querySelector("[data-open=join]").addEventListener("click", () => {
-        formBox.innerHTML = `
-            <form class="auth-form group-form" novalidate>
-                <h3 class="auth-subtitle">초대 코드로 참여</h3>
+            </form>
+            <div class="add-group-or"><span>또는</span></div>
+            <form class="auth-form group-form" data-join novalidate>
+                <h3 class="auth-subtitle">초대받은 그룹 참여</h3>
                 <label class="auth-field"><span>초대 코드 또는 초대 링크</span><input name="code" autocomplete="off" autocapitalize="characters" required placeholder="예) AB23CD45"></label>
                 <p class="auth-error" role="alert"></p>
-                <button type="submit" class="auth-button is-primary">다음</button>
-            </form>`;
-        formBox.querySelector("input").focus();
-        handleSubmit(formBox.querySelector("form"), {
-            errorBox: formBox.querySelector(".auth-error"),
-            toMessage: errorMessage,
-            onSubmit: async data => {
-                const code = parseInviteCode(data.get("code"));
-                if (!code) throw { message: "invalid_invite_code" };
-                navigate(`#/join/${code}`);
-            },
-        });
+                <button type="submit" class="auth-button">참여하기</button>
+            </form>
+        </section>`);
+
+    handleSubmit($("[data-create]"), {
+        errorBox: $("[data-create] .auth-error"),
+        toMessage: errorMessage,
+        onSubmit: async data => {
+            const name = data.get("name").trim();
+            if (!name) throw { userMessage: "그룹 이름을 입력해 주세요." };
+            const groupId = await repo.createGroup(name, data.get("nickname"));
+            navigate(`#/g/${groupId}/manage`, "그룹을 만들었어요! 아래 초대 링크를 친구들에게 보내 주세요.");
+        },
+    });
+    handleSubmit($("[data-join]"), {
+        errorBox: $("[data-join] .auth-error"),
+        toMessage: errorMessage,
+        onSubmit: async data => {
+            const code = parseInviteCode(data.get("code"));
+            if (!code) throw { message: "invalid_invite_code" };
+            navigate(`#/join/${code}`);
+        },
     });
 }
 
@@ -99,20 +84,13 @@ export async function groupsView(container, { session, flash, navigate }) {
             window.location.replace(`#/g/${groups[0].id}/week`);
             return;
         }
-        const $home = render(container, `
+        render(container, `
             <section class="home-empty">
                 <h2 class="auth-title">내 그룹</h2>
                 ${flash ? `<p class="auth-flash" role="status">${escapeHtml(flash)}</p>` : ""}
                 <p class="auth-note">아직 들어간 그룹이 없어요.</p>
-                <button type="button" class="auth-button is-primary home-add" data-add>그룹 추가</button>
-                <div class="home-add-panel" data-panel hidden></div>
+                <a class="auth-button is-primary home-add" href="#/add">그룹 추가</a>
             </section>`);
-        $home("[data-add]").addEventListener("click", event => {
-            event.currentTarget.hidden = true;
-            const panel = $home("[data-panel]");
-            panel.hidden = false;
-            mountGroupAdd(panel, { session, navigate });
-        });
     } catch (error) {
         $("p").textContent = errorMessage(error);
     }

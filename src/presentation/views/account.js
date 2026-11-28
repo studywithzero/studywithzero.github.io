@@ -2,9 +2,8 @@ import * as auth from "../../application/auth.js";
 import { errorMessage } from "../../application/errors.js";
 import { escapeHtml, handleSubmit, render } from "../dom.js";
 import { confirmModal } from "../modals.js";
-import { mountGroupAdd } from "./groups.js";
 
-export function accountView(container, { session, flash, navigate }) {
+export function accountView(container, { session, flash }) {
     const user = session.user;
     const canChangePassword = auth.hasPasswordLogin(user);
     const $ = render(container, `
@@ -15,10 +14,7 @@ export function accountView(container, { session, flash, navigate }) {
                 <dt>이메일</dt><dd>${escapeHtml(user.email)}</dd>
                 <dt>로그인 방법</dt><dd>${(user.identities ?? []).map(i => i.provider === "google" ? "구글" : "이메일").join(", ")}</dd>
             </dl>
-            <div class="account-section">
-                <h3 class="auth-subtitle">그룹 추가</h3>
-                <div data-group-add></div>
-            </div>
+            <a class="auth-button is-primary" href="#/add">그룹 추가 (만들기 · 초대 코드로 참여)</a>
             ${canChangePassword ? `
             <form class="auth-form" novalidate>
                 <h3 class="auth-subtitle">비밀번호 변경</h3>
@@ -34,8 +30,6 @@ export function accountView(container, { session, flash, navigate }) {
                 <button type="button" class="text-button is-danger" data-delete>회원 탈퇴</button>
             </div>
         </section>`);
-
-    mountGroupAdd($("[data-group-add]"), { session, navigate });
 
     if (canChangePassword) {
         const form = $("form");

@@ -37,15 +37,6 @@ export async function loadLedgerData(groupId, sundayKey) {
     return { records, payments, targets };
 }
 
-/** 월간 현황: 그 달 기록과 납부 기록 */
-export async function loadMonthData(groupId, firstKey, lastKey) {
-    const [records, payments] = await Promise.all([
-        fetchAllRecords(groupId, lastKey, firstKey),
-        call(supabase.from("fine_payments").select("user_id, settled_through_week").eq("group_id", groupId)),
-    ]);
-    return { records, payments };
-}
-
 export const setDayValue = (groupId, userId, dateKey, field, value) =>
     call(supabase.from("daily_records").upsert({ group_id: groupId, user_id: userId, date: dateKey, [field]: value }));
 

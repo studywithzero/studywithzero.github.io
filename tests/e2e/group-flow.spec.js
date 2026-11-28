@@ -41,8 +41,7 @@ test("첫 화면 로고 → Sign in to start → 처음 로그인하면 빈 그�
 });
 
 test("A가 그룹을 만들면 관리 탭에서 초대 링크를 받는다", async () => {
-    await pageA.getByRole("button", { name: "그룹 추가" }).click();
-    await pageA.getByRole("button", { name: "그룹 만들기" }).click();
+    await pageA.getByRole("link", { name: "그룹 추가" }).click();
     await pageA.locator("input[name=name]").fill("E2E 스터디");
     await expect(pageA.locator("input[name=nickname]")).toHaveValue("에이");
     await pageA.getByRole("button", { name: "만들기", exact: true }).click();
@@ -169,16 +168,6 @@ test("상점을 끄면 상점 줄이 사라지고 점수에서 빠진다", async
     await expect(cardB.locator(".fine-amount")).toHaveText("-₩500");
 });
 
-test("월간 탭: 멤버별 벌점·벌금", async () => {
-    await visit(pageB, groupUrl("month"));
-    const rowB = pageB.locator(".month-table tbody tr", { hasText: "비이" });
-    await expect(rowB).toBeVisible();
-    await expect(pageB.locator(".month-table thead")).not.toContainText("상점");
-    await expect(rowB.locator("td").first()).toHaveText("1");
-    await expect(rowB).toContainText("500");
-    await screens(pageB, "09-month");
-});
-
 test("디데이는 3개까지", async () => {
     await visit(pageA, groupUrl("manage"));
     const year = new Date().getFullYear() + 1;
@@ -232,7 +221,9 @@ test("그룹이 있으면 홈은 맨 앞 그룹, 새 그룹은 내 계정에서 
     await expect(pageB.locator(".group-title")).toHaveText("E2E 스터디");
 
     await visit(pageB, "/#/account");
-    await pageB.getByRole("button", { name: "그룹 만들기" }).click();
+    await pageB.getByRole("link", { name: /그룹 추가/ }).click();
+    await expect(pageB.getByRole("heading", { name: "그룹 추가" })).toBeVisible();
+    await screens(pageB, "12-add-group");
     await pageB.locator("input[name=name]").fill("두 번째 그룹");
     await pageB.getByRole("button", { name: "만들기", exact: true }).click();
     await expect(pageB.getByText("그룹을 만들었어요!")).toBeVisible();

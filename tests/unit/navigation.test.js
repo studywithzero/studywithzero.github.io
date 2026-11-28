@@ -13,7 +13,8 @@ describe("parseRoute", () => {
         ["#/account", { name: "account", params: {} }],
         ["#/join/AB12CD34", { name: "join", params: { code: "AB12CD34" } }],
         ["#/g/123e4567", { name: "group", params: { id: "123e4567", tab: "week" } }],
-        ["#/g/123e4567/month", { name: "group", params: { id: "123e4567", tab: "month" } }],
+        ["#/add", { name: "add", params: {} }],
+        ["#/g/123e4567/month", { name: "group", params: { id: "123e4567", tab: "week" } }], // 월간 탭 삭제 → 주간
         ["#/g/123e4567/manage", { name: "group", params: { id: "123e4567", tab: "manage" } }],
         ["#/g/123e4567/oops", { name: "notFound", params: {} }],
         ["#/nowhere", { name: "notFound", params: {} }],

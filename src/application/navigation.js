@@ -1,6 +1,6 @@
 // 해시 라우팅: GitHub Pages에는 SPA fallback이 없어서 #/ 경로를 쓴다.
 
-const GROUP_TABS = ["week", "month", "manage"];
+const GROUP_TABS = ["week", "manage"];
 const PUBLIC_ONLY = new Set(["login", "signup", "forgot"]);
 const OPEN = new Set(["notFound"]);
 
@@ -11,14 +11,15 @@ export function parseRoute(hash) {
     if (parts.length === 0) return { name: "home", params: {} };
     const [head, ...rest] = parts;
 
-    if (rest.length === 0 && ["login", "signup", "forgot", "reset", "groups", "account"].includes(head)) {
+    if (rest.length === 0 && ["login", "signup", "forgot", "reset", "groups", "account", "add"].includes(head)) {
         return { name: head, params: {} };
     }
     if (head === "join" && rest.length === 1) {
         return { name: "join", params: { code: rest[0] } };
     }
     if (head === "g" && rest.length >= 1 && rest.length <= 2) {
-        const tab = rest[1] ?? "week";
+        // 월간 탭은 없어졌다. 예전 월간 링크는 주간으로 연다
+        const tab = rest[1] === "month" ? "week" : rest[1] ?? "week";
         if (GROUP_TABS.includes(tab)) return { name: "group", params: { id: rest[0], tab } };
     }
     return { name: "notFound", params: {} };

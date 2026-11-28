@@ -6,12 +6,10 @@ import { enableChipReorder } from "../chip-reorder.js";
 import { escapeHtml, render } from "../dom.js";
 import { showToast } from "../toast.js";
 import { manageTab } from "./manage.js";
-import { monthTab } from "./month.js";
 import { weekTab } from "./week.js";
 
 const TABS = [
     ["week", "주간"],
-    ["month", "월간"],
     ["manage", "관리"],
 ];
 
@@ -82,8 +80,7 @@ export async function groupView(container, { session, params, flash, navigate })
         const context = { group, members, me: { userId: session.user.id, role: myRole }, refresh, navigate };
 
         if (params.tab === "manage") manageTab(body, context);
-        else if (params.tab === "week") await weekTab(body, context);
-        else await monthTab(body, context);
+        else await weekTab(body, context);
     } catch (error) {
         $("p").textContent = errorMessage(error);
     }
