@@ -40,7 +40,8 @@ export async function loginOnScreen(page, user) {
 export async function login(page, user) {
     await page.goto("/#/login");
     await loginOnScreen(page, user);
-    await expect(page.getByRole("heading", { name: "내 그룹" })).toBeVisible();
+    // 그룹이 없으면 홈의 [그룹 추가], 있으면 맨 앞 그룹의 칩 줄
+    await expect(page.locator(".home-empty, .group-chips").first()).toBeVisible();
 }
 
 /** 오늘이 월요일 기준 몇 번째 칸인지 (월=0 … 일=6) */

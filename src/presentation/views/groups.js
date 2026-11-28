@@ -1,9 +1,10 @@
-import { appUrl } from "../../application/auth.js";
+import { appUrl, savedGroupOrder } from "../../application/auth.js";
 import { errorMessage } from "../../application/errors.js";
-import { defaultNickname, parseInviteCode } from "../../application/groups.js";
+import { defaultNickname, orderGroups, parseInviteCode } from "../../application/groups.js";
 import * as repo from "../../infrastructure/groups-repo.js";
 import { copyText } from "../clipboard.js";
 import { escapeHtml, handleSubmit, render } from "../dom.js";
+import { showToast } from "../toast.js";
 
 const nicknameField = value => `
     <label class="auth-field">
@@ -31,25 +32,21 @@ export function bindInvitePanel($, code) {
     });
 }
 
-export async function groupsView(container, { session, flash, navigate }) {
-    const $ = render(container, `
-        <section class="page-panel">
-            <header class="page-head">
-                <h2 class="auth-title">내 그룹</h2>
-            </header>
-            ${flash ? `<p class="auth-flash" role="status">${escapeHtml(flash)}</p>` : ""}
-            <div data-list><p class="auth-note">불러오는 중...</p></div>
-            <div class="group-actions">
-                <button type="button" class="auth-button is-primary" data-open="create">그룹 만들기</button>
-                <button type="button" class="auth-button" data-open="join">초대 코드로 참여</button>
-            </div>
-            <div data-form></div>
-        </section>`);
-
+/**
+ * 그룹 추가: [그룹 만들기] / [초대 코드로 참여] 버튼과, 누르면 열리는 입력 칸.
+ * 홈(그룹이 없을 때)과 내 계정에서 같이 쓴다.
+ */
+export function mountGroupAdd(host, { session, navigate }) {
+    host.innerHTML = `
+        <div class="group-actions">
+            <button type="button" class="auth-button is-primary" data-open="create">그룹 만들기</button>
+            <button type="button" class="auth-button" data-open="join">초대 코드로 참여</button>
+        </div>
+        <div data-form></div>`;
+    const formBox = host.querySelector("[data-form]");
     const nickname = defaultNickname(session.user);
 
-    $("[data-open=create]").addEventListener("click", () => {
-        const formBox = $("[data-form]");
+    host.querySelector("[data-open=create]").addEventListener("click", () => {
         formBox.innerHTML = `
             <form class="auth-form group-form" novalidate>
                 <h3 class="auth-subtitle">새 그룹</h3>
@@ -71,8 +68,7 @@ export async function groupsView(container, { session, flash, navigate }) {
         });
     });
 
-    $("[data-open=join]").addEventListener("click", () => {
-        const formBox = $("[data-form]");
+    host.querySelector("[data-open=join]").addEventListener("click", () => {
         formBox.innerHTML = `
             <form class="auth-form group-form" novalidate>
                 <h3 class="auth-subtitle">초대 코드로 참여</h3>
@@ -91,26 +87,34 @@ export async function groupsView(container, { session, flash, navigate }) {
             },
         });
     });
+}
 
+/** 홈: 그룹이 있으면 맨 앞 그룹으로 바로, 없으면 가운데 [그룹 추가] */
+export async function groupsView(container, { session, flash, navigate }) {
+    const $ = render(container, `<p class="auth-note">불러오는 중...</p>`);
     try {
-        const groups = await repo.listMyGroups(session.user.id);
-        $("[data-list]").innerHTML = groups.length === 0
-            ? `<div class="empty-state">
-                   <p class="auth-lead">아직 들어간 그룹이 없어요.</p>
-                   <p class="auth-note">그룹을 새로 만들거나, 친구에게 받은 초대 코드로 참여해 보세요.</p>
-               </div>`
-            : `<ul class="group-list">${groups.map(g => `
-                <li>
-                    <a class="group-card" href="#/g/${escapeHtml(g.id)}">
-                        <span class="group-name">${escapeHtml(g.name)}</span>
-                        <span class="group-meta">
-                            ${g.role === "admin" ? `<span class="role-badge">방장</span>` : ""}
-                            멤버 ${g.memberCount}명 · ${escapeHtml(g.nickname)}
-                        </span>
-                    </a>
-                </li>`).join("")}</ul>`;
+        const groups = orderGroups(await repo.listMyGroups(session.user.id), savedGroupOrder(session.user));
+        if (groups.length) {
+            if (flash) showToast(flash); // 그룹에서 나온 뒤 등 안내 문구는 알림으로
+            window.location.replace(`#/g/${groups[0].id}/week`);
+            return;
+        }
+        const $home = render(container, `
+            <section class="home-empty">
+                <h2 class="auth-title">내 그룹</h2>
+                ${flash ? `<p class="auth-flash" role="status">${escapeHtml(flash)}</p>` : ""}
+                <p class="auth-note">아직 들어간 그룹이 없어요.</p>
+                <button type="button" class="auth-button is-primary home-add" data-add>그룹 추가</button>
+                <div class="home-add-panel" data-panel hidden></div>
+            </section>`);
+        $home("[data-add]").addEventListener("click", event => {
+            event.currentTarget.hidden = true;
+            const panel = $home("[data-panel]");
+            panel.hidden = false;
+            mountGroupAdd(panel, { session, navigate });
+        });
     } catch (error) {
-        $("[data-list]").innerHTML = `<p class="auth-error">${escapeHtml(errorMessage(error))}</p>`;
+        $("p").textContent = errorMessage(error);
     }
 }
 
@@ -126,7 +130,7 @@ export async function joinView(container, { session, params, navigate }) {
     const invalid = () => {
         body.innerHTML = `
             <p class="auth-lead">${escapeHtml(errorMessage({ message: "invalid_invite_code" }))}</p>
-            <nav class="auth-links"><a href="#/groups">내 그룹으로</a></nav>`;
+            <nav class="auth-links"><a href="#/groups">홈으로</a></nav>`;
     };
     if (!code) return invalid();
 

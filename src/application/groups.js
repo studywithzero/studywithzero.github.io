@@ -22,3 +22,28 @@ export function upcomingDdays(ddays, today = new Date()) {
         .sort((a, b) => a.target_date.localeCompare(b.target_date))
         .map(d => ({ label: d.label, text: formatDday(getDday(parseDateKey(d.target_date), today)) }));
 }
+
+/**
+ * 그룹 칩 순서: 저장된 순서(그룹 id 목록)대로, 저장에 없는 그룹(새로 들어간 그룹)은 원래 순서(가입순)대로 뒤에 붙인다.
+ * 이미 나간 그룹의 id가 저장돼 있어도 무시한다.
+ */
+export function orderGroups(groups, savedOrder) {
+    const rank = new Map((Array.isArray(savedOrder) ? savedOrder : []).map((id, index) => [id, index]));
+    return groups
+        .map((group, index) => ({ group, index }))
+        .sort((a, b) => {
+            const ra = rank.has(a.group.id) ? rank.get(a.group.id) : Infinity;
+            const rb = rank.has(b.group.id) ? rank.get(b.group.id) : Infinity;
+            return ra === rb ? a.index - b.index : ra - rb;
+        })
+        .map(item => item.group);
+}
+
+/** 목록에서 from 위치의 항목을 to 위치로 옮긴 새 목록 */
+export function moveItem(list, from, to) {
+    const next = [...list];
+    if (from < 0 || from >= next.length) return next;
+    const [item] = next.splice(from, 1);
+    next.splice(Math.max(0, Math.min(to, next.length)), 0, item);
+    return next;
+}

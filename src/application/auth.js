@@ -40,6 +40,10 @@ export const signInWithGoogleIdToken = (token, rawNonce) =>
 
 export const googleClientId = () => import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
 
+// 그룹 칩 순서는 계정 정보에 저장해 다른 기기에서도 같게 보인다
+export const savedGroupOrder = user => user?.user_metadata?.group_order ?? [];
+export const saveGroupOrder = groupIds => call(supabase.auth.updateUser({ data: { group_order: groupIds } }));
+
 export const signOut = () => call(supabase.auth.signOut());
 
 export async function deleteAccount() {

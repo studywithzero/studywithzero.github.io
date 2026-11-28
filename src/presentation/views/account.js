@@ -2,8 +2,9 @@ import * as auth from "../../application/auth.js";
 import { errorMessage } from "../../application/errors.js";
 import { escapeHtml, handleSubmit, render } from "../dom.js";
 import { confirmModal } from "../modals.js";
+import { mountGroupAdd } from "./groups.js";
 
-export function accountView(container, { session, flash }) {
+export function accountView(container, { session, flash, navigate }) {
     const user = session.user;
     const canChangePassword = auth.hasPasswordLogin(user);
     const $ = render(container, `
@@ -14,6 +15,10 @@ export function accountView(container, { session, flash }) {
                 <dt>이메일</dt><dd>${escapeHtml(user.email)}</dd>
                 <dt>로그인 방법</dt><dd>${(user.identities ?? []).map(i => i.provider === "google" ? "구글" : "이메일").join(", ")}</dd>
             </dl>
+            <div class="account-section">
+                <h3 class="auth-subtitle">그룹 추가</h3>
+                <div data-group-add></div>
+            </div>
             ${canChangePassword ? `
             <form class="auth-form" novalidate>
                 <h3 class="auth-subtitle">비밀번호 변경</h3>
@@ -23,12 +28,14 @@ export function accountView(container, { session, flash }) {
                 <button type="submit" class="auth-button">비밀번호 바꾸기</button>
             </form>` : ""}
             <button type="button" class="auth-button" data-logout>로그아웃</button>
-            <nav class="auth-links"><a href="#/groups">내 그룹으로</a></nav>
+            <nav class="auth-links"><a href="#/groups">홈으로</a></nav>
             <div class="danger-zone">
                 <p class="auth-error" data-delete-error role="alert"></p>
                 <button type="button" class="text-button is-danger" data-delete>회원 탈퇴</button>
             </div>
         </section>`);
+
+    mountGroupAdd($("[data-group-add]"), { session, navigate });
 
     if (canChangePassword) {
         const form = $("form");

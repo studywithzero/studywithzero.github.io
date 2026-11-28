@@ -26,6 +26,7 @@ const card = (page, name) => page.locator(".friend-card", { hasText: name });
 
 test("준비: 그룹을 만들고 두 사람 모두 지난주부터 참여한 것으로 맞춘다", async () => {
     await login(pageA, A);
+    await pageA.getByRole("button", { name: "그룹 추가" }).click();
     await pageA.getByRole("button", { name: "그룹 만들기" }).click();
     await pageA.locator("input[name=name]").fill("정산 테스트");
     await pageA.getByRole("button", { name: "만들기", exact: true }).click();

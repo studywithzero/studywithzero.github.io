@@ -730,17 +730,18 @@ body.is-landing .study-header { display: none; }
     text-align: center;
 }
 .landing-logo {
-    /* 임시 로고 자리: 둥근 원 안에 '로고' */
+    /* 임시 로고 자리: 점선 둥근 사각형 안에 '로고' (로고가 정해지면 교체) */
     margin: 0;
-    width: 160px;
-    height: 160px;
+    width: 200px;
+    height: 110px;
     display: grid;
     place-items: center;
-    border: 2px solid var(--ink);
-    border-radius: 50%;
-    font-size: 28px;
-    font-weight: 700;
-    color: var(--ink);
+    border: 2px dashed var(--quiet);
+    border-radius: 22px;
+    background: var(--soft-bg);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--muted);
 }
 .landing-start {
     margin-top: 28px;
@@ -752,3 +753,84 @@ body.is-landing .study-header { display: none; }
     padding-bottom: 3px;
 }
 body.is-landing .study-main { padding: 0 !important; }
+
+/* 화면에는 안 보이고 읽어 주기 프로그램에만 읽히는 글 */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* 홈: 그룹이 없을 때 가운데 [그룹 추가] */
+.home-empty {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    text-align: center;
+}
+.home-add {
+    min-width: 180px;
+}
+.home-add-panel {
+    width: min(100%, 420px);
+    text-align: left;
+}
+
+/* 그룹 칩 줄: 이름만 있는 알약 모양, 넘치면 옆으로 밀어서 본다 */
+.group-chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 2px 6px;
+    margin: 0 -2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+.group-chips::-webkit-scrollbar {
+    display: none;
+}
+.group-chip {
+    flex: 0 0 auto;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--hover-bg);
+    color: var(--ink);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+.group-chip.is-active {
+    background: var(--ink);
+    color: #fff;
+}
+.group-chips.is-reordering .group-chip:not(.is-lifted) {
+    opacity: .6;
+}
+.group-chip.is-lifted {
+    transform: scale(1.08);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .18);
+    opacity: 1;
+}
+
+/* 내 계정 안의 그룹 추가 */
+.account-section {
+    display: grid;
+    gap: 10px;
+    padding: 8px 0 4px;
+}

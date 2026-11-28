@@ -1,6 +1,8 @@
 import { errorMessage } from "../../application/errors.js";
-import { upcomingDdays } from "../../application/groups.js";
+import { saveGroupOrder, savedGroupOrder } from "../../application/auth.js";
+import { orderGroups, upcomingDdays } from "../../application/groups.js";
 import * as repo from "../../infrastructure/groups-repo.js";
+import { enableChipReorder } from "../chip-reorder.js";
 import { escapeHtml, render } from "../dom.js";
 import { showToast } from "../toast.js";
 import { manageTab } from "./manage.js";
@@ -13,12 +15,20 @@ const TABS = [
     ["manage", "관리"],
 ];
 
-function groupHeader(group, tab) {
+// 위쪽 그룹 칩 줄: 내 그룹들을 이름만 알약 모양으로. 선택된 그룹은 검은 칩
+const chipBar = (groups, currentId) => `
+    <nav class="group-chips" aria-label="내 그룹" data-chips>
+        ${groups.map(g => `
+            <button type="button" class="group-chip ${g.id === currentId ? "is-active" : ""}" data-chip="${escapeHtml(g.id)}"
+                ${g.id === currentId ? 'aria-current="page"' : ""}>${escapeHtml(g.name)}</button>`).join("")}
+    </nav>`;
+
+function groupHeader(group, tab, myGroups) {
     const ddays = upcomingDdays(group.group_ddays ?? []);
     return `
         <header class="group-head">
-            <a class="group-back" href="#/groups" aria-label="내 그룹 목록으로">‹ 내 그룹</a>
-            <h2 class="group-title">${escapeHtml(group.name)}</h2>
+            ${chipBar(myGroups, group.id)}
+            <h2 class="group-title sr-only">${escapeHtml(group.name)}</h2>
             ${ddays.length ? `<ul class="dday-list">${ddays.map(d => `
                 <li class="study-chip">${escapeHtml(d.label)} <span>${escapeHtml(d.text)}</span></li>`).join("")}</ul>` : ""}
             <nav class="group-tabs" aria-label="그룹 메뉴">
@@ -32,23 +42,37 @@ function groupHeader(group, tab) {
 export async function groupView(container, { session, params, flash, navigate }) {
     const $ = render(container, `<p class="auth-note">불러오는 중...</p>`);
     try {
-        const [group, members] = await Promise.all([repo.getGroup(params.id), repo.getMembers(params.id)]);
+        const [group, members, groups] = await Promise.all([
+            repo.getGroup(params.id), repo.getMembers(params.id), repo.listMyGroups(session.user.id),
+        ]);
         if (!group) {
             render(container, `
                 <section class="auth-panel">
                     <h2 class="auth-title">그룹을 볼 수 없어요</h2>
                     <p class="auth-lead">그룹이 없어졌거나 멤버가 아니에요. 초대 링크로 다시 참여해 주세요.</p>
-                    <nav class="auth-links"><a href="#/groups">내 그룹으로</a></nav>
+                    <nav class="auth-links"><a href="#/groups">홈으로</a></nav>
                 </section>`);
             return;
         }
         const $page = render(container, `
             <section class="page-panel is-wide">
-                ${groupHeader(group, params.tab)}
+                ${groupHeader(group, params.tab, orderGroups(groups, savedGroupOrder(session.user)))}
                 ${flash ? `<p class="auth-flash" role="status">${escapeHtml(flash)}</p>` : ""}
                 <div data-tab></div>
             </section>`);
         const body = $page("[data-tab]");
+        enableChipReorder($page("[data-chips]"), {
+            onSelect: id => { if (id !== group.id) navigate(`#/g/${id}/week`); },
+            onReorder: async ids => {
+                try {
+                    await saveGroupOrder(ids);
+                    showToast("그룹 순서를 저장했어요.");
+                } catch (error) {
+                    showToast(errorMessage(error));
+                }
+            },
+        });
+        $page(".group-chip.is-active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
         const myRole = members.find(m => m.user_id === session.user.id)?.role ?? "member";
         // 관리 탭에서 바꾼 뒤 그룹 정보를 다시 불러와 그린다 (스크롤 위치 유지)
         const refresh = async message => {
