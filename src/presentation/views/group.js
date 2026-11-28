@@ -15,7 +15,7 @@ const hours = value => {
 function fillHeader(group, isAdmin, tab) {
     const ddays = upcomingDdays(group.group_ddays ?? []);
     document.getElementById("header-metrics").innerHTML = ddays.map(d => `
-        <div class="study-chip">${escapeHtml(d.label)}: <span>${escapeHtml(d.text)}</span></div>`).join("");
+        <div class="study-chip">${escapeHtml(d.label)} · <span>${escapeHtml(d.text)}</span></div>`).join("");
 
     const manageUrl = `#/g/${escapeHtml(group.id)}/manage`;
     // 규칙 칩은 보기만 (고치는 건 그룹 관리에서)
