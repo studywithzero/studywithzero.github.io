@@ -670,18 +670,15 @@ body.is-landing .study-header { display: none; }
     text-align: center;
 }
 .landing-logo {
-    /* 임시 로고 자리: 점선 둥근 사각형 안에 '로고' (로고가 정해지면 교체) */
+    /* 임시 로고 자리: 작은 둥근 사각형 안에 LOGO (로고가 정해지면 교체) */
     margin: 0;
-    width: 200px;
-    height: 110px;
-    display: grid;
-    place-items: center;
-    border: 2px dashed var(--quiet);
-    border-radius: 22px;
-    background: var(--soft-bg);
-    font-size: 22px;
+    padding: 10px 18px;
+    border: 1px solid var(--faint);
+    border-radius: 12px;
+    font-size: 20px;
     font-weight: 600;
-    color: var(--muted);
+    letter-spacing: 0.04em;
+    color: var(--ink);
 }
 .landing-start {
     margin-top: 28px;
