@@ -110,7 +110,7 @@ export function landingView(container) {
     render(container, `
         <section class="landing">
             <!-- 로고가 정해지면 이 자리를 바꾼다 -->
-            <h1 class="landing-logo" aria-label="Study With Zero">LOGO</h1>
+            <h1 class="landing-logo">STUDY MATE</h1>
             <a class="landing-start" href="#/login">→ Sign in to start</a>
         </section>`);
 }

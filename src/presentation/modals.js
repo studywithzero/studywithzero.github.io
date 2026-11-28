@@ -1,4 +1,3 @@
-import { formatTimeTyping, normalizeTimeText } from "../domain/time-input.js";
 import { escapeHtml } from "./dom.js";
 
 const DAY_LABELS = ["월", "화", "수", "목", "금", "토", "일"];
@@ -53,22 +52,6 @@ export function pickDayOffs(selected) {
     });
 }
 
-export function pickDayTargets(targets) {
-    return openModal({
-        title: "요일별 시작 시간",
-        body: `<div class="target-week-fields">${DAY_LABELS.map((day, i) => `
-            <label class="target-week-field">
-                <span>${day}</span>
-                <input type="text" inputmode="numeric" autocomplete="off" maxlength="5" value="${escapeHtml(targets[i])}" data-target="${i}">
-            </label>`).join("")}
-        </div>`,
-        onOpen: panel => panel.querySelectorAll("[data-target]").forEach(input => {
-            input.addEventListener("input", () => { input.value = formatTimeTyping(input.value); });
-            input.addEventListener("blur", () => { input.value = normalizeTimeText(input.value); });
-        }),
-        read: panel => [...panel.querySelectorAll("[data-target]")].map(input => normalizeTimeText(input.value)),
-    });
-}
 
 export function confirmModal(title, message, okLabel = "확인") {
     return openModal({

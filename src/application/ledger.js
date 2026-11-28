@@ -44,17 +44,17 @@ function formatWon(amount) {
  * @param {Array}  input.members  group_members 행
  * @param {Array}  input.records  daily_records 행 (그룹 전체, 이번 주 일요일까지)
  * @param {Array}  input.payments fine_payments 행
- * @param {Array}  input.targets  member_day_targets 행
  * @param {Date}   input.monday   보고 있는 주의 월요일
  * @param {{userId: string, role: string}} input.me
  */
-export function buildLedger({ group, members, records, payments, targets, monday, me, today = new Date(), now = new Date() }) {
+export function buildLedger({ group, members, records, payments, monday, me, today = new Date(), now = new Date() }) {
     const days = weekDays(monday);
     const weekKey = weekKeyOf(monday);
     const mondayKey = toDateKey(monday);
     const base = startOfDay(today);
     const bonusEnabled = group.bonus_enabled !== false;
-    const defaultTarget = String(group.default_start_time ?? "08:40").slice(0, 5);
+    // 시작 시간은 방장이 정한 그룹 시간 하나를 모든 멤버·요일에 쓴다
+    const startTime = String(group.default_start_time ?? "08:40").slice(0, 5);
 
     const weekEnd = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6, 18, 0, 0, 0);
     const weekEnded = weekEnd <= now;
@@ -62,7 +62,6 @@ export function buildLedger({ group, members, records, payments, targets, monday
 
     const byUser = groupBy(records, r => r.user_id);
     const paymentsByUser = groupBy(payments, p => p.user_id);
-    const targetsByUser = groupBy(targets, t => t.user_id);
     const scoreOptions = { today, bonusEnabled };
 
     const rows = [...members]
@@ -83,15 +82,11 @@ export function buildLedger({ group, members, records, payments, targets, monday
             const fineState = computeFineState(weekKey, weeksMap, startWeekKey, { ...scoreOptions, paidWeekKeys });
             const amount = fineState.unsettledPoints * group.fine_unit;
 
-            const memberTargets = Array(7).fill(defaultTarget);
-            for (const t of targetsByUser.get(member.user_id) ?? []) memberTargets[t.weekday] = String(t.start_time).slice(0, 5);
-
             return {
                 userId: member.user_id,
                 nickname: member.nickname,
                 role: member.role,
                 canEdit: canEditMember(group, me, member.user_id),
-                targets: memberTargets,
                 dayOffIndices: offs,
                 days: days.map((day, i) => {
                     const isOff = offs.includes(i);
@@ -119,7 +114,7 @@ export function buildLedger({ group, members, records, payments, targets, monday
             };
         });
 
-    return { days, weekKey, mondayKey, weekEnded, bonusEnabled, canMarkPaid: isAdmin && weekEnded, rows };
+    return { days, weekKey, mondayKey, weekEnded, bonusEnabled, startTime, canMarkPaid: isAdmin && weekEnded, rows };
 }
 
 function groupBy(items, keyOf) {

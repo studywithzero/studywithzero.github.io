@@ -27,7 +27,7 @@ async function visit(page, url) {
 
 test("첫 화면 로고 → Sign in to start → 처음 로그인하면 빈 그룹 목록", async () => {
     await pageA.goto("/");
-    await expect(pageA.getByRole("heading", { name: "Study With Zero" })).toBeVisible();
+    await expect(pageA.getByRole("heading", { name: "STUDY MATE" })).toBeVisible();
     await screens(pageA, "00-landing");
     await pageA.getByRole("link", { name: "→ Sign in to start" }).click();
     await expect(pageA.getByRole("button", { name: "구글 계정으로 계속하기" })).toBeVisible();
@@ -107,16 +107,21 @@ test("자율 모드: B는 본인 카드만 조작할 수 있다", async () => {
     await screens(pageA, "06-week-admin");
 });
 
-test("요일별 시작 시간과 Day Off를 저장한다", async () => {
+test("방장이 정한 시작 시간이 모든 멤버 장부에 쓰이고, Day Off를 저장한다", async () => {
+    await visit(pageA, groupUrl("manage"));
+    const time = pageA.locator("input[name=default_start_time]");
+    await time.fill("");
+    await time.pressSequentially("930");
+    await time.blur();
+    await expect(time).toHaveValue("09:30");
+    await pageA.getByRole("button", { name: "설정 저장" }).click();
+    await expect(pageA.getByText("설정을 저장했어요.")).toBeVisible();
+
+    await visit(pageB, groupUrl("week"));
     const cardB = pageB.locator(".friend-card", { hasText: "비이" });
-    await cardB.getByRole("button", { name: "시작 시간 설정" }).click();
-    const dialog = pageB.getByRole("dialog", { name: "요일별 시작 시간" });
-    await dialog.locator("[data-target='0']").fill("930");
-    await dialog.locator("[data-target='0']").blur();
-    await expect(dialog.locator("[data-target='0']")).toHaveValue("09:30");
-    await screens(pageB, "07-modal-targets");
-    await dialog.locator("[data-ok]").click();
-    await expect(cardB.locator(".target-values span").first()).toHaveText("09:30");
+    await expect(pageB.locator(".rule-summary")).toContainText("시작 09:30");
+    await expect(cardB.getByText("시작 09:30")).toBeVisible();
+    await expect(cardB.getByRole("button", { name: "시작 시간 설정" })).toHaveCount(0);
 
     // 오늘이 아닌 요일 하나를 Day Off로
     const offDay = (todayIndex() + 1) % 7;
@@ -128,7 +133,7 @@ test("요일별 시작 시간과 Day Off를 저장한다", async () => {
     await pageB.waitForTimeout(500);
 
     await pageB.reload();
-    await expect(cardB.locator(".target-values span").first()).toHaveText("09:30");
+    await expect(cardB.getByText("시작 09:30")).toBeVisible();
     await expect(mark(pageB, B.id, "study", offDay)).toHaveText("OFF");
 });
 
@@ -278,6 +283,6 @@ test("내 계정 화면", async () => {
 
 test("로그아웃하면 로고 첫 화면으로 돌아간다", async () => {
     await pageB.getByRole("button", { name: "로그아웃" }).click();
-    await expect(pageB.getByRole("heading", { name: "Study With Zero" })).toBeVisible();
+    await expect(pageB.getByRole("heading", { name: "STUDY MATE" })).toBeVisible();
     await expect(pageB.getByRole("link", { name: "→ Sign in to start" })).toBeVisible();
 });

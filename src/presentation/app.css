@@ -670,15 +670,11 @@ body.is-landing .study-header { display: none; }
     text-align: center;
 }
 .landing-logo {
-    /* 임시 로고 자리: 작은 둥근 사각형 안에 LOGO (로고가 정해지면 교체) */
     margin: 0;
-    padding: 30px 54px;
-    border: 2px solid var(--faint);
-    border-radius: 36px;
-    font-size: 60px;
-    line-height: 1;
-    font-weight: 600;
-    letter-spacing: 0.04em;
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.1;
     color: var(--ink);
 }
 .landing-start {
@@ -804,17 +800,7 @@ body.is-landing .study-main { padding: 0 !important; }
     }
 }
 
-/* 왼쪽 위 임시 로고: 랜딩 화면과 같은 모양을 작게 */
-.study-title.header-logo {
-    display: inline-block;
-    padding: 5px 10px;
-    border: 1px solid var(--faint);
-    border-radius: 10px;
-    font-size: 15px !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.04em !important;
-    line-height: 1.2;
-}
+
 
 /* 중간 폭(641~1100px)에서는 3칸이 들어가지 않아 벌금 칸이 잘렸다.
    이 폭에서는 위 줄 = 이름·버튼 | 벌금, 아래 줄 = 장부 전체 폭으로 나눈다. */

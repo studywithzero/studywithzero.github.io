@@ -1,10 +1,10 @@
-// 주간 장부 탭 – 멤버 카드, 체크 토글, Day Off, 요일별 시작 시간
+// 주간 장부 탭 – 멤버 카드, 체크 토글, Day Off (시작 시간은 방장이 관리 탭에서 그룹 전체로 정한다)
 import { errorMessage } from "../../application/errors.js";
 import { buildLedger, nextCheckValue, toDateKey } from "../../application/ledger.js";
 import { mondayOf } from "../../domain/dates.js";
 import * as repo from "../../infrastructure/ledger-repo.js";
 import { escapeHtml } from "../dom.js";
-import { pickDayOffs, pickDayTargets } from "../modals.js";
+import { pickDayOffs } from "../modals.js";
 import { showToast } from "../toast.js";
 
 const FIELD_OF_ROW = { start: "start_done", study: "study_done", bonus: "bonus_done" };
@@ -51,7 +51,6 @@ function card(row, ledger, group) {
                 </div>
                 ${row.canEdit ? `
                 <div class="ledger-actions">
-                    <button type="button" class="card-action-link" data-action="targets" data-user="${row.userId}">시작 시간 설정</button>
                     <button type="button" class="dayoff-button ${row.dayOffIndices.length ? "is-active" : ""}" data-action="dayoff" data-user="${row.userId}">Day Off</button>
                 </div>` : ""}
             </div>
@@ -60,11 +59,7 @@ function card(row, ledger, group) {
                     <div class="card-grid-header grid grid-cols-8 text-center">
                         <div class="row-label">구분</div>${ledger.days.map(d => `<div>${d.label}</div>`).join("")}
                     </div>
-                    <div class="target-row grid grid-cols-8 text-center">
-                        <div class="row-label" aria-hidden="true"></div>
-                        <div class="target-values">${row.targets.map(t => `<span>${t}</span>`).join("")}</div>
-                    </div>
-                    ${markRow(row, "start", "시작 시간")}
+                    ${markRow(row, "start", `시작 ${ledger.startTime}`)}
                     ${markRow(row, "study", `${formatHours(group.min_study_hours)}`)}
                     ${ledger.bonusEnabled ? markRow(row, "bonus", `상점 ${formatHours(group.bonus_hours)}`) : ""}
                     <div class="score-row grid grid-cols-8 items-center text-center">
@@ -95,7 +90,8 @@ export async function weekTab(body, { group, members, me }) {
         const last = ledger.days[6].label.split("(")[0];
         body.innerHTML = `
             <p class="rule-summary">
-                공부 시간 <strong>${formatHours(group.min_study_hours)}</strong>
+                시작 <strong>${ledger.startTime}</strong>
+                · 공부 시간 <strong>${formatHours(group.min_study_hours)}</strong>
                 ${ledger.bonusEnabled ? `· 상점 <strong>${formatHours(group.bonus_hours)} 이상</strong>` : "· 상점 없음"}
                 · 벌금 <strong>₩${Number(group.fine_unit).toLocaleString()}/점</strong>
                 ${group.edit_mode === "admin_only" ? `· <span class="rule-mode">방장만 기록</span>` : ""}
@@ -173,16 +169,6 @@ export async function weekTab(body, { group, members, me }) {
             await optimistic(
                 () => keys.forEach((key, i) => upsertLocalRecord(userId, key, { is_day_off: chosen.includes(i) })),
                 () => repo.setDayOffs(group.id, userId, keys, chosen),
-            );
-        } else if (button.dataset.action === "targets") {
-            const times = await pickDayTargets(row.targets);
-            if (!times) return;
-            await optimistic(
-                () => {
-                    data.targets = data.targets.filter(t => t.user_id !== userId)
-                        .concat(times.map((start_time, weekday) => ({ user_id: userId, weekday, start_time })));
-                },
-                () => repo.setDayTargets(group.id, userId, times),
             );
         } else if (button.dataset.action === "paid") {
             const mondayKey = ledger.mondayKey;

@@ -45,7 +45,6 @@ describe("buildLedger", () => {
         me: { userId: "b", role: "member" },
         today: new Date(2026, 9, 7, 12), // 수요일
         now: new Date(2026, 9, 7, 12),
-        targets: [{ user_id: "b", weekday: 0, start_time: "09:00:00" }],
         payments: [],
     };
 
@@ -54,10 +53,9 @@ describe("buildLedger", () => {
         expect(ledger.rows.map(r => r.nickname)).toEqual(["에이", "비"]);
     });
 
-    it("요일별 시작 시간은 멤버 설정, 없으면 그룹 기본값", () => {
-        const ledger = buildLedger({ ...base, records: [] });
-        expect(ledger.rows[1].targets).toEqual(["09:00", "08:40", "08:40", "08:40", "08:40", "08:40", "08:40"]);
-        expect(ledger.rows[0].targets[0]).toBe("08:40");
+    it("시작 시간은 방장이 정한 그룹 시간 하나 (멤버별·요일별 없음)", () => {
+        expect(buildLedger({ ...base, records: [] }).startTime).toBe("08:40");
+        expect(buildLedger({ ...base, group: { ...group, default_start_time: "09:30:00" }, records: [] }).startTime).toBe("09:30");
     });
 
     it("칸마다 값·Day Off·미래 여부·수정 가능 여부를 담는다", () => {

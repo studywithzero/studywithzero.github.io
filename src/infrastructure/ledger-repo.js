@@ -29,12 +29,11 @@ async function fetchAllRecords(groupId, untilKey, sinceKey = null) {
 
 /** 장부 계산에 필요한 기록·납부·시작시간 (이번 주 일요일까지) */
 export async function loadLedgerData(groupId, sundayKey) {
-    const [records, payments, targets] = await Promise.all([
+    const [records, payments] = await Promise.all([
         fetchAllRecords(groupId, sundayKey),
         call(supabase.from("fine_payments").select("user_id, settled_through_week, amount").eq("group_id", groupId)),
-        call(supabase.from("member_day_targets").select("user_id, weekday, start_time").eq("group_id", groupId)),
     ]);
-    return { records, payments, targets };
+    return { records, payments };
 }
 
 export const setDayValue = (groupId, userId, dateKey, field, value) =>
@@ -43,11 +42,6 @@ export const setDayValue = (groupId, userId, dateKey, field, value) =>
 export const setDayOffs = (groupId, userId, dateKeys, offIndices) =>
     call(supabase.from("daily_records").upsert(
         dateKeys.map((date, i) => ({ group_id: groupId, user_id: userId, date, is_day_off: offIndices.includes(i) })),
-    ));
-
-export const setDayTargets = (groupId, userId, times) =>
-    call(supabase.from("member_day_targets").upsert(
-        times.map((start_time, weekday) => ({ group_id: groupId, user_id: userId, weekday, start_time })),
     ));
 
 export const markPaid = (groupId, userId, mondayKey, amount) =>
