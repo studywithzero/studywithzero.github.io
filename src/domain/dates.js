@@ -60,3 +60,22 @@ export function formatDday(days) {
     if (days === 0) return "D-Day";
     return `D+${Math.abs(days)}`;
 }
+
+/**
+ * 달력 한 달: 월요일 시작 주 단위 칸. 이 달이 아닌 칸은 null.
+ * @returns {Array<Array<{key: string, day: number} | null>>}
+ */
+export function monthGrid(year, monthIndex) {
+    const first = new Date(year, monthIndex, 1);
+    const lead = (first.getDay() + 6) % 7; // 월=0 … 일=6
+    const days = new Date(year, monthIndex + 1, 0).getDate();
+    const pad = n => String(n).padStart(2, "0");
+    const cells = [
+        ...Array(lead).fill(null),
+        ...Array.from({ length: days }, (_, i) => ({ key: `${year}-${pad(monthIndex + 1)}-${pad(i + 1)}`, day: i + 1 })),
+    ];
+    while (cells.length % 7) cells.push(null);
+    const weeks = [];
+    for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+    return weeks;
+}

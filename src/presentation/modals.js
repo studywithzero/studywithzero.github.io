@@ -30,7 +30,7 @@ export function openModal({ title, body, read, onOpen, okLabel = "확인" }) {
         panel.querySelector("[data-ok]").addEventListener("click", () => close(read(panel)));
         document.addEventListener("keydown", onKey);
         document.body.appendChild(modal);
-        onOpen?.(panel);
+        onOpen?.(panel, close); // 창 안에서 바로 닫고 값을 돌려줄 때 (예: 달력에서 날짜 누르기)
         // 입력 칸이 있으면 그 칸에 커서를 두고, 없을 때만 확인 버튼에
         if (!panel.contains(document.activeElement)) panel.querySelector("[data-ok]").focus();
     });

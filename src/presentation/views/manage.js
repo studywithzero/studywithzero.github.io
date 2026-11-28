@@ -2,9 +2,11 @@ import { errorMessage } from "../../application/errors.js";
 import * as repo from "../../infrastructure/groups-repo.js";
 import { escapeHtml, handleSubmit, render } from "../dom.js";
 import { confirmModal, openModal } from "../modals.js";
+import { formatDday, getDday, parseDateKey } from "../../domain/dates.js";
+import { pickDday } from "../dday-picker.js";
 import { editModeLabel, editRule, toggleRule } from "../rule-editor.js";
 import { showToast } from "../toast.js";
-import { bindInvitePanel, invitePanel } from "./groups.js";
+import { copyText } from "../clipboard.js";
 
 const time = value => String(value ?? "").slice(0, 5);
 const hoursText = value => `${Number(value)}시간`;
@@ -73,28 +75,18 @@ function rulesSection(group, isAdmin) {
         </section>`;
 }
 
-// 디데이는 그룹당 하나만 (있으면 삭제 후 새로 추가)
+// 디데이는 그룹당 하나만: 다른 줄처럼 한 줄, 누르면 이름 + 달력 창
 function ddaySection(group) {
-    const ddays = [...(group.group_ddays ?? [])].sort((a, b) => a.target_date.localeCompare(b.target_date));
+    const d = [...(group.group_ddays ?? [])].sort((a, b) => a.target_date.localeCompare(b.target_date))[0];
+    const value = d ? `${d.label} · ${formatDday(getDday(parseDateKey(d.target_date)))}` : "없음";
     return `
         <section class="manage-section">
             <h3 class="auth-subtitle">디데이</h3>
             <div class="settings-list">
-                ${ddays.map(d => `
-                <div class="setting-row is-static">
-                    ${iconCell("fa-regular fa-calendar")}
-                    <span class="setting-label">${escapeHtml(d.label)} <span class="auth-note">${escapeHtml(d.target_date)}</span></span>
-                    <button type="button" class="text-button is-danger" data-action="dday-delete" data-id="${d.id}">삭제</button>
-                </div>`).join("")}
-                ${ddays.length < 1 ? `
-                <form class="setting-row dday-add" data-form="dday" novalidate>
-                    ${iconCell("fa-regular fa-calendar-plus")}
-                    <input name="label" maxlength="20" required placeholder="이름 (예: 수능)" aria-label="디데이 이름">
-                    <input name="date" type="date" required aria-label="디데이 날짜">
-                    <button type="submit" class="text-button">추가</button>
-                </form>` : ""}
+                <button type="button" class="setting-row" data-action="dday">
+                    <span class="setting-label">디데이</span><span class="setting-value">${escapeHtml(value)} ${CHEVRON}</span>
+                </button>
             </div>
-            <p class="auth-error" data-dday-error role="alert"></p>
         </section>`;
 }
 
@@ -148,10 +140,15 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
         ${mySection(meMember)}
         <section class="manage-section" id="invite">
             <h3 class="auth-subtitle">친구 초대</h3>
-            ${invitePanel(group.invite_code)}
-            ${isAdmin ? `<button type="button" class="text-button" data-action="regenerate">초대 코드 새로 만들기</button>` : ""}
+            <div class="settings-list">
+                <button type="button" class="setting-row" data-action="copy-code">
+                    <span class="setting-label">초대 코드</span>
+                    <span class="setting-value"><strong class="invite-code-value">${escapeHtml(group.invite_code)}</strong> 복사</span>
+                </button>
+                ${isAdmin ? `<button type="button" class="setting-row" data-action="regenerate"><span class="setting-label">초대 코드 새로 만들기</span><span class="setting-value">${CHEVRON}</span></button>` : ""}
+            </div>
+            <p class="auth-note invite-help">친구는 그룹 추가 → 초대받은 그룹 참여에 코드를 입력하면 돼요.</p>
         </section></div>`);
-    bindInvitePanel($, group.invite_code);
 
     // 설정 줄: 누르면 작은 창, 스위치는 바로 저장
     for (const row of body.querySelectorAll("[data-edit]")) {
@@ -168,21 +165,6 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
         toggle.addEventListener("change", () => toggleRule(group, toggle.dataset.toggle, toggle.checked, refresh));
     }
 
-    const ddayForm = $("[data-form=dday]");
-    if (ddayForm) {
-        handleSubmit(ddayForm, {
-            errorBox: $("[data-dday-error]"),
-            toMessage: errorMessage,
-            onSubmit: async data => {
-                const label = String(data.get("label")).trim();
-                const date = data.get("date");
-                if (!label || !date) throw { userMessage: "이름과 날짜를 입력해 주세요." };
-                await repo.addDday(group.id, label, date);
-                await refresh("디데이를 추가했어요.");
-            },
-        });
-    }
-
     const nameOf = userId => members.find(m => m.user_id === userId)?.nickname ?? "";
 
     body.onclick = async event => {
@@ -190,7 +172,9 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
         if (!button || button.disabled) return;
         const { action, user } = button.dataset;
         try {
-            if (action === "nickname") {
+            if (action === "copy-code") {
+                showToast(await copyText(group.invite_code) ? "초대 코드를 복사했어요. 친구에게 보내 주세요." : "복사하지 못했어요. 코드를 직접 알려 주세요.");
+            } else if (action === "nickname") {
                 const nickname = await openModal({
                     title: "닉네임",
                     body: `<div class="setting-picker-row"><input class="setting-number-input is-wide" data-nickname-input maxlength="20" value="${escapeHtml(members.find(m => m.user_id === me.userId)?.nickname ?? "")}"></div>`,
@@ -210,9 +194,20 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
                 if (!await confirmModal("초대 코드 새로 만들기", "지금까지 알려 준 초대 코드는 더 이상 쓸 수 없어요. 새로 만들까요?", "새로 만들기")) return;
                 await repo.regenerateInviteCode(group.id);
                 await refresh("새 초대 코드를 만들었어요.");
-            } else if (action === "dday-delete") {
-                await repo.deleteDday(button.dataset.id);
-                await refresh("디데이를 삭제했어요.");
+            } else if (action === "dday") {
+                const current = [...(group.group_ddays ?? [])].sort((a, b) => a.target_date.localeCompare(b.target_date))[0] ?? null;
+                const result = await pickDday(current);
+                if (!result) return;
+                if (result.remove) {
+                    if (!await confirmModal("디데이 삭제", `${current.label} 디데이를 삭제할까요?`, "삭제")) return;
+                    await repo.deleteDday(current.id);
+                    await refresh("디데이를 삭제했어요.");
+                    return;
+                }
+                const label = result.label || current?.label || "디데이";
+                if (current) await repo.deleteDday(current.id);
+                await repo.addDday(group.id, label, result.date);
+                await refresh("디데이를 저장했어요.");
             } else if (action === "move") {
                 const order = members.map(m => m.user_id);
                 const i = Number(button.dataset.index);

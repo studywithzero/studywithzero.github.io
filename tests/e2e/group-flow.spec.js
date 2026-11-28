@@ -69,10 +69,10 @@ test("A가 그룹을 만들면 관리 탭에서 초대 코드를 받는다 (링�
 
     await expect(pageA.getByText("그룹을 만들었어요!")).toBeVisible();
     groupId = pageA.url().match(/#\/g\/([^/]+)\/manage/)[1];
-    inviteCode = (await pageA.locator(".invite-code strong").textContent()).trim();
+    inviteCode = (await pageA.locator(".invite-code-value").textContent()).trim();
     expect(inviteCode).toMatch(/^[A-Z0-9]{8}$/);
     await expect(pageA.locator("[data-invite-link]")).toHaveCount(0);
-    await expect(pageA.getByRole("button", { name: "코드 복사" })).toBeVisible();
+    await expect(pageA.locator("[data-action=copy-code]")).toBeVisible();
     await screens(pageA, "03-manage-admin");
 });
 
@@ -276,15 +276,17 @@ test("상점을 끄면 상점 줄이 사라지고 점수에서 빠진다", async
     await expect(cardB.locator(".fine-amount")).toHaveText("-₩500");
 });
 
-test("디데이는 하나만", async () => {
+test("디데이는 하나: 줄을 누르면 이름 + 달력, 날짜를 누르는 순간 저장", async () => {
     await visit(pageA, groupUrl("manage"));
-    const year = new Date().getFullYear() + 1;
-    await pageA.locator("[data-form=dday] input[name=label]").fill("수능");
-    await pageA.locator("[data-form=dday] input[name=date]").fill(`${year}-11-12`);
-    await pageA.locator("[data-form=dday]").getByRole("button", { name: "추가" }).click();
-    await expect(pageA.getByText("디데이를 추가했어요.").last()).toBeVisible();
-    await expect(pageA.locator(".manage-section", { hasText: "수능" }).first()).toBeVisible();
-    await expect(pageA.locator("[data-form=dday]")).toHaveCount(0); // 하나 있으면 추가 줄이 사라짐
+    const row = pageA.locator("[data-action=dday]");
+    await expect(row).toContainText("없음");
+    await row.click();
+    await pageA.locator("[data-dday-name]").fill("수능");
+    await pageA.locator(".cal-nav[data-cal='1']").click(); // 다음 달
+    await screens(pageA, "10-dday-picker");
+    await pageA.locator(".cal-day:not([disabled])").nth(9).click(); // 날짜 누르면 바로 저장
+    await expect(pageA.getByText("디데이를 저장했어요.")).toBeVisible();
+    await expect(row).toContainText(/수능 · D-\d+/);
     await expect(pageA.locator("#header-metrics .study-chip")).toHaveCount(1);
     await screens(pageA, "10-manage-ddays");
 });
@@ -338,7 +340,7 @@ test("한 사람은 그룹 하나만: 홈은 내 그룹 장부, 그룹 추가·�
     await pageC.locator("input[name=name]").fill("다른 그룹");
     await pageC.getByRole("button", { name: "만들기", exact: true }).click();
     await expect(pageC.getByText("그룹을 만들었어요!")).toBeVisible();
-    const otherCode = (await pageC.locator(".invite-code strong").textContent()).trim();
+    const otherCode = (await pageC.locator(".invite-code-value").textContent()).trim();
     await pageC.context().close();
 
     await visit(pageB, `/#/join/${otherCode}`);

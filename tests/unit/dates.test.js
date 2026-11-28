@@ -29,3 +29,14 @@ describe("getWeekDates", () => {
         expect(week[6].label).toMatch(/\(일\)$/);
     });
 });
+
+describe("monthGrid (디데이 달력)", () => {
+    it("월요일 시작, 앞뒤 빈칸은 null", async () => {
+        const { monthGrid } = await import("../../src/domain/dates.js");
+        const nov = monthGrid(2026, 10); // 2026년 11월 1일은 일요일
+        expect(nov[0].slice(0, 6)).toEqual([null, null, null, null, null, null]);
+        expect(nov[0][6]).toEqual({ key: "2026-11-01", day: 1 });
+        expect(nov.flat().filter(Boolean)).toHaveLength(30);
+        expect(nov.every(w => w.length === 7)).toBe(true);
+    });
+});

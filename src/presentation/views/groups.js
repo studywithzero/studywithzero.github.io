@@ -2,7 +2,6 @@ import { savedGroupOrder } from "../../application/auth.js";
 import { errorMessage } from "../../application/errors.js";
 import { defaultNickname, orderGroups, parseInviteCode } from "../../application/groups.js";
 import * as repo from "../../infrastructure/groups-repo.js";
-import { copyText } from "../clipboard.js";
 import { escapeHtml, handleSubmit, render } from "../dom.js";
 import { showToast } from "../toast.js";
 
@@ -11,25 +10,6 @@ const nicknameField = value => `
         <span>이 그룹에서 쓸 닉네임</span>
         <input name="nickname" maxlength="20" required value="${escapeHtml(value)}">
     </label>`;
-
-// 초대는 초대 코드로만 한다 (친구는 그룹 추가 화면에서 코드를 입력)
-export function invitePanel(code) {
-    return `
-        <div class="invite-box">
-            <p class="invite-label">초대 코드</p>
-            <p class="invite-code"><strong>${escapeHtml(code)}</strong></p>
-            <p class="auth-note">친구에게 코드를 알려 주세요. 친구는 그룹 추가 → 초대받은 그룹 참여에 입력하면 돼요.</p>
-            <button type="button" class="auth-button" data-copy-invite>코드 복사</button>
-            <p class="auth-note" data-copy-result></p>
-        </div>`;
-}
-
-export function bindInvitePanel($, code) {
-    $("[data-copy-invite]")?.addEventListener("click", async () => {
-        const ok = await copyText(code);
-        $("[data-copy-result]").textContent = ok ? "코드를 복사했어요. 친구에게 보내 주세요." : "복사하지 못했어요. 위 코드를 직접 알려 주세요.";
-    });
-}
 
 /** 그룹 추가 화면: 새 그룹 만들기와 초대 코드로 참여를 한 화면에 */
 export async function addGroupView(container, { session, navigate }) {
