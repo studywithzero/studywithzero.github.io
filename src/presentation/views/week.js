@@ -14,7 +14,7 @@ const mondayByGroup = new Map();
 
 function formatHours(value) {
     const n = Number(value);
-    return `${Number.isInteger(n) ? n : n.toFixed(1)}시간`;
+    return `${Number.isInteger(n) ? n : n.toFixed(1)}h`;
 }
 
 function markButton(row, dayIndex, kind, value, day) {
@@ -59,7 +59,7 @@ function card(row, ledger, group) {
                     <div class="card-grid-header grid grid-cols-8 text-center">
                         <div class="row-label">구분</div>${ledger.days.map(d => `<div>${d.label}</div>`).join("")}
                     </div>
-                    ${markRow(row, "start", `시작 ${ledger.startTime}`)}
+                    ${markRow(row, "start", ledger.startTime)}
                     ${markRow(row, "study", `${formatHours(group.min_study_hours)}`)}
                     ${ledger.bonusEnabled ? markRow(row, "bonus", `상점 ${formatHours(group.bonus_hours)}`) : ""}
                     <div class="score-row grid grid-cols-8 items-center text-center">

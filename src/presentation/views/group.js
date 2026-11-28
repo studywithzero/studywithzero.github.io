@@ -11,7 +11,7 @@ import { weekTab } from "./week.js";
 
 const hours = value => {
     const n = Number(value);
-    return `${Number.isInteger(n) ? n : n.toFixed(1)}시간`;
+    return `${Number.isInteger(n) ? n : n.toFixed(1)}h`;
 };
 
 // 예전 사이트처럼: 머리글 오른쪽 D-day 칩, 머리글 아래 점선 밑 규칙 칩 줄

@@ -120,7 +120,7 @@ test("방장이 정한 시작 시간이 모든 멤버 장부에 쓰이고, Day O
     await visit(pageB, groupUrl("week"));
     const cardB = pageB.locator(".friend-card", { hasText: "비이" });
     await expect(pageB.locator("#header-rulebar")).toContainText("시작: 09:30");
-    await expect(cardB.getByText("시작 09:30")).toBeVisible();
+    await expect(cardB.locator(".row-label", { hasText: "09:30" })).toBeVisible();
     await expect(cardB.getByRole("button", { name: "시작 시간 설정" })).toHaveCount(0);
 
     // 오늘이 아닌 요일 하나를 Day Off로
@@ -133,7 +133,7 @@ test("방장이 정한 시작 시간이 모든 멤버 장부에 쓰이고, Day O
     await pageB.waitForTimeout(500);
 
     await pageB.reload();
-    await expect(cardB.getByText("시작 09:30")).toBeVisible();
+    await expect(cardB.locator(".row-label", { hasText: "09:30" })).toBeVisible();
     await expect(mark(pageB, B.id, "study", offDay)).toHaveText("OFF");
 });
 

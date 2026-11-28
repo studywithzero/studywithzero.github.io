@@ -446,7 +446,7 @@
     min-width: 120px;
     color: var(--ink);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 400; /* 예전 사이트처럼 굵지 않게 */
     text-align: center;
 }
 
