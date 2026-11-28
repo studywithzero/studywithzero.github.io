@@ -40,8 +40,8 @@ export function openModal({ title, body, read, onOpen, okLabel = "확인" }) {
 export function pickDayOffs(selected, limit = null) {
     const chosen = new Set(selected);
     return openModal({
-        title: "Day Off 요일 선택",
-        body: `${limit === null ? "" : `<p class="modal-message" data-limit-note>한 주에 ${limit}회까지 쓸 수 있어요.</p>`}
+        title: limit === null ? "Day Off 요일 선택" : `Day Off 요일 선택 (주 ${limit}회)`,
+        body: `
         <div class="dayoff-week-fields">${DAY_LABELS.map((day, i) => `
             <button type="button" data-day="${i}" class="dayoff-week-button ${chosen.has(i) ? "is-selected" : ""}" aria-pressed="${chosen.has(i)}">${day}</button>`).join("")}
         </div>`,

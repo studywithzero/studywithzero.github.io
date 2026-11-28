@@ -194,7 +194,7 @@ test("기상 시간을 켜면 기상 줄이 생기고, Day Off는 주당 횟수�
     // B는 이미 Day Off 1개 → 창을 열면 나머지 요일은 누를 수 없다
     await cardB.getByRole("button", { name: "Day Off" }).click();
     const dialog = pageB.getByRole("dialog", { name: "Day Off 요일 선택" });
-    await expect(dialog.getByText("한 주에 1회까지 쓸 수 있어요.")).toBeVisible();
+    await expect(dialog).toContainText("Day Off 요일 선택 (주 1회)");
     await expect(dialog.locator("[data-day]:disabled")).toHaveCount(6);
     await screens(pageB, "07-dayoff-limit");
     await dialog.locator("[data-cancel]").click();
