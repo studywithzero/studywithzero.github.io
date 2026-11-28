@@ -22,10 +22,10 @@ export const RULE_EDITORS = {
 };
 
 const EDIT_MODES = [
-    ["self", "자율", ["그룹원도 자신의 기록 수정 가능", "방장은 그룹원의 기록도 수정 가능"]],
-    ["admin_only", "방장 관리", ["방장만 그룹원의 기록 수정 가능"]],
+    ["self", "자유 모드", ["그룹원도 자신의 기록 수정 가능", "방장은 그룹원의 기록도 수정 가능"]],
+    ["admin_only", "관리 모드", ["방장만 그룹원의 기록 수정 가능"]],
 ];
-export const editModeLabel = mode => (mode === "admin_only" ? "방장 관리" : "자율");
+export const editModeLabel = mode => (mode === "admin_only" ? "관리 모드" : "자유 모드");
 
 function askText(group, field) {
     const editor = RULE_EDITORS[field];

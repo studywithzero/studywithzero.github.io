@@ -195,7 +195,7 @@ test("방장 관리 모드: B는 조회만, A는 B 기록을 고칠 수 있다",
     await expect(pageA.getByText("기록 권한을 바꿨어요.")).toBeVisible();
 
     await visit(pageB, groupUrl("week"));
-    await expect(pageB.getByText("방장만 기록")).toBeVisible();
+    await expect(pageB.locator("#header-rulebar").getByText("관리 모드")).toBeVisible();
     await expect(mark(pageB, B.id, "study")).toBeDisabled();
     await expect(pageB.getByRole("button", { name: "Day Off" })).toHaveCount(0);
     await screens(pageB, "08-week-member-readonly");
