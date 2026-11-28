@@ -47,7 +47,7 @@ function rulesSection(group, isAdmin) {
             <h3 class="auth-subtitle">그룹</h3>
             <div class="settings-list">
                 ${settingRow("name", "그룹 이름", group.name, isAdmin, { icon: "fa-regular fa-pen-to-square" })}
-                ${settingRow("edit_mode", "기록 권한", editModeLabel(group.edit_mode), isAdmin, { icon: "fa-regular fa-id-badge" })}
+                ${settingRow("edit_mode", "기록 모드", editModeLabel(group.edit_mode), isAdmin, { icon: "fa-regular fa-id-badge" })}
             </div>
         </section>
         <section class="manage-section">

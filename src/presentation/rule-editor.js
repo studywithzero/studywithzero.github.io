@@ -88,7 +88,7 @@ function askText(group, field) {
 
 function askEditMode(group) {
     return openModal({
-        title: "기록 권한",
+        title: "기록 모드",
         body: `<div class="choice-list">${EDIT_MODES.map(([value, label, note]) => `
             <label class="choice-item"><input type="radio" name="edit_mode" value="${value}" ${group.edit_mode === value ? "checked" : ""}>
                 <span><strong>${label}</strong><small>${note.join("<br>")}</small></span></label>`).join("")}
@@ -105,7 +105,7 @@ export async function editRule(group, field, refresh) {
     if (raw === null) return;
     try {
         await repo.updateGroup(group.id, parseRuleValue(field, raw));
-        await refresh(field === "edit_mode" ? "기록 권한을 바꿨어요." : RULE_EDITORS[field].done);
+        await refresh(field === "edit_mode" ? "기록 모드를 바꿨어요." : RULE_EDITORS[field].done);
     } catch (error) {
         showToast(errorMessage(error));
     }

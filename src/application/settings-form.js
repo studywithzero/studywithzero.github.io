@@ -26,7 +26,7 @@ export function parseSettingsForm(form) {
     if (!Number.isInteger(fine) || fine < 0 || fine > 1000000) fail("벌금 단위는 0원 이상 1,000,000원 이하로 입력해 주세요.");
 
     const editMode = form.get("edit_mode");
-    if (editMode !== "self" && editMode !== "admin_only") fail("기록 권한을 골라 주세요.");
+    if (editMode !== "self" && editMode !== "admin_only") fail("기록 모드를 골라 주세요.");
 
     return {
         name,
@@ -53,7 +53,7 @@ export function parseRuleValue(field, raw) {
         return { name };
     }
     if (field === "edit_mode") {
-        if (raw !== "self" && raw !== "admin_only") fail("기록 권한을 골라 주세요.");
+        if (raw !== "self" && raw !== "admin_only") fail("기록 모드를 골라 주세요.");
         return { edit_mode: raw };
     }
     if (field === "default_start_time") return { default_start_time: normalizeTimeText(raw) };
