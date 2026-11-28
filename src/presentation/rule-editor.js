@@ -75,8 +75,7 @@ export async function editRule(group, field, refresh) {
 export async function toggleRule(group, field, on, refresh) {
     try {
         await repo.updateGroup(group.id, { [field]: on });
-        const name = field === "wake_enabled" ? "기상 시간" : "상점";
-        await refresh(`${name}을 ${on ? "켰어요" : "껐어요"}.`);
+        await refresh(); // 스위치 모양으로 바로 보이니 알림은 띄우지 않는다
     } catch (error) {
         showToast(errorMessage(error));
     }

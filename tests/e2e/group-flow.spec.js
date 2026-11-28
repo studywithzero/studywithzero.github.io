@@ -160,7 +160,7 @@ test("기상 시간을 켜면 기상 줄이 생기고, Day Off는 주당 횟수�
     await visit(pageA, groupUrl("manage"));
     await expect(pageA.locator("[data-edit=wake_time]")).toHaveCount(0); // 꺼져 있으면 기상 시각 줄 없음
     await pageA.locator("[data-toggle=wake_enabled]").check();
-    await expect(pageA.getByText("기상 시간을 켰어요.")).toBeVisible();
+    await expect(pageA.locator("[data-edit=wake_time]")).toBeVisible(); // 켜면 기상 시각 줄이 생김 (알림 없음)
     await editSetting(pageA, "wake_time", "630", { typed: true, expectValue: "06:30", done: "기상 시간을 바꿨어요." });
     await editSetting(pageA, "day_off_limit", "1", { done: "Day Off 횟수를 바꿨어요." });
     await screens(pageA, "03-manage-list");
@@ -183,7 +183,7 @@ test("기상 시간을 켜면 기상 줄이 생기고, Day Off는 주당 횟수�
     // 원래대로 (뒤 시나리오는 기상 없이)
     await visit(pageA, groupUrl("manage"));
     await pageA.locator("[data-toggle=wake_enabled]").uncheck();
-    await expect(pageA.getByText("기상 시간을 껐어요.")).toBeVisible();
+    await expect(pageA.locator("[data-edit=wake_time]")).toHaveCount(0);
     await editSetting(pageA, "day_off_limit", "", { done: "Day Off 횟수를 바꿨어요." });
 });
 
@@ -220,7 +220,7 @@ test("상점을 끄면 상점 줄이 사라지고 점수에서 빠진다", async
 
     await visit(pageA, groupUrl("manage"));
     await pageA.locator("[data-toggle=bonus_enabled]").uncheck();
-    await expect(pageA.getByText("상점을 껐어요.")).toBeVisible();
+    await expect(pageA.locator("[data-edit=bonus_hours]")).toHaveCount(0);
 
     await pageB.reload();
     await expect(pageB.locator("#header-rulebar")).not.toContainText("상점");
