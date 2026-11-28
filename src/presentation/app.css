@@ -844,13 +844,7 @@ button.rulebar-setting-button {
     cursor: not-allowed;
 }
 
-/* 일일 점수 줄: 체크 줄과 같은 높이로, 글씨가 점선에 붙지 않고 줄 가운데에 오게 */
+/* 일일 점수 줄: 점선과 10px 띄우고, 아래는 장부 칸 여백(14px)만 남겨 카드 위쪽 여백과 비슷하게 */
 .card-grid > .score-row {
-    padding-top: 0 !important;
-    min-height: 40px;
-}
-@media (max-width: 640px) {
-    .card-grid > .score-row {
-        min-height: 34px;
-    }
+    padding-top: 10px !important;
 }
