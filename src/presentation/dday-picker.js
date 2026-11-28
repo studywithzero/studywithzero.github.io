@@ -38,8 +38,10 @@ export function pickDday(current) {
             <div class="dday-picker">
                 <input class="dday-name" data-dday-name maxlength="20" placeholder="이름 (예: 수능)" value="${escapeHtml(current?.label ?? "")}" aria-label="디데이 이름">
                 <div data-calendar>${calendar()}</div>
-                <p class="dday-hint" data-dday-hint>${current ? `${escapeHtml(current.target_date)} · ${formatDday(getDday(parseDateKey(current.target_date)))}` : "날짜를 누르면 바로 저장돼요."}</p>
-                ${current ? `<button type="button" class="text-button is-danger dday-remove" data-dday-remove>디데이 삭제</button>` : ""}
+                ${current
+                    ? `<div class="dday-current"><span>${escapeHtml(current.target_date)} · ${formatDday(getDday(parseDateKey(current.target_date)))}</span>
+                           <button type="button" class="dday-remove" data-dday-remove>삭제</button></div>`
+                    : `<p class="dday-hint">날짜를 누르면 바로 저장돼요.</p>`}
             </div>`,
         // 확인: 이름만 바꾼 경우 (날짜는 그대로)
         read: panel => {

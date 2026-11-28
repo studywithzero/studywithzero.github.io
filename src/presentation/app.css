@@ -1414,9 +1414,24 @@ button.setting-main {
     color: var(--muted);
     text-align: center;
 }
+/* 지금 디데이 날짜 줄: 왼쪽 날짜 · 오른쪽 작은 삭제 */
+.dday-current {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 2px 0;
+    border-top: 1px solid var(--grid);
+    font-size: 12px;
+    color: var(--muted);
+}
 .dday-remove {
-    justify-self: center;
-    font-size: 13px;
+    border: 0;
+    background: transparent;
+    padding: 4px 6px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--danger);
+    cursor: pointer;
 }
 
 /* 친구 초대: 다른 줄처럼 한 줄 (코드 · 복사) */
