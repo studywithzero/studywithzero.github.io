@@ -190,7 +190,7 @@ test("기상 시간을 켜면 기상 줄이 생기고, Day Off는 주당 횟수�
 test("방장 관리 모드: B는 조회만, A는 B 기록을 고칠 수 있다", async () => {
     await visit(pageA, groupUrl("manage"));
     await pageA.locator("[data-edit=edit_mode]").click();
-    await pageA.locator(".study-modal input[name=edit_mode][value=admin_only]").check();
+    await pageA.locator(".study-modal label:has(input[value=admin_only])").click();
     await pageA.locator(".study-modal [data-ok]").click();
     await expect(pageA.getByText("기록 권한을 바꿨어요.")).toBeVisible();
 

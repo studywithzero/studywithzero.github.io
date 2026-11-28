@@ -22,8 +22,8 @@ export const RULE_EDITORS = {
 };
 
 const EDIT_MODES = [
-    ["self", "자율", "각자 자기 기록을 체크해요 (방장은 모두 가능)"],
-    ["admin_only", "방장 관리", "방장만 체크할 수 있어요"],
+    ["self", "자율", ["그룹원도 자신의 기록 수정 가능", "방장은 그룹원의 기록도 수정 가능"]],
+    ["admin_only", "방장 관리", ["방장만 그룹원의 기록 수정 가능"]],
 ];
 export const editModeLabel = mode => (mode === "admin_only" ? "방장 관리" : "자율");
 
@@ -53,7 +53,7 @@ function askEditMode(group) {
         title: "기록 권한",
         body: `<div class="choice-list">${EDIT_MODES.map(([value, label, note]) => `
             <label class="choice-item"><input type="radio" name="edit_mode" value="${value}" ${group.edit_mode === value ? "checked" : ""}>
-                <span><strong>${label}</strong><small>${note}</small></span></label>`).join("")}
+                <span><strong>${label}</strong><small>${note.join("<br>")}</small></span></label>`).join("")}
         </div>`,
         read: panel => panel.querySelector("input[name=edit_mode]:checked")?.value ?? group.edit_mode,
     });

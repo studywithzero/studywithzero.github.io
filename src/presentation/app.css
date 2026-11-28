@@ -1106,3 +1106,56 @@ body.study-shell textarea {
     text-align: left !important;
     padding: 0 12px !important;
 }
+
+/* 작은 창 버튼: 상단바 버튼과 같은 12px → 창 안에서는 한 단계 큰 13px, 높이 40px */
+.modal-actions .study-modal-button,
+.study-modal-button {
+    min-height: 40px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+}
+
+/* 기록 권한 고르기: 파란 동그라미 대신, 고른 카드에 검은 테두리 + 오른쪽 체크 */
+.choice-item {
+    position: relative;
+    align-items: center;
+    padding: 12px 40px 12px 14px;
+    border: 1px solid var(--faint);
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+.choice-item input[type=radio] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.choice-item span {
+    gap: 3px;
+}
+.choice-item strong {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+}
+.choice-item small {
+    font-size: 12px;
+    color: var(--muted);
+}
+.choice-item:has(input:checked) {
+    border-color: var(--ink);
+    background: var(--soft-bg);
+}
+.choice-item:has(input:checked)::after {
+    content: "\f00c"; /* Font Awesome 체크 */
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    color: var(--ink);
+}
+.choice-item:has(input:focus-visible) {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+}
