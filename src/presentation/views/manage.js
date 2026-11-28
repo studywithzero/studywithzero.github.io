@@ -11,8 +11,8 @@ const hoursText = value => `${Number(value)}시간`;
 const CHEVRON = `<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>`;
 
 // 설정 목록 한 줄: 왼쪽 이름 · 오른쪽 값. 방장이면 눌러서 작은 창으로 고친다
-// 줄 맨 왼쪽 자리: 선 아이콘 (켜고 끄는 줄은 이 자리에 스위치)
-const iconCell = icon => `<span class="setting-icon" aria-hidden="true"><i class="${icon}"></i></span>`;
+// 줄 맨 왼쪽 아이콘은 쓰지 않는다 (사용자: 조잡해 보임). 켜고 끄는 줄만 왼쪽에 스위치
+const iconCell = () => "";
 
 function settingRow(field, label, value, editable, { sub = false, icon = "" } = {}) {
     const cls = `setting-row ${sub ? "is-sub" : ""}`;

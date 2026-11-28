@@ -1322,10 +1322,9 @@ button.setting-main {
         padding-bottom: 6px !important;
     }
     .manage-page .dday-add input[name=label] {
-        flex-basis: calc(100% - 48px);
+        flex-basis: 100%;
     }
     .manage-page .dday-add input[type=date] {
-        margin-left: 48px;
         flex: 1;
     }
 }
