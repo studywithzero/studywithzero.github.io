@@ -7,7 +7,7 @@ import { escapeHtml } from "../dom.js";
 import { pickDayOffs } from "../modals.js";
 import { showToast } from "../toast.js";
 
-const FIELD_OF_ROW = { wake: "wake_done", start: "start_done", study: "study_done", bonus: "bonus_done" };
+const FIELD_OF_ROW = { wake: "wake_done", start: "start_done", study: "study_done", cert: "cert_done", bonus: "bonus_done" };
 
 // 그룹별로 보고 있던 주를 기억 (탭을 오가도 유지)
 const mondayByGroup = new Map();
@@ -64,8 +64,9 @@ function card(row, ledger, group) {
                         <div class="row-label">구분</div>${ledger.days.map(d => `<div>${d.label}</div>`).join("")}
                     </div>
                     ${ledger.wakeEnabled ? markRow(row, "wake", ledger.wakeTime, { icon: SUN }) : ""}
-                    ${markRow(row, "start", ledger.startTime)}
+                    ${ledger.startEnabled ? markRow(row, "start", ledger.startTime) : ""}
                     ${markRow(row, "study", `${formatHours(group.min_study_hours)}`)}
+                    ${ledger.certEnabled ? markRow(row, "cert", "인증") : ""}
                     ${ledger.bonusEnabled ? markRow(row, "bonus", `상점 ${formatHours(group.bonus_hours)}`) : ""}
                     <div class="score-row grid grid-cols-8 items-center text-center pt-1 border-t border-slate-100">
                         <div class="row-label text-[11px] font-bold text-slate-500">일일 점수</div>
@@ -132,7 +133,7 @@ export async function weekTab(body, { group, members, me }) {
     function upsertLocalRecord(userId, dateKey, values) {
         const existing = data.records.find(r => r.user_id === userId && r.date === dateKey);
         if (existing) Object.assign(existing, values);
-        else data.records.push({ user_id: userId, date: dateKey, study_done: null, start_done: null, bonus_done: null, wake_done: null, is_day_off: false, ...values });
+        else data.records.push({ user_id: userId, date: dateKey, study_done: null, start_done: null, bonus_done: null, wake_done: null, cert_done: null, is_day_off: false, ...values });
     }
 
     body.onclick = async event => {

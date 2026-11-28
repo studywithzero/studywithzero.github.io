@@ -24,10 +24,11 @@ function fillHeader(group, isAdmin, tab) {
     rulebar.innerHTML = `
         <p>
             ${group.wake_enabled ? `<span class="rulebar-setting-button is-static" aria-label="기상 ${String(group.wake_time).slice(0, 5)}"><i class="fa-regular fa-sun" aria-hidden="true"></i> ${String(group.wake_time).slice(0, 5)}</span>` : ""}
-            ${rule("default_start_time", "시작", String(group.default_start_time).slice(0, 5))}
+            ${group.start_enabled !== false ? rule("default_start_time", "시작", String(group.default_start_time).slice(0, 5)) : ""}
             ${rule("min_study_hours", "공부 시간", `${hours(group.min_study_hours)}+`)}
             ${group.bonus_enabled ? rule("bonus_hours", "상점 기준", `${hours(group.bonus_hours)}+`) : ""}
-            ${rule("fine_unit", "벌금 단위", `₩${Number(group.fine_unit).toLocaleString()}`)}
+            ${group.cert_enabled ? `<span class="rulebar-setting-button is-static">공부 인증</span>` : ""}
+            ${rule("fine_unit", "상벌금 단위", `₩${Number(group.fine_unit).toLocaleString()}`)}
             ${rule("day_off_limit", "Day Off", Number.isInteger(group.day_off_limit) ? `주 ${group.day_off_limit}번` : "제한 없음")}
             ${group.edit_mode === "admin_only" ? `<span class="rulebar-setting-button is-static">관리 모드</span>` : ""}
             ${tab === "manage"

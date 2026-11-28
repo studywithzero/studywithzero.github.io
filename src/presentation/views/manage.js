@@ -18,16 +18,22 @@ function settingRow(field, label, value, editable, { sub = false } = {}) {
         : `<div class="${cls} is-static"><span class="setting-label">${label}</span><span class="setting-value">${escapeHtml(value)}</span></div>`;
 }
 
-// 켜고 끄는 줄 (기상 시간, 상점)
-function toggleRow(field, label, on, editable) {
-    return `
-        <label class="setting-row">
-            <span class="setting-label">${label}</span>
-            <input type="checkbox" class="switch" data-toggle="${field}" ${on ? "checked" : ""} ${editable ? "" : "disabled"} aria-label="${label}">
-        </label>`;
+// 켜고 끌 수 있는 줄: 맨 왼쪽 스위치 · 이름 · 오른쪽 값(누르면 작은 창). 필수 항목은 스위치 자리만 비워 맞춘다.
+// toggle: 켜고 끄는 칸 이름(null이면 필수), field: 값을 고치는 칸 이름(null이면 값 없음 – 공부 인증)
+function ruleRow({ toggle, on = true, field, label, name = label, value, editable }) {
+    // name: 화면 읽기용 이름 (label에 아이콘이 들어가도 깨지지 않게 글자만)
+    const sw = toggle
+        ? `<input type="checkbox" class="switch is-small" data-toggle="${toggle}" ${on ? "checked" : ""} ${editable ? "" : "disabled"} aria-label="${escapeHtml(name)} 사용">`
+        : `<span class="switch-spacer" aria-hidden="true"></span>`;
+    const shown = on ? value : "사용 안 함";
+    const body = field && editable && on
+        ? `<button type="button" class="setting-main" data-edit="${field}"><span class="setting-label">${label}</span><span class="setting-value">${escapeHtml(shown)} ${CHEVRON}</span></button>`
+        : `<span class="setting-main"><span class="setting-label">${label}</span><span class="setting-value">${field || !on ? escapeHtml(shown) : ""}</span></span>`;
+    return `<div class="setting-row has-switch ${on ? "" : "is-off"}">${sw}${body}</div>`;
 }
 
 function rulesSection(group, isAdmin) {
+    const fine = `₩${Number(group.fine_unit).toLocaleString()} / 점`;
     return `
         <section class="manage-section">
             <h3 class="auth-subtitle">그룹</h3>
@@ -37,15 +43,24 @@ function rulesSection(group, isAdmin) {
             </div>
         </section>
         <section class="manage-section">
-            <h3 class="auth-subtitle">규칙</h3>
+            <h3 class="auth-subtitle">벌점 <span class="auth-note">지키지 못하면 −1</span></h3>
             <div class="settings-list">
-                ${settingRow("default_start_time", "시작 시간", time(group.default_start_time), isAdmin)}
-                ${settingRow("min_study_hours", "최소 공부 시간", hoursText(group.min_study_hours), isAdmin)}
-                ${toggleRow("wake_enabled", "기상 시간", group.wake_enabled, isAdmin)}
-                ${group.wake_enabled ? settingRow("wake_time", "기상 시각", time(group.wake_time), isAdmin, { sub: true }) : ""}
-                ${toggleRow("bonus_enabled", "상점", group.bonus_enabled, isAdmin)}
-                ${group.bonus_enabled ? settingRow("bonus_hours", "상점 기준", `${hoursText(group.bonus_hours)} 이상`, isAdmin, { sub: true }) : ""}
-                ${settingRow("fine_unit", "벌금 단위", `₩${Number(group.fine_unit).toLocaleString()} / 점`, isAdmin)}
+                ${ruleRow({ field: "min_study_hours", label: "최소 공부 시간 (필수)", value: hoursText(group.min_study_hours), editable: isAdmin })}
+                ${ruleRow({ toggle: "start_enabled", on: group.start_enabled !== false, field: "default_start_time", label: "공부 시작 시간", value: time(group.default_start_time), editable: isAdmin })}
+                ${ruleRow({ toggle: "wake_enabled", on: group.wake_enabled === true, field: "wake_time", label: `기상 <i class="fa-regular fa-sun" aria-hidden="true"></i>`, name: "기상", value: time(group.wake_time), editable: isAdmin })}
+                ${ruleRow({ toggle: "cert_enabled", on: group.cert_enabled === true, field: null, label: "공부 인증", value: "", editable: isAdmin })}
+            </div>
+        </section>
+        <section class="manage-section">
+            <h3 class="auth-subtitle">상점 <span class="auth-note">넘기면 +1</span></h3>
+            <div class="settings-list">
+                ${ruleRow({ toggle: "bonus_enabled", on: group.bonus_enabled !== false, field: "bonus_hours", label: "공부 시간", value: `${hoursText(group.bonus_hours)} 이상`, editable: isAdmin })}
+            </div>
+        </section>
+        <section class="manage-section">
+            <h3 class="auth-subtitle">상벌금 · Day Off</h3>
+            <div class="settings-list">
+                ${settingRow("fine_unit", "상벌금 단위", fine, isAdmin)}
                 ${settingRow("day_off_limit", "Day Off", Number.isInteger(group.day_off_limit) ? `주 ${group.day_off_limit}번` : "제한 없음", isAdmin)}
             </div>
             ${isAdmin ? "" : `<p class="auth-note">규칙은 방장이 바꿀 수 있어요.</p>`}

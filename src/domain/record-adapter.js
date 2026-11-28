@@ -17,6 +17,7 @@ export function toWeeksMap(records) {
             start_done_list: emptyWeek(),
             bonus_done_list: emptyWeek(),
             wake_done_list: emptyWeek(),
+            cert_done_list: emptyWeek(),
             time_done_list: emptyWeek().map(() => false),
         };
         const i = (date.getDay() + 6) % 7;
@@ -24,6 +25,7 @@ export function toWeeksMap(records) {
         row.start_done_list[i] = record.start_done ?? null;
         row.bonus_done_list[i] = record.bonus_done ?? null;
         row.wake_done_list[i] = record.wake_done ?? null;
+        row.cert_done_list[i] = record.cert_done ?? null;
         row.time_done_list[i] = record.is_day_off === true;
     }
     return map;

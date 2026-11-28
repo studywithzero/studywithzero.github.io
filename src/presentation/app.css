@@ -1159,3 +1159,51 @@ body.study-shell textarea {
     outline: 2px solid var(--ink);
     outline-offset: 2px;
 }
+
+/* 켜고 끄는 줄: 맨 왼쪽 작은 스위치 + 나머지(이름·값) */
+.setting-row.has-switch {
+    gap: 12px;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+.setting-row.has-switch .setting-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+button.setting-main {
+    cursor: pointer;
+}
+.switch.is-small {
+    width: 34px;
+    height: 20px;
+}
+.switch.is-small::after {
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+}
+.switch.is-small:checked::after {
+    transform: translateX(14px);
+}
+.switch-spacer {
+    flex: 0 0 34px;
+}
+.setting-row.is-off .setting-label,
+.setting-row.is-off .setting-value {
+    color: var(--quiet);
+}
+.manage-section > .auth-subtitle .auth-note {
+    margin-left: 6px;
+    font-weight: 400;
+}
