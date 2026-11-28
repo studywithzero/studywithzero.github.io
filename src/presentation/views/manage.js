@@ -138,10 +138,12 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
         <section class="manage-section" id="invite">
             <h3 class="auth-subtitle">친구 초대</h3>
             <div class="settings-list">
-                <button type="button" class="setting-row" data-action="copy-code">
+                <div class="setting-row is-static">
                     <span class="setting-label">초대 코드</span>
-                    <span class="setting-value"><strong class="invite-code-value">${escapeHtml(group.invite_code)}</strong> 복사</span>
-                </button>
+                    <button type="button" class="invite-code-button" data-action="copy-code" aria-label="초대 코드 복사">
+                        <strong class="invite-code-value">${escapeHtml(group.invite_code)}</strong>
+                    </button>
+                </div>
             </div>
             <p class="auth-note invite-help">친구는 그룹 추가 → 초대받은 그룹 참여에 코드를 입력하면 돼요.</p>
         </section></div>`);
@@ -169,7 +171,7 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
         const { action, user } = button.dataset;
         try {
             if (action === "copy-code") {
-                showToast(await copyText(group.invite_code) ? "초대 코드를 복사했어요. 친구에게 보내 주세요." : "복사하지 못했어요. 코드를 직접 알려 주세요.");
+                showToast(await copyText(group.invite_code) ? "초대 코드가 복사되었습니다." : "복사하지 못했어요. 코드를 직접 알려 주세요.");
             } else if (action === "dday") {
                 const current = [...(group.group_ddays ?? [])].sort((a, b) => a.target_date.localeCompare(b.target_date))[0] ?? null;
                 const result = await pickDday(current);

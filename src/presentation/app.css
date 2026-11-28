@@ -1454,3 +1454,20 @@ button.setting-main {
 #account-link span {
     font-weight: 400 !important;
 }
+
+/* 초대 코드: 둥근 사각 버튼, 누르면 복사 */
+.invite-code-button {
+    padding: 7px 14px;
+    border: 1px solid var(--faint);
+    border-radius: 10px;
+    background: #fff;
+    font: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+.invite-code-button:hover {
+    border-color: var(--ink);
+}
+.invite-code-button:active {
+    background: var(--hover-bg);
+}
