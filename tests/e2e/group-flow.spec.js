@@ -137,7 +137,6 @@ test("방장이 정한 시작 시간이 모든 멤버 장부에 쓰이고, Day O
 
     await visit(pageB, groupUrl("week"));
     const cardB = pageB.locator(".friend-card", { hasText: "비이" });
-    await expect(pageB.locator("#header-rulebar")).toContainText("시작: 09:30");
     await expect(cardB.locator(".row-label", { hasText: "시작" }).filter({ hasText: "09:30" })).toBeVisible();
     await expect(cardB.getByRole("button", { name: "시작 시간 설정" })).toHaveCount(0);
 
@@ -157,12 +156,11 @@ test("방장이 정한 시작 시간이 모든 멤버 장부에 쓰이고, Day O
 
 test("규칙 칩은 보기만 하고, 고치는 건 그룹 관리에서", async () => {
     await visit(pageA, groupUrl("week"));
-    await expect(pageA.locator("#header-rulebar [data-rule], #header-rulebar .fa-pen")).toHaveCount(0);
-    await pageA.locator("#header-rulebar .rulebar-manage").click();
+    await expect(pageA.locator("#header-rulebar p")).toHaveCount(0); // 규칙 칩 줄 없음
+    await pageA.locator("#header-manage").click();
     await expect(pageA).toHaveURL(/\/manage$/);
-    await expect(pageA.locator("#header-rulebar .rulebar-manage.is-active")).toBeVisible(); // 눌린 상태(회색)
+    await expect(pageA.locator("#header-manage.is-active")).toBeVisible(); // 눌린 상태(회색)
     await editSetting(pageA, "default_start_time", "10:00", { done: "시작 시간을 바꿨어요." });
-    await expect(pageA.locator("#header-rulebar")).toContainText("시작: 10:00");
     // 시간 칸은 숫자만, 24를 넘게 쓰면 24로
     await pageA.locator("[data-edit=min_study_hours]").click();
     const hours = pageA.locator("[data-rule-input]");
@@ -171,7 +169,7 @@ test("규칙 칩은 보기만 하고, 고치는 건 그룹 관리에서", async 
     await expect(hours).toHaveValue("24");
     await pageA.locator(".study-modal [data-cancel]").click();
     await screens(pageA, "07-rule-chips");
-    await pageA.locator("#header-rulebar .rulebar-manage").click(); // 다시 누르면 장부로
+    await pageA.locator("#header-manage").click(); // 다시 누르면 장부로
     await expect(pageA).toHaveURL(/\/week$/);
 });
 
@@ -183,8 +181,7 @@ test("기상 시간을 켜면 기상 줄이 생기고, Day Off는 주당 횟수�
     await editSetting(pageA, "wake_time", "06:30", { done: "기상 시간을 바꿨어요." });
     await editSetting(pageA, "day_off_limit", "1", { done: "Day Off 횟수를 바꿨어요." });
     await screens(pageA, "03-manage-list");
-    await expect(pageA.locator("#header-rulebar")).toContainText("기상: 06:30");
-    await expect(pageA.locator("#header-rulebar")).toContainText("Day Off: 주 1회");
+    await expect(pageA.locator("[data-edit=day_off_limit]")).toContainText("주 1회");
 
     await visit(pageB, groupUrl("week"));
     const cardB = pageB.locator(".friend-card", { hasText: "비이" });
@@ -224,8 +221,6 @@ test("공부 시작 시간은 끌 수 있고, 공부 인증은 켜면 ○/X 줄�
     await visit(pageA, groupUrl("week"));
     await expect(mark(pageA, B.id, "start")).toHaveCount(0);
     await expect(mark(pageA, B.id, "cert")).toBeVisible();
-    await expect(pageA.locator("#header-rulebar")).not.toContainText("시작:");
-    await expect(pageA.locator("#header-rulebar")).toContainText("공부 인증");
 
     // 원래대로
     await visit(pageA, groupUrl("manage"));
@@ -243,7 +238,6 @@ test("방장 관리 모드: B는 조회만, A는 B 기록을 고칠 수 있다",
     await expect(pageA.getByText("기록 모드를 바꿨어요.")).toBeVisible();
 
     await visit(pageB, groupUrl("week"));
-    await expect(pageB.locator("#header-rulebar").getByText("관리 모드")).toBeVisible();
     await expect(mark(pageB, B.id, "study")).toBeDisabled();
     await expect(pageB.getByRole("button", { name: "Day Off" })).toHaveCount(0);
     await screens(pageB, "08-week-member-readonly");
@@ -271,7 +265,6 @@ test("상점을 끄면 상점 줄이 사라지고 점수에서 빠진다", async
     await expect(pageA.locator("[data-edit=bonus_hours]")).toHaveCount(0);
 
     await pageB.reload();
-    await expect(pageB.locator("#header-rulebar")).not.toContainText("상점");
     await expect(pageB.locator("[data-kind=bonus]")).toHaveCount(0);
     await expect(cardB.locator(".fine-amount")).toHaveText("-₩500");
 });
@@ -309,8 +302,8 @@ test("방장 2명이면 둘 다 설정을 바꿀 수 있다", async () => {
     await expect(pageB.locator("[data-edit=fine_unit]")).toBeVisible();
     await editSetting(pageB, "fine_unit", "1000", { done: "벌금 단위를 바꿨어요." });
 
-    await visit(pageA, groupUrl("week"));
-    await expect(pageA.locator("#header-rulebar")).toContainText("₩1,000");
+    await visit(pageA, groupUrl("manage"));
+    await expect(pageA.locator("[data-edit=fine_unit]")).toContainText("₩1,000");
 });
 
 test("방장을 넘기면 이전 방장은 멤버 권한만 가진다", async () => {
@@ -335,7 +328,7 @@ test("한 사람은 그룹 하나만: 홈은 내 그룹 장부, 그룹 추가·�
     await expect(pageB).toHaveURL(/#\/g\/.+\/week$/);
     await expect(pageB.locator(".group-title")).toHaveText("E2E 스터디");
     await expect(pageB.locator(".group-chip, .group-tabs")).toHaveCount(0); // 그룹 칩·탭 없음
-    await expect(pageB.locator("#header-rulebar")).toContainText("그룹 관리");
+    await expect(pageB.locator("#header-manage")).toContainText("그룹 관리");
     await screens(pageB, "12-one-group-home");
 
     await visit(pageB, "/#/add");

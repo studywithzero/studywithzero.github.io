@@ -53,6 +53,7 @@ function route() {
     accountLink.classList.toggle("hidden", !session);
     // 머리글의 D-day·규칙 줄은 그룹 화면에서만 채운다
     document.getElementById("header-metrics").innerHTML = "";
+    document.getElementById("header-manage-slot").innerHTML = "";
     const rulebar = document.getElementById("header-rulebar");
     rulebar.innerHTML = "";
     rulebar.hidden = true;

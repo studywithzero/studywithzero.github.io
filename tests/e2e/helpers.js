@@ -41,7 +41,7 @@ export async function login(page, user) {
     await page.goto("/#/login");
     await loginOnScreen(page, user);
     // 그룹이 없으면 홈의 [그룹 추가], 있으면 맨 앞 그룹의 칩 줄
-    await expect(page.locator(".home-empty, #header-rulebar:not([hidden])").first()).toBeVisible();
+    await expect(page.locator(".home-empty, #header-manage").first()).toBeVisible();
 }
 
 /** 오늘이 월요일 기준 몇 번째 칸인지 (월=0 … 일=6) */

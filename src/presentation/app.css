@@ -1535,3 +1535,56 @@ button.setting-main {
         grid-template-columns: 64px repeat(7, minmax(0, 1fr)) !important;
     }
 }
+
+/* 그룹 관리 화면에 있을 때 상단 [그룹 관리] 버튼은 눌린 회색 (다시 누르면 장부로) */
+#header-manage.is-active {
+    background: var(--grid) !important;
+    color: var(--muted) !important;
+}
+
+#header-manage {
+    gap: 6px;
+}
+#header-manage-slot:empty {
+    display: none;
+}
+@media (max-width: 640px) {
+    /* 휴대폰: 첫 줄 = STUDY MATE · [그룹 관리] [계정 관리], 둘째 줄 = D-day */
+    #header-manage-slot {
+        order: 2;
+        margin-left: auto;
+    }
+    #header-manage-slot:not(:empty) + #account-link {
+        margin-left: 6px;
+    }
+}
+#header-manage i {
+    margin-right: 6px;
+}
+@media (max-width: 640px) {
+    /* 휴대폰 첫 줄에 제목과 버튼 두 개가 함께 들어가도록 조금 작게 */
+    .study-title {
+        font-size: 17px !important;
+        letter-spacing: 0.14em !important;
+    }
+    #header-manage,
+    #account-link {
+        padding: 6px 9px !important;
+        min-height: 30px;
+    }
+    .app-header-inner.study-header-inner {
+        flex-wrap: wrap;
+        column-gap: 6px;
+    }
+    .study-brand {
+        margin-right: auto;
+    }
+    #header-manage-slot {
+        margin-left: 0;
+    }
+}
+@media (max-width: 640px) {
+    #account-link {
+        margin-left: 0 !important;
+    }
+}
