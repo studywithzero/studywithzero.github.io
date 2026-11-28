@@ -29,7 +29,7 @@ function fillHeader(group, isAdmin, tab) {
             ${group.bonus_enabled ? rule("bonus_hours", "상점 기준", `${hours(group.bonus_hours)}+`) : ""}
             ${group.cert_enabled ? `<span class="rulebar-setting-button is-static">공부 인증</span>` : ""}
             ${rule("fine_unit", "상벌금 단위", `₩${Number(group.fine_unit).toLocaleString()}`)}
-            ${rule("day_off_limit", "Day Off", Number.isInteger(group.day_off_limit) ? `주 ${group.day_off_limit}번` : "제한 없음")}
+            ${rule("day_off_limit", "Day Off", Number.isInteger(group.day_off_limit) ? `주 ${group.day_off_limit}회` : "제한 없음")}
             ${group.edit_mode === "admin_only" ? `<span class="rulebar-setting-button is-static">관리 모드</span>` : ""}
             ${tab === "manage"
                 ? `<a class="rulebar-setting-button rulebar-manage is-active" href="#/g/${escapeHtml(group.id)}/week" aria-current="page" title="다시 누르면 장부로"><i class="fa-solid fa-gear" aria-hidden="true"></i> 그룹 관리</a>`

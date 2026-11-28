@@ -70,7 +70,7 @@ function rulesSection(group, isAdmin) {
             <h3 class="auth-subtitle">상벌금 · Day Off</h3>
             <div class="settings-list">
                 ${settingRow("fine_unit", "상벌금 단위", fine, isAdmin, { icon: "fa-solid fa-won-sign" })}
-                ${settingRow("day_off_limit", "Day Off", Number.isInteger(group.day_off_limit) ? `주 ${group.day_off_limit}번` : "제한 없음", isAdmin, { icon: "fa-regular fa-moon" })}
+                ${settingRow("day_off_limit", "Day Off", Number.isInteger(group.day_off_limit) ? `주 ${group.day_off_limit}회` : "제한 없음", isAdmin, { icon: "fa-regular fa-moon" })}
             </div>
             ${isAdmin ? "" : `<p class="auth-note">규칙은 방장이 바꿀 수 있어요.</p>`}
         </section>`;

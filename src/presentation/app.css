@@ -1518,3 +1518,20 @@ button.setting-main {
     .row-label-split .rl-name { font-size: 10px; }
     .row-label-split .rl-detail { font-size: 8px; }
 }
+
+/* 줄 이름은 한 줄로 (항목 · 회색 기준), 이름 칸을 조금 넓게 */
+.row-label-split {
+    flex-direction: row !important;
+    align-items: baseline !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+    white-space: nowrap;
+}
+.card-grid > .grid-cols-8 {
+    grid-template-columns: minmax(84px, 1.5fr) repeat(7, minmax(0, 1fr)) !important;
+}
+@media (max-width: 640px) {
+    .card-grid > .grid-cols-8 {
+        grid-template-columns: 64px repeat(7, minmax(0, 1fr)) !important;
+    }
+}

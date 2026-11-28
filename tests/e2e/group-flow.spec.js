@@ -184,7 +184,7 @@ test("기상 시간을 켜면 기상 줄이 생기고, Day Off는 주당 횟수�
     await editSetting(pageA, "day_off_limit", "1", { done: "Day Off 횟수를 바꿨어요." });
     await screens(pageA, "03-manage-list");
     await expect(pageA.locator("#header-rulebar")).toContainText("기상: 06:30");
-    await expect(pageA.locator("#header-rulebar")).toContainText("Day Off: 주 1번");
+    await expect(pageA.locator("#header-rulebar")).toContainText("Day Off: 주 1회");
 
     await visit(pageB, groupUrl("week"));
     const cardB = pageB.locator(".friend-card", { hasText: "비이" });
@@ -194,7 +194,7 @@ test("기상 시간을 켜면 기상 줄이 생기고, Day Off는 주당 횟수�
     // B는 이미 Day Off 1개 → 창을 열면 나머지 요일은 누를 수 없다
     await cardB.getByRole("button", { name: "Day Off" }).click();
     const dialog = pageB.getByRole("dialog", { name: "Day Off 요일 선택" });
-    await expect(dialog.getByText("한 주에 1번까지 쓸 수 있어요.")).toBeVisible();
+    await expect(dialog.getByText("한 주에 1회까지 쓸 수 있어요.")).toBeVisible();
     await expect(dialog.locator("[data-day]:disabled")).toHaveCount(6);
     await screens(pageB, "07-dayoff-limit");
     await dialog.locator("[data-cancel]").click();

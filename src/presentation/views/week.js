@@ -30,7 +30,7 @@ function markButton(row, dayIndex, kind, rawValue, day) {
         </div>`;
 }
 
-// 줄 이름: 항목(진하게) + 그 아래 기준(시간 등, 회색). 왼쪽 정렬
+// 줄 이름: 항목(진하게) + 옆에 기준(시간 등, 회색). 한 줄, 왼쪽 정렬
 function markRow(row, kind, name, detail = "") {
     return `
         <div class="grid grid-cols-8 items-center text-center">
@@ -63,9 +63,9 @@ function card(row, ledger, group) {
                     </div>
                     ${ledger.wakeEnabled ? markRow(row, "wake", "기상", ledger.wakeTime) : ""}
                     ${ledger.startEnabled ? markRow(row, "start", "시작", ledger.startTime) : ""}
-                    ${markRow(row, "study", "공부", `${formatHours(group.min_study_hours)} 이상`)}
-                    ${ledger.certEnabled ? markRow(row, "cert", "인증") : ""}
-                    ${ledger.bonusEnabled ? markRow(row, "bonus", "상점", `${formatHours(group.bonus_hours)} 이상`) : ""}
+                    ${markRow(row, "study", "공부", `${formatHours(group.min_study_hours)}↑`)}
+                    ${ledger.certEnabled ? markRow(row, "cert", "공부 인증") : ""}
+                    ${ledger.bonusEnabled ? markRow(row, "bonus", "상점", `${formatHours(group.bonus_hours)}↑`) : ""}
                     <div class="score-row grid grid-cols-8 items-center text-center pt-1 border-t border-slate-100">
                         <div class="row-label row-label-split"><span class="rl-name">일일 점수</span></div>
                         ${row.days.map(d => `<div class="text-[11px] ${d.score.cls}">${d.score.text}</div>`).join("")}
