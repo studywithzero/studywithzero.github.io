@@ -23,7 +23,7 @@ function fillHeader(group, isAdmin, tab) {
     const rulebar = document.getElementById("header-rulebar");
     rulebar.innerHTML = `
         <p>
-            ${group.wake_enabled ? rule("wake_time", "기상", String(group.wake_time).slice(0, 5)) : ""}
+            ${group.wake_enabled ? `<span class="rulebar-setting-button is-static" aria-label="기상 ${String(group.wake_time).slice(0, 5)}"><i class="fa-regular fa-sun" aria-hidden="true"></i> ${String(group.wake_time).slice(0, 5)}</span>` : ""}
             ${rule("default_start_time", "시작", String(group.default_start_time).slice(0, 5))}
             ${rule("min_study_hours", "공부 시간", `${hours(group.min_study_hours)}+`)}
             ${group.bonus_enabled ? rule("bonus_hours", "상점 기준", `${hours(group.bonus_hours)}+`) : ""}

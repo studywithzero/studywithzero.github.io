@@ -164,12 +164,13 @@ test("기상 시간을 켜면 기상 줄이 생기고, Day Off는 주당 횟수�
     await editSetting(pageA, "wake_time", "630", { typed: true, expectValue: "06:30", done: "기상 시간을 바꿨어요." });
     await editSetting(pageA, "day_off_limit", "1", { done: "Day Off 횟수를 바꿨어요." });
     await screens(pageA, "03-manage-list");
-    await expect(pageA.locator("#header-rulebar")).toContainText("기상: 06:30");
+    await expect(pageA.locator("#header-rulebar .fa-sun")).toHaveCount(1);
+    await expect(pageA.locator("#header-rulebar")).toContainText("06:30");
     await expect(pageA.locator("#header-rulebar")).toContainText("Day Off: 주 1번");
 
     await visit(pageB, groupUrl("week"));
     const cardB = pageB.locator(".friend-card", { hasText: "비이" });
-    await expect(cardB.locator(".row-label", { hasText: "기상 06:30" })).toBeVisible();
+    await expect(cardB.locator(".row-label", { hasText: "06:30" }).locator(".fa-sun")).toBeVisible();
     await expect(mark(pageB, B.id, "wake").first()).toBeVisible();
 
     // B는 이미 Day Off 1개 → 창을 열면 나머지 요일은 누를 수 없다
