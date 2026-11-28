@@ -787,16 +787,34 @@ body.is-landing .study-main { padding: 0 !important; }
     place-items: center;
 }
 
-/* 장부 카드: 체크 동그라미가 위아래로 붙거나 겹치지 않게 줄 높이를 주고, 카드 모서리를 깔끔하게 */
+/* 장부 카드 위아래 간격: 날짜 줄 → (점선) → 체크 줄 3개 → (점선) → 일일 점수, 점선 위아래 여백을 같게 */
 .friend-card {
     overflow: hidden;
 }
-.card-grid > .grid-cols-8:not(.card-grid-header):not(.target-row) {
-    min-height: 38px;
+.card-grid-header {
+    padding-bottom: 8px;
+}
+.card-grid > .grid-cols-8:not(.card-grid-header):not(.score-row) {
+    min-height: 40px;
+}
+.card-grid-header + .grid-cols-8 {
+    margin-top: 6px;
+}
+.score-row {
+    margin-top: 6px;
+    padding-top: 10px;
+    min-height: 0;
 }
 @media (max-width: 640px) {
-    .card-grid > .grid-cols-8:not(.card-grid-header):not(.target-row) {
-        min-height: 32px;
+    .card-grid > .grid-cols-8:not(.card-grid-header):not(.score-row) {
+        min-height: 34px;
+    }
+    .card-grid-header + .grid-cols-8 {
+        margin-top: 4px;
+    }
+    .score-row {
+        margin-top: 4px;
+        padding-top: 8px;
     }
 }
 
@@ -825,9 +843,4 @@ body.is-landing .study-main { padding: 0 !important; }
         grid-row: 2;
         border-right: 0 !important;
     }
-}
-
-/* 목표 시간 줄이 위 점선에 붙지 않게 */
-.target-row {
-    margin-top: 6px;
 }
