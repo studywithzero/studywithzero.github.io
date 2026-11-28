@@ -37,7 +37,7 @@ export function resolveNavigation(route, hash, { hasSession, returnTo }) {
         }
     }
     if (route.name === "home") {
-        // 로그인 전에는 로고와 '로그인하여 시작하기'만 있는 첫 화면을 보여 준다
+        // 로그인 전에는 로고와 'Sign in to start'만 있는 첫 화면을 보여 준다
         return hasSession ? { redirect: "#/groups" } : {};
     }
     if (PUBLIC_ONLY.has(route.name)) {

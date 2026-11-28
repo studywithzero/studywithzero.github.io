@@ -25,11 +25,11 @@ async function visit(page, url) {
     await page.reload();
 }
 
-test("첫 화면 로고 → 로그인하여 시작하기 → 처음 로그인하면 빈 그룹 목록", async () => {
+test("첫 화면 로고 → Sign in to start → 처음 로그인하면 빈 그룹 목록", async () => {
     await pageA.goto("/");
     await expect(pageA.getByRole("heading", { name: "Study With Zero" })).toBeVisible();
     await screens(pageA, "00-landing");
-    await pageA.getByRole("link", { name: "→ 로그인하여 시작하기" }).click();
+    await pageA.getByRole("link", { name: "→ Sign in to start" }).click();
     await expect(pageA.getByRole("button", { name: "구글 계정으로 계속하기" })).toBeVisible();
     await screens(pageA, "01-login");
     await loginOnScreen(pageA, A);
@@ -263,5 +263,5 @@ test("내 계정 화면", async () => {
 test("로그아웃하면 로고 첫 화면으로 돌아간다", async () => {
     await pageB.getByRole("button", { name: "로그아웃" }).click();
     await expect(pageB.getByRole("heading", { name: "Study With Zero" })).toBeVisible();
-    await expect(pageB.getByRole("link", { name: "→ 로그인하여 시작하기" })).toBeVisible();
+    await expect(pageB.getByRole("link", { name: "→ Sign in to start" })).toBeVisible();
 });
