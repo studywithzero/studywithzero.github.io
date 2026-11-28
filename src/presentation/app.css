@@ -1482,3 +1482,10 @@ button.setting-main {
     letter-spacing: 0.06em;
     color: var(--ink);
 }
+/* 그룹 관리 섹션(그룹·벌점·상점…) 사이 간격을 넉넉히 */
+.manage-page.is-airy .manage-section {
+    padding: 6px 0 40px !important;
+}
+.manage-page.is-airy .manage-section > .auth-subtitle {
+    margin-bottom: 8px !important;
+}
