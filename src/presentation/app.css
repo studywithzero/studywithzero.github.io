@@ -803,3 +803,15 @@ body.is-landing .study-main { padding: 0 !important; }
         min-height: 32px;
     }
 }
+
+/* 왼쪽 위 임시 로고: 랜딩 화면과 같은 모양을 작게 */
+.study-title.header-logo {
+    display: inline-block;
+    padding: 5px 10px;
+    border: 1px solid var(--faint);
+    border-radius: 10px;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em !important;
+    line-height: 1.2;
+}
