@@ -1001,3 +1001,11 @@ label.setting-row:hover {
     min-height: 48px;
     font-size: 14px;
 }
+
+/* 노트북·아이패드 가로처럼 넓은 화면은 기본 80% 크기로 (브라우저 배율 80%와 같은 효과).
+   휴대폰은 세로든 가로든(높이가 낮음) 그대로 둔다. */
+@media (min-width: 768px) and (orientation: landscape) and (min-height: 600px) {
+    html {
+        zoom: 0.8;
+    }
+}
