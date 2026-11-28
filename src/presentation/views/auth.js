@@ -109,7 +109,8 @@ const devEmailLogin = `
 export function landingView(container) {
     render(container, `
         <section class="landing">
-            <h1 class="landing-logo">Study With Zero</h1>
+            <!-- 로고가 정해지면 이 자리를 바꾼다 -->
+            <h1 class="landing-logo" aria-label="Study With Zero">로고</h1>
             <a class="landing-start" href="#/login">→ 로그인하여 시작하기</a>
         </section>`);
 }
@@ -124,7 +125,7 @@ export function loginView(container, { flash }) {
         <p class="auth-error" role="alert"></p>
         <p class="auth-note">처음이면 자동으로 가입돼요. 구글 계정의 이름이 기본 닉네임이 돼요.</p>`}
         ${import.meta.env.DEV ? devEmailLogin : ""}`,
-    { lead: "친구들과 함께 쓰는 공부 벌점 장부", flash }));
+    { flash }));
 
     if (!inApp) {
         bindGoogle($);

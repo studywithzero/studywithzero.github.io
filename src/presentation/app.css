@@ -730,11 +730,16 @@ body.is-landing .study-header { display: none; }
     text-align: center;
 }
 .landing-logo {
+    /* 임시 로고 자리: 둥근 원 안에 '로고' */
     margin: 0;
-    font-size: 38px;
+    width: 160px;
+    height: 160px;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    font-size: 28px;
     font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
     color: var(--ink);
 }
 .landing-start {
