@@ -1489,3 +1489,32 @@ button.setting-main {
 .manage-page.is-airy .manage-section > .auth-subtitle {
     margin-bottom: 8px !important;
 }
+
+/* 장부 줄 이름: 왼쪽 정렬, 항목 이름(진하게) + 기준(회색, 작게) */
+.card-grid .row-label,
+.card-grid .card-grid-header .row-label {
+    text-align: left !important;
+    padding-left: 4px;
+}
+.row-label-split {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1px;
+    line-height: 1.25;
+}
+.row-label-split .rl-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+}
+.row-label-split .rl-detail {
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--muted);
+}
+@media (max-width: 640px) {
+    .row-label-split .rl-name { font-size: 10px; }
+    .row-label-split .rl-detail { font-size: 8px; }
+}

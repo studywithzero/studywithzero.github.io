@@ -138,7 +138,7 @@ test("방장이 정한 시작 시간이 모든 멤버 장부에 쓰이고, Day O
     await visit(pageB, groupUrl("week"));
     const cardB = pageB.locator(".friend-card", { hasText: "비이" });
     await expect(pageB.locator("#header-rulebar")).toContainText("시작: 09:30");
-    await expect(cardB.locator(".row-label", { hasText: "09:30" })).toBeVisible();
+    await expect(cardB.locator(".row-label", { hasText: "시작" }).filter({ hasText: "09:30" })).toBeVisible();
     await expect(cardB.getByRole("button", { name: "시작 시간 설정" })).toHaveCount(0);
 
     // 오늘이 아닌 요일 하나를 Day Off로
@@ -151,7 +151,7 @@ test("방장이 정한 시작 시간이 모든 멤버 장부에 쓰이고, Day O
     await pageB.waitForTimeout(500);
 
     await pageB.reload();
-    await expect(cardB.locator(".row-label", { hasText: "09:30" })).toBeVisible();
+    await expect(cardB.locator(".row-label", { hasText: "시작" }).filter({ hasText: "09:30" })).toBeVisible();
     await expect(mark(pageB, B.id, "study", offDay)).toHaveText("OFF");
 });
 
@@ -188,7 +188,7 @@ test("기상 시간을 켜면 기상 줄이 생기고, Day Off는 주당 횟수�
 
     await visit(pageB, groupUrl("week"));
     const cardB = pageB.locator(".friend-card", { hasText: "비이" });
-    await expect(cardB.locator(".row-label", { hasText: "기상 06:30" })).toBeVisible();
+    await expect(cardB.locator(".row-label", { hasText: "기상" }).filter({ hasText: "06:30" })).toBeVisible();
     await expect(mark(pageB, B.id, "wake").first()).toBeVisible();
 
     // B는 이미 Day Off 1개 → 창을 열면 나머지 요일은 누를 수 없다

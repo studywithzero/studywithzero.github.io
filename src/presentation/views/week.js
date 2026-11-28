@@ -30,10 +30,11 @@ function markButton(row, dayIndex, kind, rawValue, day) {
         </div>`;
 }
 
-function markRow(row, kind, label) {
+// 줄 이름: 항목(진하게) + 그 아래 기준(시간 등, 회색). 왼쪽 정렬
+function markRow(row, kind, name, detail = "") {
     return `
         <div class="grid grid-cols-8 items-center text-center">
-            <div class="row-label text-[11px] font-bold text-slate-500">${escapeHtml(label)}</div>
+            <div class="row-label row-label-split"><span class="rl-name">${escapeHtml(name)}</span>${detail ? `<span class="rl-detail">${escapeHtml(detail)}</span>` : ""}</div>
             ${row.days.map((day, i) => markButton(row, i, kind, day[kind], day)).join("")}
         </div>`;
 }
@@ -60,13 +61,13 @@ function card(row, ledger, group) {
                     <div class="card-grid-header grid grid-cols-8 text-center text-[10px] font-bold text-slate-400 pb-1 border-b border-slate-100">
                         <div class="row-label">구분</div>${ledger.days.map(d => `<div>${d.label}</div>`).join("")}
                     </div>
-                    ${ledger.wakeEnabled ? markRow(row, "wake", `기상 ${ledger.wakeTime}`) : ""}
-                    ${ledger.startEnabled ? markRow(row, "start", ledger.startTime) : ""}
-                    ${markRow(row, "study", `${formatHours(group.min_study_hours)}`)}
+                    ${ledger.wakeEnabled ? markRow(row, "wake", "기상", ledger.wakeTime) : ""}
+                    ${ledger.startEnabled ? markRow(row, "start", "시작", ledger.startTime) : ""}
+                    ${markRow(row, "study", "공부", `${formatHours(group.min_study_hours)} 이상`)}
                     ${ledger.certEnabled ? markRow(row, "cert", "인증") : ""}
-                    ${ledger.bonusEnabled ? markRow(row, "bonus", `상점 ${formatHours(group.bonus_hours)}`) : ""}
+                    ${ledger.bonusEnabled ? markRow(row, "bonus", "상점", `${formatHours(group.bonus_hours)} 이상`) : ""}
                     <div class="score-row grid grid-cols-8 items-center text-center pt-1 border-t border-slate-100">
-                        <div class="row-label text-[11px] font-bold text-slate-500">일일 점수</div>
+                        <div class="row-label row-label-split"><span class="rl-name">일일 점수</span></div>
                         ${row.days.map(d => `<div class="text-[11px] ${d.score.cls}">${d.score.text}</div>`).join("")}
                     </div>
                 </div>
