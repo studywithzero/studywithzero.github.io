@@ -345,7 +345,11 @@ Supabase 접근 토큰이 만료돼서 원격 설정은 Claude가 바꿀 수 없
   - 2026-11-27: 구글 OAuth 클라이언트 `studymate-web` 생성, 동의 화면 게시(프로덕션), Supabase Google 제공자 켜고 ID·Secret 등록 완료. 게시에 필요해서 개인정보처리방침 페이지(`/privacy.html`) 추가
 - [x] 9.2a 사이트 주소 변경: 27을 빼고 싶다는 요청으로 GitHub 단체 `studywithzero`(사용자 개인 계정 sjlee-cell 소유)를 만들고 저장소 `studywithzero/studywithzero.github.io`로 옮김 → `https://studywithzero.github.io/`. 옛 `studymate27` 계정·사이트는 남아 있음(정리는 나중에, 로컬 원격 이름 `old-studymate27`)
 - [ ] 9.3 예전 30일짜리 Supabase 접근 토큰 삭제 (계정 설정 → Access Tokens)
-- [ ] 9.4 사용자 테스트 체크리스트: 구글 로그인, 카톡에서 초대 링크 열기, 친구 계정으로 가입, 휴대폰에서 장부 조작
+- [ ] 9.4 사용자 테스트 체크리스트
+  - [x] 구글 로그인 (2026-11-28, studywithzero.github.io에서 성공)
+  - [ ] 카톡에서 초대 링크 열기
+  - [ ] 친구 계정으로 가입
+  - [ ] 휴대폰에서 장부 조작
 
 ---
 
