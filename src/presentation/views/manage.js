@@ -142,7 +142,6 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
                     <span class="setting-label">초대 코드</span>
                     <span class="setting-value"><strong class="invite-code-value">${escapeHtml(group.invite_code)}</strong> 복사</span>
                 </button>
-                ${isAdmin ? `<button type="button" class="setting-row" data-action="regenerate"><span class="setting-label">초대 코드 새로 만들기</span><span class="setting-value">${CHEVRON}</span></button>` : ""}
             </div>
             <p class="auth-note invite-help">친구는 그룹 추가 → 초대받은 그룹 참여에 코드를 입력하면 돼요.</p>
         </section></div>`);
@@ -171,10 +170,6 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
         try {
             if (action === "copy-code") {
                 showToast(await copyText(group.invite_code) ? "초대 코드를 복사했어요. 친구에게 보내 주세요." : "복사하지 못했어요. 코드를 직접 알려 주세요.");
-            } else if (action === "regenerate") {
-                if (!await confirmModal("초대 코드 새로 만들기", "지금까지 알려 준 초대 코드는 더 이상 쓸 수 없어요. 새로 만들까요?", "새로 만들기")) return;
-                await repo.regenerateInviteCode(group.id);
-                await refresh("새 초대 코드를 만들었어요.");
             } else if (action === "dday") {
                 const current = [...(group.group_ddays ?? [])].sort((a, b) => a.target_date.localeCompare(b.target_date))[0] ?? null;
                 const result = await pickDday(current);
