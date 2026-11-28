@@ -29,3 +29,21 @@ export function parseSettingsForm(form) {
         edit_mode: editMode,
     };
 }
+
+/**
+ * 규칙 칩 하나만 고칠 때 (예전 사이트처럼 칩을 누르면 작은 창): 칸 이름과 입력값 → 바꿀 컬럼 값.
+ * 잘못된 값이면 { userMessage } 를 던진다
+ */
+export function parseRuleValue(field, raw) {
+    if (field === "default_start_time") return { default_start_time: normalizeTimeText(raw) };
+    if (field === "min_study_hours") return { min_study_hours: hours(raw, "공부 시간") };
+    if (field === "bonus_hours") return { bonus_hours: hours(raw, "상점 기준 시간") };
+    if (field === "fine_unit") {
+        const fine = Number(String(raw ?? "").replace(/[,\s₩원]/g, ""));
+        if (String(raw ?? "").trim() === "" || !Number.isInteger(fine) || fine < 0 || fine > 1000000) {
+            fail("벌금 단위는 0원 이상 1,000,000원 이하로 입력해 주세요.");
+        }
+        return { fine_unit: fine };
+    }
+    return fail("바꿀 수 없는 항목이에요.");
+}

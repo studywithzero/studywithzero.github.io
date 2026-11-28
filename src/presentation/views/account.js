@@ -9,7 +9,7 @@ export function accountView(container, { session, flash }) {
     const canChangePassword = auth.hasPasswordLogin(user);
     const $ = render(container, `
         <section class="auth-panel">
-            <h2 class="auth-title">내 계정</h2>
+            <h2 class="auth-title">계정 관리</h2>
             ${flash ? `<p class="auth-flash" role="status">${escapeHtml(flash)}</p>` : ""}
             <dl class="account-info">
                 <dt>이메일</dt><dd>${escapeHtml(user.email)}</dd>

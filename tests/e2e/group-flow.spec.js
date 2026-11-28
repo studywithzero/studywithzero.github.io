@@ -137,6 +137,30 @@ test("방장이 정한 시작 시간이 모든 멤버 장부에 쓰이고, Day O
     await expect(mark(pageB, B.id, "study", offDay)).toHaveText("OFF");
 });
 
+test("방장이 규칙 칩을 누르면 그 값만 고치는 작은 창이 뜬다 (예전 사이트처럼)", async () => {
+    await visit(pageA, groupUrl("week"));
+    const chip = pageA.locator("#header-rulebar [data-rule=default_start_time]");
+    await expect(chip.locator("i.fa-pen")).toHaveCount(1);
+    expect(await chip.evaluate(el => el.firstElementChild?.classList.contains("fa-pen"))).toBe(true); // 연필이 글자 앞
+    await chip.click();
+    const dialog = pageA.getByRole("dialog", { name: "시작 시간" });
+    await expect(dialog).toBeVisible();
+    await expect(pageA).toHaveURL(/\/week$/); // 관리 화면으로 넘어가지 않음
+    const input = dialog.locator("[data-rule-input]");
+    await input.fill("");
+    await input.pressSequentially("1000");
+    await expect(input).toHaveValue("10:00");
+    await screens(pageA, "07-rule-modal");
+    await dialog.locator("[data-ok]").click();
+    await expect(pageA.getByText("시작 시간을 바꿨어요.")).toBeVisible();
+    await expect(pageA.locator("#header-rulebar")).toContainText("시작: 10:00");
+
+    // 멤버에게는 연필 없이 보기만
+    await visit(pageB, groupUrl("week"));
+    await expect(pageB.locator("#header-rulebar [data-rule]")).toHaveCount(0);
+    await expect(pageB.locator("#header-rulebar")).toContainText("시작: 10:00");
+});
+
 test("방장 관리 모드: B는 조회만, A는 B 기록을 고칠 수 있다", async () => {
     await visit(pageA, groupUrl("manage"));
     await pageA.locator("input[name=edit_mode][value=admin_only]").check();
@@ -260,7 +284,7 @@ test("내보낸 멤버는 그룹을 더 이상 볼 수 없다", async () => {
     await expect(pageA.getByText("그룹을 볼 수 없어요")).toBeVisible();
 });
 
-test("내 계정 화면", async () => {
+test("계정 관리 화면", async () => {
     await visit(pageB, "/#/account");
     await expect(pageB.getByText(B.email)).toBeVisible();
     // 닉네임: 내 그룹에서 쓰는 이름을 여기서 바꾼다

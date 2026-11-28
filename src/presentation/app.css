@@ -809,7 +809,7 @@ body.is-landing .study-main { padding: 0 !important; }
     padding-left: 28px !important;
 }
 
-/* 머리글 오른쪽: D-day 칩 + 내 계정 */
+/* 머리글 오른쪽: D-day 칩 + 계정 관리 */
 .header-right {
     display: flex;
     align-items: center;
@@ -836,7 +836,7 @@ a.rulebar-setting-button {
     margin-left: 6px !important;
 }
 
-/* 휴대폰: 첫 줄 = STUDY MATE · 내 계정, 둘째 줄 = D-day 칩 */
+/* 휴대폰: 첫 줄 = STUDY MATE · 계정 관리, 둘째 줄 = D-day 칩 */
 @media (max-width: 640px) {
     .app-header-inner.study-header-inner {
         flex-wrap: wrap;
@@ -865,4 +865,9 @@ a.rulebar-setting-button {
 /* 성공 안내는 초록색 (같은 칸을 오류 안내와 함께 쓴다) */
 .auth-error.is-success {
     color: var(--success) !important;
+}
+
+button.rulebar-setting-button {
+    font: inherit;
+    cursor: pointer;
 }
