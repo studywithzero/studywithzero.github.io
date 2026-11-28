@@ -234,19 +234,16 @@ test("상점을 끄면 상점 줄이 사라지고 점수에서 빠진다", async
     await expect(cardB.locator(".fine-amount")).toHaveText("-₩500");
 });
 
-test("디데이는 3개까지", async () => {
+test("디데이는 하나만", async () => {
     await visit(pageA, groupUrl("manage"));
     const year = new Date().getFullYear() + 1;
-    for (const [label, date] of [["수능", `${year}-11-12`], ["모의고사", `${year}-06-04`], ["기말", `${year}-07-01`]]) {
-        await pageA.locator("[data-form=dday] input[name=label]").fill(label);
-        await pageA.locator("[data-form=dday] input[name=date]").fill(date);
-        await pageA.locator("[data-form=dday]").getByRole("button", { name: "추가" }).click();
-        await expect(pageA.getByText("디데이를 추가했어요.").last()).toBeVisible();
-        await expect(pageA.locator(".manage-section", { hasText: label }).first()).toBeVisible();
-    }
-    await expect(pageA.getByText("디데이 (3/3)")).toBeVisible();
-    await expect(pageA.locator("[data-form=dday]")).toHaveCount(0);
-    await expect(pageA.locator("#header-metrics .study-chip")).toHaveCount(3);
+    await pageA.locator("[data-form=dday] input[name=label]").fill("수능");
+    await pageA.locator("[data-form=dday] input[name=date]").fill(`${year}-11-12`);
+    await pageA.locator("[data-form=dday]").getByRole("button", { name: "추가" }).click();
+    await expect(pageA.getByText("디데이를 추가했어요.").last()).toBeVisible();
+    await expect(pageA.locator(".manage-section", { hasText: "수능" }).first()).toBeVisible();
+    await expect(pageA.locator("[data-form=dday]")).toHaveCount(0); // 하나 있으면 추가 줄이 사라짐
+    await expect(pageA.locator("#header-metrics .study-chip")).toHaveCount(1);
     await screens(pageA, "10-manage-ddays");
 });
 

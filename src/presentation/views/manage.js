@@ -52,18 +52,19 @@ function rulesSection(group, isAdmin) {
         </section>`;
 }
 
+// 디데이는 그룹당 하나만 (있으면 삭제 후 새로 추가)
 function ddaySection(group) {
     const ddays = [...(group.group_ddays ?? [])].sort((a, b) => a.target_date.localeCompare(b.target_date));
     return `
         <section class="manage-section">
-            <h3 class="auth-subtitle">디데이 (${ddays.length}/3)</h3>
+            <h3 class="auth-subtitle">디데이</h3>
             <div class="settings-list">
                 ${ddays.map(d => `
                 <div class="setting-row is-static">
                     <span class="setting-label">${escapeHtml(d.label)} <span class="auth-note">${escapeHtml(d.target_date)}</span></span>
                     <button type="button" class="text-button is-danger" data-action="dday-delete" data-id="${d.id}">삭제</button>
                 </div>`).join("")}
-                ${ddays.length < 3 ? `
+                ${ddays.length < 1 ? `
                 <form class="setting-row dday-add" data-form="dday" novalidate>
                     <input name="label" maxlength="20" required placeholder="이름 (예: 수능)" aria-label="디데이 이름">
                     <input name="date" type="date" required aria-label="디데이 날짜">
