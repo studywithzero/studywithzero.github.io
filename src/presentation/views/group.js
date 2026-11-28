@@ -19,6 +19,7 @@ const chipBar = (groups, currentId) => `
         ${groups.map(g => `
             <button type="button" class="group-chip ${g.id === currentId ? "is-active" : ""}" data-chip="${escapeHtml(g.id)}"
                 ${g.id === currentId ? 'aria-current="page"' : ""}>${escapeHtml(g.name)}</button>`).join("")}
+        <a class="group-chip is-add" href="#/add" aria-label="그룹 추가">+</a>
     </nav>`;
 
 function groupHeader(group, tab, myGroups) {

@@ -215,20 +215,22 @@ test("방장을 넘기면 이전 방장은 멤버 권한만 가진다", async ()
     await expect(mark(pageA, B.id, "study")).toBeDisabled();
 });
 
-test("그룹이 있으면 홈은 맨 앞 그룹, 새 그룹은 내 계정에서 추가, 칩으로 오간다", async () => {
+test("그룹이 있으면 홈은 맨 앞 그룹, 새 그룹은 칩 줄 끝 [+]에서 추가, 칩으로 오간다", async () => {
     await visit(pageB, "/#/groups");
     await expect(pageB).toHaveURL(/#\/g\/.+\/week$/);
     await expect(pageB.locator(".group-title")).toHaveText("E2E 스터디");
 
     await visit(pageB, "/#/account");
-    await pageB.getByRole("link", { name: /그룹 추가/ }).click();
+    await expect(pageB.getByRole("link", { name: /그룹 추가/ })).toHaveCount(0); // 내 계정에는 없음
+    await visit(pageB, "/#/groups");
+    await pageB.getByRole("link", { name: "그룹 추가" }).click(); // 칩 줄 끝 [+]
     await expect(pageB.getByRole("heading", { name: "그룹 추가" })).toBeVisible();
     await screens(pageB, "12-add-group");
     await pageB.locator("input[name=name]").fill("두 번째 그룹");
     await pageB.getByRole("button", { name: "만들기", exact: true }).click();
     await expect(pageB.getByText("그룹을 만들었어요!")).toBeVisible();
 
-    const chips = pageB.locator(".group-chip");
+    const chips = pageB.locator(".group-chip[data-chip]");
     await expect(chips).toHaveText(["E2E 스터디", "두 번째 그룹"]);
     await expect(chips.nth(1)).toHaveClass(/is-active/);
     await screens(pageB, "12-group-chips");
@@ -238,7 +240,7 @@ test("그룹이 있으면 홈은 맨 앞 그룹, 새 그룹은 내 계정에서 
 });
 
 test("칩을 길게 눌러 끌면 순서가 바뀌고, 새로고침해도 유지된다", async () => {
-    const chips = pageB.locator(".group-chip");
+    const chips = pageB.locator(".group-chip[data-chip]");
     const second = await chips.nth(1).boundingBox();
     const first = await chips.nth(0).boundingBox();
     await pageB.mouse.move(second.x + second.width / 2, second.y + second.height / 2);
@@ -253,7 +255,7 @@ test("칩을 길게 눌러 끌면 순서가 바뀌고, 새로고침해도 유지
 
     await visit(pageB, "/#/groups");
     await expect(pageB.locator(".group-title")).toHaveText("두 번째 그룹"); // 홈은 맨 앞 그룹
-    await expect(pageB.locator(".group-chip")).toHaveText(["두 번째 그룹", "E2E 스터디"]);
+    await expect(pageB.locator(".group-chip[data-chip]")).toHaveText(["두 번째 그룹", "E2E 스터디"]);
 });
 
 test("내보낸 멤버는 그룹을 더 이상 볼 수 없다", async () => {

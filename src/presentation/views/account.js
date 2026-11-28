@@ -14,7 +14,6 @@ export function accountView(container, { session, flash }) {
                 <dt>이메일</dt><dd>${escapeHtml(user.email)}</dd>
                 <dt>로그인 방법</dt><dd>${(user.identities ?? []).map(i => i.provider === "google" ? "구글" : "이메일").join(", ")}</dd>
             </dl>
-            <a class="auth-button is-primary" href="#/add">그룹 추가 (만들기 · 초대 코드로 참여)</a>
             ${canChangePassword ? `
             <form class="auth-form" novalidate>
                 <h3 class="auth-subtitle">비밀번호 변경</h3>

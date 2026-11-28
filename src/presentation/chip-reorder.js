@@ -50,6 +50,7 @@ export function enableChipReorder(bar, { onSelect, onReorder }) {
         if (target) {
             if (press.chip.nextElementSibling !== target) bar.insertBefore(press.chip, target);
         } else if (others.length && others[others.length - 1].nextElementSibling !== press.chip) {
+            // 맨 끝 [+] 칩보다는 앞에 둔다 (others는 그룹 칩만)
             others[others.length - 1].after(press.chip);
         }
         const rect = bar.getBoundingClientRect();

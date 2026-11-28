@@ -751,6 +751,15 @@ body.is-landing .study-main { padding: 0 !important; }
     -webkit-touch-callout: none;
     transition: transform .15s ease, box-shadow .15s ease;
 }
+.group-chip.is-add {
+    width: 42px;
+    padding: 10px 0;
+    text-align: center;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1.2;
+}
 .group-chip.is-active {
     background: var(--ink);
     color: #fff;
