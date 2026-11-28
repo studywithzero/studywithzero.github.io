@@ -89,13 +89,6 @@ export async function weekTab(body, { group, members, me }) {
         const first = ledger.days[0].label.split("(")[0];
         const last = ledger.days[6].label.split("(")[0];
         body.innerHTML = `
-            <p class="rule-summary">
-                시작 <strong>${ledger.startTime}</strong>
-                · 공부 시간 <strong>${formatHours(group.min_study_hours)}</strong>
-                ${ledger.bonusEnabled ? `· 상점 <strong>${formatHours(group.bonus_hours)} 이상</strong>` : "· 상점 없음"}
-                · 벌금 <strong>₩${Number(group.fine_unit).toLocaleString()}/점</strong>
-                ${group.edit_mode === "admin_only" ? `· <span class="rule-mode">방장만 기록</span>` : ""}
-            </p>
             <div class="study-toolbar">
                 <div class="study-week-control">
                     <button type="button" class="study-week-button" data-week="-1" aria-label="이전 주">‹</button>

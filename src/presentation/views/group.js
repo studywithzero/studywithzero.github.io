@@ -1,49 +1,45 @@
 import { errorMessage } from "../../application/errors.js";
-import { saveGroupOrder, savedGroupOrder } from "../../application/auth.js";
-import { orderGroups, upcomingDdays } from "../../application/groups.js";
+import { upcomingDdays } from "../../application/groups.js";
 import * as repo from "../../infrastructure/groups-repo.js";
-import { enableChipReorder } from "../chip-reorder.js";
 import { escapeHtml, render } from "../dom.js";
 import { showToast } from "../toast.js";
 import { manageTab } from "./manage.js";
 import { weekTab } from "./week.js";
 
-const TABS = [
-    ["week", "주간"],
-    ["manage", "관리"],
-];
+const hours = value => {
+    const n = Number(value);
+    return `${Number.isInteger(n) ? n : n.toFixed(1)}시간`;
+};
 
-// 위쪽 그룹 칩 줄: 내 그룹들을 이름만 알약 모양으로. 선택된 그룹은 검은 칩
-const chipBar = (groups, currentId) => `
-    <nav class="group-chips" aria-label="내 그룹" data-chips>
-        ${groups.map(g => `
-            <button type="button" class="group-chip ${g.id === currentId ? "is-active" : ""}" data-chip="${escapeHtml(g.id)}"
-                ${g.id === currentId ? 'aria-current="page"' : ""}>${escapeHtml(g.name)}</button>`).join("")}
-        <a class="group-chip is-add" href="#/add" aria-label="그룹 추가">+</a>
-    </nav>`;
-
-function groupHeader(group, tab, myGroups) {
+// 예전 사이트처럼: 머리글 오른쪽 D-day 칩, 머리글 아래 점선 밑 규칙 칩 줄
+function fillHeader(group, isAdmin, tab) {
     const ddays = upcomingDdays(group.group_ddays ?? []);
-    return `
-        <header class="group-head">
-            ${chipBar(myGroups, group.id)}
-            <h2 class="group-title sr-only">${escapeHtml(group.name)}</h2>
-            ${ddays.length ? `<ul class="dday-list">${ddays.map(d => `
-                <li class="study-chip">${escapeHtml(d.label)} <span>${escapeHtml(d.text)}</span></li>`).join("")}</ul>` : ""}
-            <nav class="group-tabs" aria-label="그룹 메뉴">
-                ${TABS.map(([key, label]) => `
-                    <a href="#/g/${escapeHtml(group.id)}/${key}" class="group-tab ${key === tab ? "is-active" : ""}"
-                       ${key === tab ? 'aria-current="page"' : ""}>${label}</a>`).join("")}
-            </nav>
-        </header>`;
+    document.getElementById("header-metrics").innerHTML = ddays.map(d => `
+        <div class="study-chip">${escapeHtml(d.label)}: <span>${escapeHtml(d.text)}</span></div>`).join("");
+
+    const manageUrl = `#/g/${escapeHtml(group.id)}/manage`;
+    const rule = (label, value) => isAdmin
+        ? `<a class="rulebar-setting-button" href="${manageUrl}">${label}: ${value} <i class="fa-solid fa-pen" aria-hidden="true"></i></a>`
+        : `<span class="rulebar-setting-button is-static">${label}: ${value}</span>`;
+    const rulebar = document.getElementById("header-rulebar");
+    rulebar.innerHTML = `
+        <p>
+            ${rule("시작", String(group.default_start_time).slice(0, 5))}
+            ${rule("공부 시간", `${hours(group.min_study_hours)}+`)}
+            ${group.bonus_enabled ? rule("상점 기준", `${hours(group.bonus_hours)}+`) : ""}
+            ${rule("벌금 단위", `₩${Number(group.fine_unit).toLocaleString()}`)}
+            ${group.edit_mode === "admin_only" ? `<span class="rulebar-setting-button is-static">방장만 기록</span>` : ""}
+            ${tab === "manage"
+                ? `<a class="rulebar-setting-button rulebar-manage" href="#/g/${escapeHtml(group.id)}/week">‹ 장부로</a>`
+                : `<a class="rulebar-setting-button rulebar-manage" href="${manageUrl}"><i class="fa-solid fa-gear" aria-hidden="true"></i> 그룹 관리</a>`}
+        </p>`;
+    rulebar.hidden = false;
 }
 
 export async function groupView(container, { session, params, flash, navigate }) {
     const $ = render(container, `<p class="auth-note">불러오는 중...</p>`);
     try {
-        const [group, members, groups] = await Promise.all([
-            repo.getGroup(params.id), repo.getMembers(params.id), repo.listMyGroups(session.user.id),
-        ]);
+        const [group, members] = await Promise.all([repo.getGroup(params.id), repo.getMembers(params.id)]);
         if (!group) {
             render(container, `
                 <section class="auth-panel">
@@ -55,24 +51,13 @@ export async function groupView(container, { session, params, flash, navigate })
         }
         const $page = render(container, `
             <section class="page-panel is-wide">
-                ${groupHeader(group, params.tab, orderGroups(groups, savedGroupOrder(session.user)))}
+                <h2 class="group-title sr-only">${escapeHtml(group.name)}</h2>
                 ${flash ? `<p class="auth-flash" role="status">${escapeHtml(flash)}</p>` : ""}
                 <div data-tab></div>
             </section>`);
         const body = $page("[data-tab]");
-        enableChipReorder($page("[data-chips]"), {
-            onSelect: id => { if (id !== group.id) navigate(`#/g/${id}/week`); },
-            onReorder: async ids => {
-                try {
-                    await saveGroupOrder(ids);
-                    showToast("그룹 순서를 저장했어요.");
-                } catch (error) {
-                    showToast(errorMessage(error));
-                }
-            },
-        });
-        $page(".group-chip.is-active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
         const myRole = members.find(m => m.user_id === session.user.id)?.role ?? "member";
+        fillHeader(group, myRole === "admin", params.tab);
         // 관리 탭에서 바꾼 뒤 그룹 정보를 다시 불러와 그린다 (스크롤 위치 유지)
         const refresh = async message => {
             await groupView(container, { session, params, flash: "", navigate });

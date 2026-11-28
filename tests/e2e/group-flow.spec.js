@@ -119,7 +119,7 @@ test("방장이 정한 시작 시간이 모든 멤버 장부에 쓰이고, Day O
 
     await visit(pageB, groupUrl("week"));
     const cardB = pageB.locator(".friend-card", { hasText: "비이" });
-    await expect(pageB.locator(".rule-summary")).toContainText("시작 09:30");
+    await expect(pageB.locator("#header-rulebar")).toContainText("시작: 09:30");
     await expect(cardB.getByText("시작 09:30")).toBeVisible();
     await expect(cardB.getByRole("button", { name: "시작 시간 설정" })).toHaveCount(0);
 
@@ -168,7 +168,7 @@ test("상점을 끄면 상점 줄이 사라지고 점수에서 빠진다", async
     await expect(pageA.getByText("설정을 저장했어요.")).toBeVisible();
 
     await pageB.reload();
-    await expect(pageB.getByText("상점 없음")).toBeVisible();
+    await expect(pageB.locator("#header-rulebar")).not.toContainText("상점");
     await expect(pageB.locator("[data-kind=bonus]")).toHaveCount(0);
     await expect(cardB.locator(".fine-amount")).toHaveText("-₩500");
 });
@@ -185,7 +185,7 @@ test("디데이는 3개까지", async () => {
     }
     await expect(pageA.getByText("디데이 (3/3)")).toBeVisible();
     await expect(pageA.locator("[data-form=dday]")).toHaveCount(0);
-    await expect(pageA.locator(".dday-list li")).toHaveCount(3);
+    await expect(pageA.locator("#header-metrics .study-chip")).toHaveCount(3);
     await screens(pageA, "10-manage-ddays");
 });
 
@@ -200,7 +200,7 @@ test("방장 2명이면 둘 다 설정을 바꿀 수 있다", async () => {
     await expect(pageB.getByText("설정을 저장했어요.")).toBeVisible();
 
     await visit(pageA, groupUrl("week"));
-    await expect(pageA.getByText("₩1,000/점")).toBeVisible();
+    await expect(pageA.locator("#header-rulebar")).toContainText("₩1,000");
 });
 
 test("방장을 넘기면 이전 방장은 멤버 권한만 가진다", async () => {
@@ -220,47 +220,32 @@ test("방장을 넘기면 이전 방장은 멤버 권한만 가진다", async ()
     await expect(mark(pageA, B.id, "study")).toBeDisabled();
 });
 
-test("그룹이 있으면 홈은 맨 앞 그룹, 새 그룹은 칩 줄 끝 [+]에서 추가, 칩으로 오간다", async () => {
+test("한 사람은 그룹 하나만: 홈은 내 그룹 장부, 그룹 추가·다른 그룹 초대는 막힌다", async ({ browser }) => {
     await visit(pageB, "/#/groups");
     await expect(pageB).toHaveURL(/#\/g\/.+\/week$/);
     await expect(pageB.locator(".group-title")).toHaveText("E2E 스터디");
+    await expect(pageB.locator(".group-chip, .group-tabs")).toHaveCount(0); // 그룹 칩·탭 없음
+    await expect(pageB.locator("#header-rulebar")).toContainText("그룹 관리");
+    await screens(pageB, "12-one-group-home");
 
-    await visit(pageB, "/#/account");
-    await expect(pageB.getByRole("link", { name: /그룹 추가/ })).toHaveCount(0); // 내 계정에는 없음
-    await visit(pageB, "/#/groups");
-    await pageB.getByRole("link", { name: "그룹 추가" }).click(); // 칩 줄 끝 [+]
-    await expect(pageB.getByRole("heading", { name: "그룹 추가" })).toBeVisible();
-    await screens(pageB, "12-add-group");
-    await pageB.locator("input[name=name]").fill("두 번째 그룹");
-    await pageB.getByRole("button", { name: "만들기", exact: true }).click();
-    await expect(pageB.getByText("그룹을 만들었어요!")).toBeVisible();
+    await visit(pageB, "/#/add");
+    await expect(pageB).toHaveURL(/#\/g\/.+\/week$/);
 
-    const chips = pageB.locator(".group-chip[data-chip]");
-    await expect(chips).toHaveText(["E2E 스터디", "두 번째 그룹"]);
-    await expect(chips.nth(1)).toHaveClass(/is-active/);
-    await screens(pageB, "12-group-chips");
-    await chips.nth(0).click();
-    await expect(pageB.locator(".group-title")).toHaveText("E2E 스터디");
-    await expect(pageB).toHaveURL(/\/week$/);
-});
+    const C = await makeUser("c", "씨이");
+    const pageC = await (await browser.newContext()).newPage();
+    await login(pageC, C);
+    await pageC.getByRole("link", { name: "그룹 추가" }).click();
+    await expect(pageC.getByRole("heading", { name: "그룹 추가" })).toBeVisible();
+    await screens(pageC, "12-add-group");
+    await pageC.locator("input[name=name]").fill("다른 그룹");
+    await pageC.getByRole("button", { name: "만들기", exact: true }).click();
+    await expect(pageC.getByText("그룹을 만들었어요!")).toBeVisible();
+    const otherCode = (await pageC.locator(".invite-code strong").textContent()).trim();
+    await pageC.context().close();
 
-test("칩을 길게 눌러 끌면 순서가 바뀌고, 새로고침해도 유지된다", async () => {
-    const chips = pageB.locator(".group-chip[data-chip]");
-    const second = await chips.nth(1).boundingBox();
-    const first = await chips.nth(0).boundingBox();
-    await pageB.mouse.move(second.x + second.width / 2, second.y + second.height / 2);
-    await pageB.mouse.down();
-    await pageB.waitForTimeout(600); // 길게 누르기
-    await expect(chips.nth(1)).toHaveClass(/is-lifted/);
-    await pageB.mouse.move(first.x + 5, first.y + first.height / 2, { steps: 8 });
-    await pageB.mouse.up();
-    await expect(chips).toHaveText(["두 번째 그룹", "E2E 스터디"]);
-    await expect(pageB.getByText("그룹 순서를 저장했어요.")).toBeVisible();
-    await expect(pageB.locator(".group-title")).toHaveText("E2E 스터디"); // 끌기는 그룹 이동이 아님
-
-    await visit(pageB, "/#/groups");
-    await expect(pageB.locator(".group-title")).toHaveText("두 번째 그룹"); // 홈은 맨 앞 그룹
-    await expect(pageB.locator(".group-chip[data-chip]")).toHaveText(["두 번째 그룹", "E2E 스터디"]);
+    await visit(pageB, `/#/join/${otherCode}`);
+    await expect(pageB.getByText("그룹은 하나만 참여할 수 있어요.")).toBeVisible();
+    await expect(pageB.getByRole("button", { name: "참여하기" })).toHaveCount(0);
 });
 
 test("내보낸 멤버는 그룹을 더 이상 볼 수 없다", async () => {

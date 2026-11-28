@@ -33,7 +33,13 @@ export function bindInvitePanel($, code) {
 }
 
 /** 그룹 추가 화면: 새 그룹 만들기와 초대 코드로 참여를 한 화면에 */
-export function addGroupView(container, { session, navigate }) {
+export async function addGroupView(container, { session, navigate }) {
+    // 한 사람은 그룹 하나에만: 이미 있으면 홈(내 그룹)으로
+    const mine = await repo.listMyGroups(session.user.id);
+    if (mine.length) {
+        window.location.replace(`#/g/${mine[0].id}/week`);
+        return;
+    }
     const $ = render(container, `
         <section class="page-panel add-group">
             <h2 class="auth-title">그룹 추가</h2>
@@ -117,6 +123,15 @@ export async function joinView(container, { session, params, navigate }) {
         if (!preview) return invalid();
         if (await repo.getGroup(preview.group_id)) {
             navigate(`#/g/${preview.group_id}`, "이미 참여한 그룹이에요.");
+            return;
+        }
+        // 한 사람은 그룹 하나에만 들어갈 수 있다
+        const mine = await repo.listMyGroups(session.user.id);
+        if (mine.length) {
+            body.innerHTML = `
+                <p class="auth-lead"><strong>${escapeHtml(preview.group_name)}</strong> 그룹에 초대받았어요.</p>
+                <p class="auth-note">이미 <strong>${escapeHtml(mine[0].name)}</strong> 그룹에 들어가 있어요. 그룹은 하나만 참여할 수 있어요.</p>
+                <nav class="auth-links"><a href="#/groups">내 그룹으로</a></nav>`;
             return;
         }
         body.innerHTML = `

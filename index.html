@@ -23,10 +23,16 @@
                     <h1 class="study-title">STUDY MATE</h1>
                 </a>
             </div>
-            <a id="account-link" href="#/account" class="study-chip-button hidden" aria-label="내 계정">
-                <i class="fa-solid fa-user"></i><span>내 계정</span>
-            </a>
+            <div class="header-right">
+                <!-- 그룹 화면에서 D-day 칩을 채운다 -->
+                <div id="header-metrics" class="study-metrics"></div>
+                <a id="account-link" href="#/account" class="study-chip-button hidden" aria-label="내 계정">
+                    <i class="fa-solid fa-user"></i><span>내 계정</span>
+                </a>
+            </div>
         </div>
+        <!-- 그룹 화면에서 규칙 칩 줄을 채운다 (예전 사이트의 규칙 줄) -->
+        <div id="header-rulebar" class="study-rulebar" hidden></div>
     </header>
 
     <main id="app" class="study-main">

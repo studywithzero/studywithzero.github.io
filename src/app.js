@@ -51,6 +51,11 @@ function route() {
     }
 
     accountLink.classList.toggle("hidden", !session);
+    // 머리글의 D-day·규칙 줄은 그룹 화면에서만 채운다
+    document.getElementById("header-metrics").innerHTML = "";
+    const rulebar = document.getElementById("header-rulebar");
+    rulebar.innerHTML = "";
+    rulebar.hidden = true;
     // 로그인 전 첫 화면은 위쪽 머리글 없이 흰 바탕에 로고만
     document.body.classList.toggle("is-landing", current.name === "home");
     const message = flash;
