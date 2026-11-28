@@ -129,3 +129,29 @@ describe("buildLedger", () => {
         expect(paidLater.rows[1].fine.status).toBe("paid");
     });
 });
+
+describe("기상 시간·Day Off 횟수", () => {
+    const base = {
+        group, members, monday: MON, me: { userId: "b", role: "member" },
+        today: new Date(2026, 9, 7, 12), now: new Date(2026, 9, 7, 12), payments: [],
+    };
+
+    it("기상을 켜면 기상 X가 벌점이 되고, 끄면 무시한다", () => {
+        const records = [rec("b", "2026-10-05", { study_done: true, start_done: true, wake_done: false })];
+        const on = buildLedger({ ...base, group: { ...group, wake_enabled: true, wake_time: "06:30:00" }, records });
+        expect(on.wakeEnabled).toBe(true);
+        expect(on.wakeTime).toBe("06:30");
+        expect(on.rows[1].days[0]).toMatchObject({ wake: false, score: { text: "-1" } });
+        expect(on.rows[1].fine.amount).toBe(-500);
+
+        const off = buildLedger({ ...base, records });
+        expect(off.wakeEnabled).toBe(false);
+        expect(off.rows[1].days[0].wake).toBe(null);
+        expect(off.rows[1].fine.amount).toBe(0);
+    });
+
+    it("Day Off 주당 횟수: 정하지 않으면 null", () => {
+        expect(buildLedger({ ...base, records: [] }).dayOffLimit).toBe(null);
+        expect(buildLedger({ ...base, group: { ...group, day_off_limit: 1 }, records: [] }).dayOffLimit).toBe(1);
+    });
+});

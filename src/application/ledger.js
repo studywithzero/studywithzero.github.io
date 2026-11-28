@@ -55,6 +55,10 @@ export function buildLedger({ group, members, records, payments, monday, me, tod
     const bonusEnabled = group.bonus_enabled !== false;
     // 시작 시간은 방장이 정한 그룹 시간 하나를 모든 멤버·요일에 쓴다
     const startTime = String(group.default_start_time ?? "08:40").slice(0, 5);
+    // 기상 시간은 방장이 켰을 때만 장부에 나오고 점수에 들어간다
+    const wakeEnabled = group.wake_enabled === true;
+    const wakeTime = String(group.wake_time ?? "07:00").slice(0, 5);
+    const dayOffLimit = Number.isInteger(group.day_off_limit) ? group.day_off_limit : null;
 
     const weekEnd = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6, 18, 0, 0, 0);
     const weekEnded = weekEnd <= now;
@@ -62,7 +66,7 @@ export function buildLedger({ group, members, records, payments, monday, me, tod
 
     const byUser = groupBy(records, r => r.user_id);
     const paymentsByUser = groupBy(payments, p => p.user_id);
-    const scoreOptions = { today, bonusEnabled };
+    const scoreOptions = { today, bonusEnabled, wakeEnabled };
 
     const rows = [...members]
         .filter(m => m.start_week <= mondayKey)
@@ -70,7 +74,7 @@ export function buildLedger({ group, members, records, payments, monday, me, tod
         .map(member => {
             const weeksMap = toWeeksMap(byUser.get(member.user_id) ?? []);
             const row = weeksMap[weekKey] ?? {
-                study_done_list: emptyWeek(), start_done_list: emptyWeek(), bonus_done_list: emptyWeek(),
+                study_done_list: emptyWeek(), start_done_list: emptyWeek(), bonus_done_list: emptyWeek(), wake_done_list: emptyWeek(),
                 time_done_list: emptyWeek().map(() => false),
             };
             const offs = dayOffIndices(row);
@@ -94,9 +98,10 @@ export function buildLedger({ group, members, records, payments, monday, me, tod
                     const study = row.study_done_list[i];
                     const start = row.start_done_list[i];
                     const bonus = row.bonus_done_list[i];
+                    const wake = wakeEnabled ? row.wake_done_list?.[i] ?? null : null;
                     return {
-                        key: day.key, study, start, bonus, isOff, isFuture,
-                        score: dayDeltaDisplay(study, start, bonus, isOff, isFuture, bonusEnabled),
+                        key: day.key, study, start, bonus, wake, isOff, isFuture,
+                        score: dayDeltaDisplay(study, start, bonus, isOff, isFuture, bonusEnabled, wake),
                     };
                 }),
                 score,
@@ -114,7 +119,7 @@ export function buildLedger({ group, members, records, payments, monday, me, tod
             };
         });
 
-    return { days, weekKey, mondayKey, weekEnded, bonusEnabled, startTime, canMarkPaid: isAdmin && weekEnded, rows };
+    return { days, weekKey, mondayKey, weekEnded, bonusEnabled, startTime, wakeEnabled, wakeTime, dayOffLimit, canMarkPaid: isAdmin && weekEnded, rows };
 }
 
 function groupBy(items, keyOf) {

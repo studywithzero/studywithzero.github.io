@@ -80,3 +80,21 @@ describe("computeScoreChain", () => {
             .toEqual({ carryIn: 0, rawChange: 0, final: 0 });
     });
 });
+
+describe("기상 시간 (켠 그룹만)", () => {
+    it("기상 X는 벌점 1, 기상 ○는 0", () => {
+        expect(dayDelta(T, T, N, false, true, false)).toBe(-1);
+        expect(dayDelta(T, T, N, false, true, true)).toBe(0);
+        expect(dayDeltaDisplay(N, N, N, false, false, true, false).text).toBe("-1");
+    });
+
+    it("주간 합계는 wakeEnabled일 때만 기상을 센다", () => {
+        const row = {
+            study_done_list: [T, N, N, N, N, N, N], start_done_list: [T, N, N, N, N, N, N],
+            bonus_done_list: [N, N, N, N, N, N, N], wake_done_list: [F, N, N, N, N, N, N],
+            time_done_list: [false, false, false, false, false, false, false],
+        };
+        expect(computeWeekRaw(row, WK, AFTER)).toBe(0);
+        expect(computeWeekRaw(row, WK, { ...AFTER, wakeEnabled: true })).toBe(-1);
+    });
+});

@@ -28,10 +28,12 @@ function fillHeader(group, isAdmin, tab) {
     const rulebar = document.getElementById("header-rulebar");
     rulebar.innerHTML = `
         <p>
+            ${group.wake_enabled ? rule("wake_time", "기상", String(group.wake_time).slice(0, 5)) : ""}
             ${rule("default_start_time", "시작", String(group.default_start_time).slice(0, 5))}
             ${rule("min_study_hours", "공부 시간", `${hours(group.min_study_hours)}+`)}
             ${group.bonus_enabled ? rule("bonus_hours", "상점 기준", `${hours(group.bonus_hours)}+`) : ""}
             ${rule("fine_unit", "벌금 단위", `₩${Number(group.fine_unit).toLocaleString()}`)}
+            ${rule("day_off_limit", "Day Off", Number.isInteger(group.day_off_limit) ? `주 ${group.day_off_limit}번` : "제한 없음")}
             ${group.edit_mode === "admin_only" ? `<span class="rulebar-setting-button is-static">방장만 기록</span>` : ""}
             ${tab === "manage"
                 ? `<a class="rulebar-setting-button rulebar-manage" href="#/g/${escapeHtml(group.id)}/week">‹ 장부로</a>`
@@ -43,6 +45,8 @@ function fillHeader(group, isAdmin, tab) {
 
 // 규칙 칩 하나를 고치는 작은 창 (예전 사이트의 시간·상점·벌금 창과 같은 모양)
 const RULE_EDITORS = {
+    wake_time: { title: "기상 시간", done: "기상 시간을 바꿨어요.", unit: "", mode: "numeric", value: g => String(g.wake_time).slice(0, 5) },
+    day_off_limit: { title: "Day Off 주당 횟수", done: "Day Off 횟수를 바꿨어요.", unit: "번 / 주 (비우면 제한 없음)", mode: "numeric", value: g => (Number.isInteger(g.day_off_limit) ? String(g.day_off_limit) : "") },
     default_start_time: { title: "시작 시간", done: "시작 시간을 바꿨어요.", unit: "", mode: "numeric", value: g => String(g.default_start_time).slice(0, 5) },
     min_study_hours: { title: "최소 공부 시간", done: "최소 공부 시간을 바꿨어요.", unit: "시간 이상", mode: "decimal", value: g => String(Number(g.min_study_hours)) },
     bonus_hours: { title: "상점 기준 시간", done: "상점 기준 시간을 바꿨어요.", unit: "시간 이상", mode: "decimal", value: g => String(Number(g.bonus_hours)) },
@@ -56,13 +60,13 @@ async function editRule(group, field, refresh) {
         body: `
             <div class="setting-picker-row">
                 <input class="setting-number-input ${field === "fine_unit" ? "is-wide" : ""}" data-rule-input inputmode="${editor.mode}"
-                    autocomplete="off" maxlength="${field === "default_start_time" ? 5 : 9}" value="${escapeHtml(editor.value(group))}">
+                    autocomplete="off" maxlength="${field === "default_start_time" || field === "wake_time" ? 5 : 9}" value="${escapeHtml(editor.value(group))}">
                 ${editor.unit ? `<span>${editor.unit}</span>` : ""}
             </div>`,
         read: panel => panel.querySelector("[data-rule-input]").value,
         onOpen: panel => {
             const input = panel.querySelector("[data-rule-input]");
-            if (field === "default_start_time") {
+            if (field === "default_start_time" || field === "wake_time") {
                 input.addEventListener("input", () => { input.value = formatTimeTyping(input.value); });
             }
             input.addEventListener("keydown", event => { if (event.key === "Enter") panel.querySelector("[data-ok]").click(); });

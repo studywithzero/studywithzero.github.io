@@ -161,6 +161,39 @@ test("방장이 규칙 칩을 누르면 그 값만 고치는 작은 창이 뜬�
     await expect(pageB.locator("#header-rulebar")).toContainText("시작: 10:00");
 });
 
+test("기상 시간을 켜면 기상 줄이 생기고, Day Off는 주당 횟수만큼만 고를 수 있다", async () => {
+    await visit(pageA, groupUrl("manage"));
+    await pageA.locator("input[name=wake_enabled]").check();
+    const wake = pageA.locator("input[name=wake_time]");
+    await wake.fill("");
+    await wake.pressSequentially("630");
+    await pageA.locator("input[name=day_off_limit]").fill("1");
+    await pageA.getByRole("button", { name: "설정 저장" }).click();
+    await expect(pageA.getByText("설정을 저장했어요.")).toBeVisible();
+    await expect(pageA.locator("#header-rulebar")).toContainText("기상: 06:30");
+    await expect(pageA.locator("#header-rulebar")).toContainText("Day Off: 주 1번");
+
+    await visit(pageB, groupUrl("week"));
+    const cardB = pageB.locator(".friend-card", { hasText: "비이" });
+    await expect(cardB.locator(".row-label", { hasText: "기상 06:30" })).toBeVisible();
+    await expect(mark(pageB, B.id, "wake").first()).toBeVisible();
+
+    // B는 이미 Day Off 1개 → 창을 열면 나머지 요일은 누를 수 없다
+    await cardB.getByRole("button", { name: "Day Off" }).click();
+    const dialog = pageB.getByRole("dialog", { name: "Day Off 요일 선택" });
+    await expect(dialog.getByText("한 주에 1번까지 쓸 수 있어요.")).toBeVisible();
+    await expect(dialog.locator("[data-day]:disabled")).toHaveCount(6);
+    await screens(pageB, "07-dayoff-limit");
+    await dialog.locator("[data-cancel]").click();
+
+    // 원래대로 (뒤 시나리오는 기상 없이)
+    await visit(pageA, groupUrl("manage"));
+    await pageA.locator("input[name=wake_enabled]").uncheck();
+    await pageA.locator("input[name=day_off_limit]").fill("");
+    await pageA.getByRole("button", { name: "설정 저장" }).click();
+    await expect(pageA.getByText("설정을 저장했어요.")).toBeVisible();
+});
+
 test("방장 관리 모드: B는 조회만, A는 B 기록을 고칠 수 있다", async () => {
     await visit(pageA, groupUrl("manage"));
     await pageA.locator("input[name=edit_mode][value=admin_only]").check();

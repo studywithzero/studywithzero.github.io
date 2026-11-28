@@ -11,7 +11,10 @@ describe("parseSettingsForm", () => {
         expect(parseSettingsForm(form({}))).toEqual({
             name: "수능 스터디", min_study_hours: 3, bonus_enabled: true, bonus_hours: 7,
             fine_unit: 500, default_start_time: "08:40", edit_mode: "self",
+            wake_enabled: false, wake_time: "07:00", day_off_limit: null,
         });
+        expect(parseSettingsForm(form({ wake_enabled: "on", wake_time: "630", day_off_limit: "1" })))
+            .toMatchObject({ wake_enabled: true, wake_time: "06:30", day_off_limit: 1 });
     });
 
     it("체크 해제된 상점은 false, 소수 시간과 쉼표 금액 허용", () => {
@@ -37,6 +40,9 @@ describe("parseRuleValue (규칙 칩 하나만 고치기)", () => {
         expect(parseRuleValue("min_study_hours", "2.5")).toEqual({ min_study_hours: 2.5 });
         expect(parseRuleValue("bonus_hours", "7")).toEqual({ bonus_hours: 7 });
         expect(parseRuleValue("fine_unit", "1,000")).toEqual({ fine_unit: 1000 });
+        expect(parseRuleValue("wake_time", "630")).toEqual({ wake_time: "06:30" });
+        expect(parseRuleValue("day_off_limit", "1")).toEqual({ day_off_limit: 1 });
+        expect(parseRuleValue("day_off_limit", "")).toEqual({ day_off_limit: null });
     });
 
     it.each([
@@ -45,6 +51,7 @@ describe("parseRuleValue (규칙 칩 하나만 고치기)", () => {
         ["fine_unit", "-1", "벌금 단위는 0원 이상 1,000,000원 이하로 입력해 주세요."],
         ["fine_unit", "", "벌금 단위는 0원 이상 1,000,000원 이하로 입력해 주세요."],
         ["name", "x", "바꿀 수 없는 항목이에요."],
+        ["day_off_limit", "8", "Day Off 횟수는 0~7번으로 입력해 주세요. 제한이 없으면 비워 두세요."],
     ])("%s = %j → 오류", (field, raw, message) => {
         expect(() => parseRuleValue(field, raw)).toThrow(expect.objectContaining({ userMessage: message }));
     });

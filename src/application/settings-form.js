@@ -8,6 +8,15 @@ function hours(value, label) {
     return Math.round(n * 10) / 10;
 }
 
+/** Day Off 주당 횟수: 비우면 제한 없음(null), 0~7 */
+function dayOffLimit(value) {
+    const text = String(value ?? "").trim();
+    if (text === "") return null;
+    const n = Number(text);
+    if (!Number.isInteger(n) || n < 0 || n > 7) fail("Day Off 횟수는 0~7번으로 입력해 주세요. 제한이 없으면 비워 두세요.");
+    return n;
+}
+
 /** 그룹 설정 폼(FormData 또는 Map) → groups 컬럼 값. 잘못된 값이면 { userMessage } 를 던진다 */
 export function parseSettingsForm(form) {
     const name = String(form.get("name") ?? "").trim();
@@ -26,6 +35,9 @@ export function parseSettingsForm(form) {
         bonus_hours: hours(form.get("bonus_hours"), "상점 기준 시간"),
         fine_unit: fine,
         default_start_time: normalizeTimeText(form.get("default_start_time")),
+        wake_enabled: form.get("wake_enabled") === "on",
+        wake_time: normalizeTimeText(form.get("wake_time") ?? "07:00"),
+        day_off_limit: dayOffLimit(form.get("day_off_limit")),
         edit_mode: editMode,
     };
 }
@@ -36,6 +48,8 @@ export function parseSettingsForm(form) {
  */
 export function parseRuleValue(field, raw) {
     if (field === "default_start_time") return { default_start_time: normalizeTimeText(raw) };
+    if (field === "wake_time") return { wake_time: normalizeTimeText(raw) };
+    if (field === "day_off_limit") return { day_off_limit: dayOffLimit(raw) };
     if (field === "min_study_hours") return { min_study_hours: hours(raw, "공부 시간") };
     if (field === "bonus_hours") return { bonus_hours: hours(raw, "상점 기준 시간") };
     if (field === "fine_unit") {

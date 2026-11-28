@@ -35,19 +35,29 @@ export function openModal({ title, body, read, onOpen, okLabel = "확인" }) {
     });
 }
 
-export function pickDayOffs(selected) {
+/** limit: 한 주에 고를 수 있는 Day Off 수 (null이면 제한 없음). 다 고르면 나머지 요일은 누를 수 없다 */
+export function pickDayOffs(selected, limit = null) {
     const chosen = new Set(selected);
     return openModal({
         title: "Day Off 요일 선택",
-        body: `<div class="dayoff-week-fields">${DAY_LABELS.map((day, i) => `
+        body: `${limit === null ? "" : `<p class="modal-message" data-limit-note>한 주에 ${limit}번까지 쓸 수 있어요.</p>`}
+        <div class="dayoff-week-fields">${DAY_LABELS.map((day, i) => `
             <button type="button" data-day="${i}" class="dayoff-week-button ${chosen.has(i) ? "is-selected" : ""}" aria-pressed="${chosen.has(i)}">${day}</button>`).join("")}
         </div>`,
-        onOpen: panel => panel.querySelectorAll("[data-day]").forEach(button => {
-            button.addEventListener("click", () => {
+        onOpen: panel => {
+            const buttons = [...panel.querySelectorAll("[data-day]")];
+            const sync = () => {
+                if (limit === null) return;
+                const full = buttons.filter(b => b.classList.contains("is-selected")).length >= limit;
+                buttons.forEach(b => { b.disabled = full && !b.classList.contains("is-selected"); });
+            };
+            buttons.forEach(button => button.addEventListener("click", () => {
                 const on = button.classList.toggle("is-selected");
                 button.setAttribute("aria-pressed", String(on));
-            });
-        }),
+                sync();
+            }));
+            sync();
+        },
         read: panel => [...panel.querySelectorAll("[data-day].is-selected")].map(b => Number(b.dataset.day)),
     });
 }

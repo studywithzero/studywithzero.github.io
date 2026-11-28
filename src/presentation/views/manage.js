@@ -18,6 +18,11 @@ function settingsSection(group) {
                     <label class="auth-field"><span>최소 공부 시간 (시간)</span><input name="min_study_hours" inputmode="decimal" value="${hoursValue(group.min_study_hours)}"></label>
                     <label class="auth-field"><span>시작 시간 (모든 멤버 공통)</span><input name="default_start_time" inputmode="numeric" maxlength="5" value="${escapeHtml(String(group.default_start_time).slice(0, 5))}"></label>
                 </div>
+                <label class="check-field"><input type="checkbox" name="wake_enabled" ${group.wake_enabled ? "checked" : ""}> 기상 시간 사용</label>
+                <div class="field-row">
+                    <label class="auth-field"><span>기상 시간</span><input name="wake_time" inputmode="numeric" maxlength="5" value="${escapeHtml(String(group.wake_time ?? "07:00").slice(0, 5))}"></label>
+                    <label class="auth-field"><span>Day Off (주당 횟수, 비우면 제한 없음)</span><input name="day_off_limit" inputmode="numeric" maxlength="1" value="${Number.isInteger(group.day_off_limit) ? group.day_off_limit : ""}"></label>
+                </div>
                 <label class="check-field"><input type="checkbox" name="bonus_enabled" ${group.bonus_enabled ? "checked" : ""}> 상점 사용</label>
                 <div class="field-row">
                     <label class="auth-field"><span>상점 기준 (시간 이상)</span><input name="bonus_hours" inputmode="decimal" value="${hoursValue(group.bonus_hours)}"></label>
@@ -43,6 +48,8 @@ function rulesReadonly(group) {
                 <dt>상점</dt><dd>${group.bonus_enabled ? `${hoursValue(group.bonus_hours)}시간 이상` : "사용 안 함"}</dd>
                 <dt>벌금 단위</dt><dd>₩${Number(group.fine_unit).toLocaleString()}/점</dd>
                 <dt>시작 시간</dt><dd>${escapeHtml(String(group.default_start_time).slice(0, 5))}</dd>
+                <dt>기상 시간</dt><dd>${group.wake_enabled ? escapeHtml(String(group.wake_time).slice(0, 5)) : "사용 안 함"}</dd>
+                <dt>Day Off</dt><dd>${Number.isInteger(group.day_off_limit) ? `주 ${group.day_off_limit}번` : "제한 없음"}</dd>
                 <dt>기록 권한</dt><dd>${group.edit_mode === "self" ? "자율 (각자 자기 기록)" : "방장 관리 (방장만)"}</dd>
             </dl>
             <p class="auth-note">규칙은 방장이 바꿀 수 있어요.</p>
@@ -127,9 +134,10 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
     const settingsForm = $("[data-form=settings]");
     if (settingsForm) {
         // 930 → 09:30 처럼 입력하는 대로 정리한다
-        const timeInput = settingsForm.querySelector("[name=default_start_time]");
-        timeInput.addEventListener("input", () => { timeInput.value = formatTimeTyping(timeInput.value); });
-        timeInput.addEventListener("blur", () => { timeInput.value = normalizeTimeText(timeInput.value); });
+        for (const timeInput of settingsForm.querySelectorAll("[name=default_start_time], [name=wake_time]")) {
+            timeInput.addEventListener("input", () => { timeInput.value = formatTimeTyping(timeInput.value); });
+            timeInput.addEventListener("blur", () => { timeInput.value = normalizeTimeText(timeInput.value); });
+        }
         handleSubmit(settingsForm, {
             errorBox: settingsForm.querySelector(".auth-error"),
             toMessage: errorMessage,

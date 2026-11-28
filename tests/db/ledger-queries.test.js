@@ -67,3 +67,34 @@ describe("기록 저장", () => {
         expect(all.length).toBe(1101);
     });
 });
+
+describe("Day Off 주당 횟수·기상 시간 (18단계)", () => {
+    const day = date => ({ group_id: gid, user_id: A.id, date });
+
+    it("방장이 규칙(주당 Day Off, 기상 시간)을 바꿀 수 있다", async () => {
+        ok(await A.client.from("groups").update({ day_off_limit: 1, wake_enabled: true, wake_time: "06:30" }).eq("id", gid).select("id").single());
+        const g = ok(await A.client.from("groups").select("day_off_limit, wake_enabled, wake_time").eq("id", gid).single());
+        expect(g).toEqual({ day_off_limit: 1, wake_enabled: true, wake_time: "06:30:00" });
+    });
+
+    it("같은 주에 횟수를 넘는 Day Off는 거절, 다른 주나 해제 후에는 된다", async () => {
+        ok(await A.client.from("daily_records").upsert({ ...day("2026-11-02"), is_day_off: true })); // 월
+        const over = await A.client.from("daily_records").upsert({ ...day("2026-11-04"), is_day_off: true }); // 같은 주 수
+        expect(over.error?.message).toBe("day_off_limit");
+        ok(await A.client.from("daily_records").upsert({ ...day("2026-11-09"), is_day_off: true })); // 다음 주
+        // 화면처럼: 먼저 풀고 새로 고르기
+        ok(await A.client.from("daily_records").upsert({ ...day("2026-11-02"), is_day_off: false }));
+        ok(await A.client.from("daily_records").upsert({ ...day("2026-11-04"), is_day_off: true }));
+    });
+
+    it("기상 체크를 저장한다", async () => {
+        ok(await A.client.from("daily_records").upsert({ ...day("2026-11-03"), wake_done: false }));
+        const saved = ok(await A.client.from("daily_records").select("wake_done").match(day("2026-11-03")).single());
+        expect(saved.wake_done).toBe(false);
+    });
+
+    it("제한을 비우면(null) 다시 마음대로 쓸 수 있다", async () => {
+        ok(await A.client.from("groups").update({ day_off_limit: null }).eq("id", gid).select("id").single());
+        ok(await A.client.from("daily_records").upsert({ ...day("2026-11-05"), is_day_off: true }));
+    });
+});

@@ -871,3 +871,9 @@ button.rulebar-setting-button {
     font: inherit;
     cursor: pointer;
 }
+
+/* Day Off 주당 횟수를 다 고르면 나머지 요일은 흐리게 (누를 수 없음) */
+.dayoff-week-button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}

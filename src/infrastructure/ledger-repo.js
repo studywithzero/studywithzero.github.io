@@ -12,7 +12,7 @@ async function fetchAllRecords(groupId, untilKey, sinceKey = null) {
     const rows = [];
     for (let from = 0; ; from += PAGE) {
         let query = supabase.from("daily_records")
-            .select("user_id, date, study_done, start_done, bonus_done, is_day_off")
+            .select("user_id, date, study_done, start_done, bonus_done, wake_done, is_day_off")
             .eq("group_id", groupId)
             .lte("date", untilKey);
         if (sinceKey) query = query.gte("date", sinceKey);
@@ -39,10 +39,14 @@ export async function loadLedgerData(groupId, sundayKey) {
 export const setDayValue = (groupId, userId, dateKey, field, value) =>
     call(supabase.from("daily_records").upsert({ group_id: groupId, user_id: userId, date: dateKey, [field]: value }));
 
-export const setDayOffs = (groupId, userId, dateKeys, offIndices) =>
-    call(supabase.from("daily_records").upsert(
-        dateKeys.map((date, i) => ({ group_id: groupId, user_id: userId, date, is_day_off: offIndices.includes(i) })),
-    ));
+// Day Off 주당 횟수를 DB가 검사하므로, 먼저 해제할 날을 풀고 나서 새로 고른 날을 저장한다
+export async function setDayOffs(groupId, userId, dateKeys, offIndices) {
+    const rows = dateKeys.map((date, i) => ({ group_id: groupId, user_id: userId, date, is_day_off: offIndices.includes(i) }));
+    const off = rows.filter(r => !r.is_day_off);
+    const on = rows.filter(r => r.is_day_off);
+    if (off.length) await call(supabase.from("daily_records").upsert(off));
+    if (on.length) await call(supabase.from("daily_records").upsert(on));
+}
 
 export const markPaid = (groupId, userId, mondayKey, amount) =>
     call(supabase.from("fine_payments").insert({ group_id: groupId, user_id: userId, settled_through_week: mondayKey, amount }));
