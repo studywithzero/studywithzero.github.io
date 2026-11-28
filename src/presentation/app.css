@@ -849,7 +849,9 @@ body.is-landing .study-main { padding: 0 !important; }
     position: relative;
     display: block;
 }
-.money-input > span {
+.money-input > em {
+    font-style: normal;
+    font-size: 15px;
     position: absolute;
     left: 12px;
     top: 50%;

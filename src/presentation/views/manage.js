@@ -21,7 +21,7 @@ function settingsSection(group) {
                 <label class="check-field"><input type="checkbox" name="bonus_enabled" ${group.bonus_enabled ? "checked" : ""}> Use bonus</label>
                 <div class="field-row">
                     <label class="auth-field"><span>Bonus at (hours or more)</span><input name="bonus_hours" inputmode="decimal" value="${hoursValue(group.bonus_hours)}"></label>
-                    <label class="auth-field"><span>Fine per point</span><span class="money-input"><span aria-hidden="true">₩</span><input name="fine_unit" inputmode="numeric" value="${group.fine_unit}"></span></label>
+                    <label class="auth-field"><span>Fine per point</span><div class="money-input"><em aria-hidden="true">₩</em><input name="fine_unit" inputmode="numeric" value="${group.fine_unit}"></div></label>
                 </div>
                 <fieldset class="choice-field">
                     <legend>Who can check</legend>
