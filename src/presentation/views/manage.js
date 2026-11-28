@@ -41,7 +41,7 @@ function ruleRow({ toggle, locked = false, on = true, field, label, name = label
 }
 
 function rulesSection(group, isAdmin) {
-    const fine = `₩${Number(group.fine_unit).toLocaleString()} / 점`;
+    const fine = `₩${Number(group.fine_unit).toLocaleString()}`;
     return `
         <section class="manage-section">
             <h3 class="auth-subtitle">그룹</h3>
