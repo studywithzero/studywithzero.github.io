@@ -12,7 +12,6 @@ const hoursValue = v => String(Number(v));
 function settingsSection(group) {
     return `
         <section class="manage-section">
-            <h3 class="auth-subtitle">규칙 설정</h3>
             <form class="auth-form" data-form="settings" novalidate>
                 <label class="auth-field"><span>그룹 이름</span><input name="name" maxlength="40" required value="${escapeHtml(group.name)}"></label>
                 <div class="field-row">
