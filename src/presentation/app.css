@@ -291,7 +291,7 @@
     display: grid;
     gap: 6px;
     padding: 28px 16px;
-    border: 1px dashed var(--faint);
+    border: 1px solid var(--grid);
     border-radius: var(--radius);
     text-align: center;
 }
@@ -626,7 +626,7 @@
 .dev-login {
     margin-top: 24px;
     padding-top: 12px;
-    border-top: 1px dashed var(--faint);
+    border-top: 1px solid var(--grid);
     color: var(--quiet);
     font-size: 12px;
 }
@@ -715,7 +715,7 @@ body.is-landing .study-main { padding: 0 !important; }
 .add-group-or::after {
     content: "";
     flex: 1;
-    border-top: 1px dashed var(--faint);
+    border-top: 1px solid var(--grid);
 }
 .home-add {
     text-decoration: none;
@@ -1048,4 +1048,61 @@ body.study-shell textarea {
 /* 상단바: STUDY MATE 줄과 규칙 칩 줄 사이 점선 없음 */
 .study-rulebar p {
     border-top: 0 !important;
+}
+
+/* ── 점선 없애기: 깔끔하게 연한 실선만 (2026-11-28) ── */
+/* 주 이동 줄: 위아래 선 없이 여백으로만 */
+.study-toolbar {
+    border-block: 0 !important;
+    padding: 4px 0 !important;
+}
+/* 장부 날짜 줄 아래 · 일일 점수 위: 아주 연한 실선 */
+.card-grid-header {
+    border-bottom: 1px solid var(--grid) !important;
+}
+.score-row {
+    border-top: 1px solid var(--grid) !important;
+}
+.score-summary > div {
+    border-left: 1px solid var(--grid);
+}
+/* 체크 동그라미: 빈칸·아직 안 된 날도 실선 (빈칸은 연한 회색, 미래는 더 연하게) */
+.mark-button.is-empty {
+    border-style: solid !important;
+    border-color: #e2e2e2 !important;
+    opacity: 1;
+}
+.mark-button.is-locked {
+    border-style: solid !important;
+    border-color: #efefef !important;
+    opacity: 1;
+}
+.mark-button.is-off {
+    border-color: transparent !important;
+}
+
+/* 보기 전용(멤버)이라도 이미 체크된 ○ / X는 또렷하게 */
+.mark-button.is-readonly.is-on,
+.mark-button.is-readonly.is-fail {
+    opacity: 1 !important;
+    border-style: solid !important;
+}
+.mark-button.is-readonly.is-on {
+    color: #2b675c !important;
+    border-color: #3b877b !important;
+}
+.mark-button.is-readonly.is-fail {
+    color: var(--danger) !important;
+    border-color: #d99a9a !important;
+}
+
+/* 작은 수정 창의 입력 칸: 글씨를 보통 굵기·적당한 크기로 */
+.setting-number-input {
+    font-size: 16px !important;
+    font-weight: 400 !important;
+}
+.setting-number-input.is-wide {
+    width: 220px !important;
+    text-align: left !important;
+    padding: 0 12px !important;
 }

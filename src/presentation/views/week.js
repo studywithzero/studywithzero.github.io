@@ -64,7 +64,7 @@ function card(row, ledger, group) {
                     ${markRow(row, "start", ledger.startTime)}
                     ${markRow(row, "study", `${formatHours(group.min_study_hours)}`)}
                     ${ledger.bonusEnabled ? markRow(row, "bonus", `상점 ${formatHours(group.bonus_hours)}`) : ""}
-                    <div class="score-row grid grid-cols-8 items-center text-center pt-1 border-t border-dashed border-slate-100">
+                    <div class="score-row grid grid-cols-8 items-center text-center pt-1 border-t border-slate-100">
                         <div class="row-label text-[11px] font-bold text-slate-500">일일 점수</div>
                         ${row.days.map(d => `<div class="text-[11px] ${d.score.cls}">${d.score.text}</div>`).join("")}
                     </div>
