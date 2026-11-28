@@ -1044,3 +1044,8 @@ body.study-shell select,
 body.study-shell textarea {
     font-family: "SUIT Variable", "SUIT", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
 }
+
+/* 상단바: STUDY MATE 줄과 규칙 칩 줄 사이 점선 없음 */
+.study-rulebar p {
+    border-top: 0 !important;
+}
