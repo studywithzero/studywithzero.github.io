@@ -815,3 +815,33 @@ body.is-landing .study-main { padding: 0 !important; }
     letter-spacing: 0.04em !important;
     line-height: 1.2;
 }
+
+/* 중간 폭(641~1100px)에서는 3칸이 들어가지 않아 벌금 칸이 잘렸다.
+   이 폭에서는 위 줄 = 이름·버튼 | 벌금, 아래 줄 = 장부 전체 폭으로 나눈다. */
+@media (min-width: 641px) and (max-width: 1100px) {
+    .ledger-row {
+        grid-template-columns: minmax(0, 1fr) minmax(180px, auto) !important;
+    }
+    .ledger-row-head {
+        grid-column: 1;
+        grid-row: 1;
+        border-right: 0 !important;
+        border-bottom: 1px solid var(--faint);
+    }
+    .ledger-row-foot {
+        grid-column: 2;
+        grid-row: 1;
+        border-bottom: 1px solid var(--faint);
+        border-left: 1px solid var(--faint);
+    }
+    .ledger-row-body {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        border-right: 0 !important;
+    }
+}
+
+/* 목표 시간 줄이 위 점선에 붙지 않게 */
+.target-row {
+    margin-top: 6px;
+}
