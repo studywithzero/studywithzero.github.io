@@ -53,19 +53,19 @@ function ddaySection(group) {
     const ddays = [...(group.group_ddays ?? [])].sort((a, b) => a.target_date.localeCompare(b.target_date));
     return `
         <section class="manage-section">
-            <h3 class="auth-subtitle">디데이 (${ddays.length}/3)</h3>
+            <h3 class="auth-subtitle">D-days (${ddays.length}/3)</h3>
             ${ddays.length ? `<ul class="member-list">${ddays.map(d => `
                 <li><span>${escapeHtml(d.label)} <span class="auth-note">${escapeHtml(d.target_date)}</span></span>
-                    <button type="button" class="text-button is-danger" data-action="dday-delete" data-id="${d.id}">삭제</button></li>`).join("")}</ul>`
-                : `<p class="auth-note">등록된 디데이가 없어요.</p>`}
+                    <button type="button" class="text-button is-danger" data-action="dday-delete" data-id="${d.id}">Delete</button></li>`).join("")}</ul>`
+                : `<p class="auth-note">No D-days yet.</p>`}
             ${ddays.length < 3 ? `
             <form class="auth-form" data-form="dday" novalidate>
                 <div class="field-row">
-                    <label class="auth-field"><span>이름</span><input name="label" maxlength="20" required placeholder="예) 수능"></label>
-                    <label class="auth-field"><span>날짜</span><input name="date" type="date" required></label>
+                    <label class="auth-field"><span>Name</span><input name="label" maxlength="20" required placeholder="e.g. Exam"></label>
+                    <label class="auth-field"><span>Date</span><input name="date" type="date" required></label>
                 </div>
                 <p class="auth-error" role="alert"></p>
-                <button type="submit" class="auth-button">디데이 추가</button>
+                <button type="submit" class="auth-button">Add D-day</button>
             </form>` : ""}
         </section>`;
 }
@@ -73,38 +73,38 @@ function ddaySection(group) {
 function memberSection(members, me, isAdmin) {
     return `
         <section class="manage-section">
-            <h3 class="auth-subtitle">멤버 ${members.length}명</h3>
+            <h3 class="auth-subtitle">Members (${members.length})</h3>
             <ul class="member-list">${members.map((m, i) => `
                 <li class="member-item">
-                    <span class="member-name">${escapeHtml(m.nickname)}${m.user_id === me.userId ? ` <span class="auth-note">(나)</span>` : ""}
-                        ${m.role === "admin" ? `<span class="role-badge" role="img" aria-label="방장" title="방장"><i class="fa-solid fa-crown" aria-hidden="true"></i></span>` : ""}</span>
+                    <span class="member-name">${escapeHtml(m.nickname)}${m.user_id === me.userId ? ` <span class="auth-note">(me)</span>` : ""}
+                        ${m.role === "admin" ? `<span class="role-badge" role="img" aria-label="Admin" title="Admin"><i class="fa-solid fa-crown" aria-hidden="true"></i></span>` : ""}</span>
                     ${isAdmin ? `
                     <span class="member-actions">
-                        <button type="button" class="text-button" data-action="move" data-index="${i}" data-step="-1" ${i === 0 ? "disabled" : ""} aria-label="위로">↑</button>
-                        <button type="button" class="text-button" data-action="move" data-index="${i}" data-step="1" ${i === members.length - 1 ? "disabled" : ""} aria-label="아래로">↓</button>
+                        <button type="button" class="text-button" data-action="move" data-index="${i}" data-step="-1" ${i === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
+                        <button type="button" class="text-button" data-action="move" data-index="${i}" data-step="1" ${i === members.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
                         ${m.user_id !== me.userId ? `
                             ${m.role === "admin"
-                                ? `<button type="button" class="text-button" data-action="demote" data-user="${m.user_id}">방장 해제</button>`
-                                : `<button type="button" class="text-button" data-action="promote" data-user="${m.user_id}">방장 지정</button>
-                                   <button type="button" class="text-button" data-action="transfer" data-user="${m.user_id}">방장 넘기기</button>`}
-                            <button type="button" class="text-button is-danger" data-action="remove" data-user="${m.user_id}">내보내기</button>` : ""}
+                                ? `<button type="button" class="text-button" data-action="demote" data-user="${m.user_id}">Remove admin</button>`
+                                : `<button type="button" class="text-button" data-action="promote" data-user="${m.user_id}">Make admin</button>
+                                   <button type="button" class="text-button" data-action="transfer" data-user="${m.user_id}">Transfer admin</button>`}
+                            <button type="button" class="text-button is-danger" data-action="remove" data-user="${m.user_id}">Remove</button>` : ""}
                     </span>` : ""}
                 </li>`).join("")}
             </ul>
-            ${isAdmin ? `<p class="auth-note">↑↓로 장부의 카드 순서를 바꿀 수 있어요. 방장은 여러 명 둘 수 있어요.</p>` : ""}
+            ${isAdmin ? `<p class="auth-note">Use ↑↓ to reorder cards in the ledger. A group can have several admins.</p>` : ""}
         </section>`;
 }
 
 function mySection(meMember) {
     return `
         <section class="manage-section">
-            <h3 class="auth-subtitle">내 정보</h3>
+            <h3 class="auth-subtitle">Me</h3>
             <form class="auth-form" data-form="nickname" novalidate>
-                <label class="auth-field"><span>이 그룹에서 쓰는 닉네임</span><input name="nickname" maxlength="20" required value="${escapeHtml(meMember?.nickname ?? "")}"></label>
+                <label class="auth-field"><span>Nickname</span><input name="nickname" maxlength="20" required value="${escapeHtml(meMember?.nickname ?? "")}"></label>
                 <p class="auth-error" role="alert"></p>
-                <button type="submit" class="auth-button">닉네임 저장</button>
+                <button type="submit" class="auth-button">Save nickname</button>
             </form>
-            <button type="button" class="auth-button is-danger" data-action="leave">그룹 나가기</button>
+            <button type="button" class="auth-button is-danger" data-action="leave">Leave group</button>
         </section>`;
 }
 
@@ -118,9 +118,9 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
         ${memberSection(members, me, isAdmin)}
         ${mySection(meMember)}
         <section class="manage-section" id="invite">
-            <h3 class="auth-subtitle">친구 초대</h3>
+            <h3 class="auth-subtitle">Invite friends</h3>
             ${invitePanel(group.invite_code)}
-            ${isAdmin ? `<button type="button" class="text-button" data-action="regenerate">초대 코드 새로 만들기</button>` : ""}
+            ${isAdmin ? `<button type="button" class="text-button" data-action="regenerate">New invite code</button>` : ""}
         </section>`);
     bindInvitePanel($, group.invite_code);
 
@@ -135,7 +135,7 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
             toMessage: errorMessage,
             onSubmit: async data => {
                 await repo.updateGroup(group.id, parseSettingsForm(data));
-                await refresh("설정을 저장했어요.");
+                await refresh("Settings saved.");
             },
         });
     }
@@ -148,9 +148,9 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
             onSubmit: async data => {
                 const label = String(data.get("label")).trim();
                 const date = data.get("date");
-                if (!label || !date) throw { userMessage: "이름과 날짜를 입력해 주세요." };
+                if (!label || !date) throw { userMessage: "Enter a name and a date." };
                 await repo.addDday(group.id, label, date);
-                await refresh("디데이를 추가했어요.");
+                await refresh("D-day added.");
             },
         });
     }
@@ -163,7 +163,7 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
             const nickname = String(data.get("nickname")).trim();
             if (!nickname) throw { message: "invalid_nickname" };
             await repo.updateNickname(group.id, me.userId, nickname);
-            await refresh("닉네임을 바꿨어요.");
+            await refresh("Nickname changed.");
         },
     });
 
@@ -175,12 +175,12 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
         const { action, user } = button.dataset;
         try {
             if (action === "regenerate") {
-                if (!await confirmModal("초대 코드 새로 만들기", "지금까지 보낸 초대 링크는 더 이상 쓸 수 없어요. 새로 만들까요?", "새로 만들기")) return;
+                if (!await confirmModal("New invite code", "Invite links you've already sent will stop working. Make a new code?", "Make new code")) return;
                 await repo.regenerateInviteCode(group.id);
-                await refresh("새 초대 코드를 만들었어요.");
+                await refresh("New invite code made.");
             } else if (action === "dday-delete") {
                 await repo.deleteDday(button.dataset.id);
-                await refresh("디데이를 삭제했어요.");
+                await refresh("D-day deleted.");
             } else if (action === "move") {
                 const order = members.map(m => m.user_id);
                 const i = Number(button.dataset.index);
@@ -190,24 +190,24 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
                 await refresh();
             } else if (action === "promote") {
                 await repo.setMemberRole(group.id, user, "admin");
-                await refresh(`${nameOf(user)} 님을 방장으로 지정했어요.`);
+                await refresh(`${nameOf(user)} is now an admin.`);
             } else if (action === "demote") {
                 await repo.setMemberRole(group.id, user, "member");
-                await refresh(`${nameOf(user)} 님의 방장을 해제했어요.`);
+                await refresh(`${nameOf(user)} is no longer an admin.`);
             } else if (action === "transfer") {
-                if (!await confirmModal("방장 넘기기", `${nameOf(user)} 님이 방장이 되고, 나는 일반 멤버가 돼요.`, "넘기기")) return;
+                if (!await confirmModal("Transfer admin", `${nameOf(user)} becomes an admin and you become a regular member.`, "Transfer")) return;
                 await repo.transferAdmin(group.id, user);
-                await refresh(`${nameOf(user)} 님에게 방장을 넘겼어요.`);
+                await refresh(`Admin transferred to ${nameOf(user)}.`);
             } else if (action === "remove") {
-                if (!await confirmModal("멤버 내보내기", `${nameOf(user)} 님을 그룹에서 내보낼까요? 지금까지의 기록은 그룹에 남아요.`, "내보내기")) return;
+                if (!await confirmModal("Remove member", `Remove ${nameOf(user)} from the group? Their past records stay in the group.`, "Remove")) return;
                 await repo.removeMember(group.id, user);
-                await refresh(`${nameOf(user)} 님을 내보냈어요.`);
+                await refresh(`${nameOf(user)} was removed.`);
             } else if (action === "leave") {
                 const alone = members.length === 1;
-                const message = alone ? "혼자 남은 그룹이라 나가면 그룹이 삭제돼요." : "그룹에서 나갈까요? 다시 들어오려면 초대 링크가 필요해요.";
-                if (!await confirmModal("그룹 나가기", message, "나가기")) return;
+                const message = alone ? "You're the only member, so leaving deletes the group." : "Leave the group? You'll need an invite link to come back.";
+                if (!await confirmModal("Leave group", message, "Leave")) return;
                 await repo.leaveGroup(group.id);
-                navigate("#/groups", alone ? "그룹을 삭제했어요." : "그룹에서 나왔어요.");
+                navigate("#/groups", alone ? "Group deleted." : "You left the group.");
             }
         } catch (error) {
             showToast(errorMessage(error));

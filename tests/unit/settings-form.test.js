@@ -21,11 +21,11 @@ describe("parseSettingsForm", () => {
     });
 
     it.each([
-        [{ name: "  " }, "그룹 이름을 입력해 주세요."],
-        [{ min_study_hours: "25" }, "공부 시간은 0~24시간 사이로 입력해 주세요."],
-        [{ bonus_hours: "abc" }, "상점 기준 시간은 0~24시간 사이로 입력해 주세요."],
-        [{ fine_unit: "-1" }, "벌금 단위는 0원 이상 1,000,000원 이하로 입력해 주세요."],
-        [{ edit_mode: "x" }, "기록 권한을 골라 주세요."],
+        [{ name: "  " }, "Enter a group name."],
+        [{ min_study_hours: "25" }, "Min. study hours must be between 0 and 24 hours."],
+        [{ bonus_hours: "abc" }, "Bonus hours must be between 0 and 24 hours."],
+        [{ fine_unit: "-1" }, "Fine per point must be between ₩0 and ₩1,000,000."],
+        [{ edit_mode: "x" }, "Choose who can check."],
     ])("%j → 오류", (values, message) => {
         expect(() => parseSettingsForm(form(values))).toThrow(expect.objectContaining({ userMessage: message }));
     });

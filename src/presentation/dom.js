@@ -19,7 +19,7 @@ export function handleSubmit(form, { onSubmit, errorBox, toMessage }) {
         const button = form.querySelector("button[type=submit]");
         const label = button.textContent;
         button.disabled = true;
-        button.textContent = "잠시만요...";
+        button.textContent = "One moment...";
         errorBox.textContent = "";
         try {
             await onSubmit(new FormData(form));

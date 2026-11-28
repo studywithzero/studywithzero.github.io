@@ -8,7 +8,7 @@ import { weekTab } from "./week.js";
 
 const hours = value => {
     const n = Number(value);
-    return `${Number.isInteger(n) ? n : n.toFixed(1)}시간`;
+    return `${Number.isInteger(n) ? n : n.toFixed(1)}h`;
 };
 
 // 예전 사이트처럼: 머리글 오른쪽 D-day 칩, 머리글 아래 점선 밑 규칙 칩 줄
@@ -24,28 +24,28 @@ function fillHeader(group, isAdmin, tab) {
     const rulebar = document.getElementById("header-rulebar");
     rulebar.innerHTML = `
         <p>
-            ${rule("시작", String(group.default_start_time).slice(0, 5))}
-            ${rule("공부 시간", `${hours(group.min_study_hours)}+`)}
-            ${group.bonus_enabled ? rule("상점 기준", `${hours(group.bonus_hours)}+`) : ""}
-            ${rule("벌금 단위", `₩${Number(group.fine_unit).toLocaleString()}`)}
-            ${group.edit_mode === "admin_only" ? `<span class="rulebar-setting-button is-static">방장만 기록</span>` : ""}
+            ${rule("Start", String(group.default_start_time).slice(0, 5))}
+            ${rule("Study", `${hours(group.min_study_hours)}+`)}
+            ${group.bonus_enabled ? rule("Bonus", `${hours(group.bonus_hours)}+`) : ""}
+            ${rule("Fine", `₩${Number(group.fine_unit).toLocaleString()}`)}
+            ${group.edit_mode === "admin_only" ? `<span class="rulebar-setting-button is-static">Admins check</span>` : ""}
             ${tab === "manage"
-                ? `<a class="rulebar-setting-button rulebar-manage" href="#/g/${escapeHtml(group.id)}/week">‹ 장부로</a>`
-                : `<a class="rulebar-setting-button rulebar-manage" href="${manageUrl}"><i class="fa-solid fa-gear" aria-hidden="true"></i> 그룹 관리</a>`}
+                ? `<a class="rulebar-setting-button rulebar-manage" href="#/g/${escapeHtml(group.id)}/week">‹ Ledger</a>`
+                : `<a class="rulebar-setting-button rulebar-manage" href="${manageUrl}"><i class="fa-solid fa-gear" aria-hidden="true"></i> Manage</a>`}
         </p>`;
     rulebar.hidden = false;
 }
 
 export async function groupView(container, { session, params, flash, navigate }) {
-    const $ = render(container, `<p class="auth-note">불러오는 중...</p>`);
+    const $ = render(container, `<p class="auth-note">Loading...</p>`);
     try {
         const [group, members] = await Promise.all([repo.getGroup(params.id), repo.getMembers(params.id)]);
         if (!group) {
             render(container, `
                 <section class="auth-panel">
-                    <h2 class="auth-title">그룹을 볼 수 없어요</h2>
-                    <p class="auth-lead">그룹이 없어졌거나 멤버가 아니에요. 초대 링크로 다시 참여해 주세요.</p>
-                    <nav class="auth-links"><a href="#/groups">홈으로</a></nav>
+                    <h2 class="auth-title">Can't open this group</h2>
+                    <p class="auth-lead">The group was deleted or you're no longer a member. Join again with an invite link.</p>
+                    <nav class="auth-links"><a href="#/groups">Home</a></nav>
                 </section>`);
             return;
         }
