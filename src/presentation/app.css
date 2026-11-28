@@ -1009,3 +1009,183 @@ label.setting-row:hover {
         zoom: 0.8;
     }
 }
+
+/* ── 그룹 관리: 아이폰 설정 앱 느낌 (iOS 13~18, 유리·투명 효과 이전) ── */
+body.is-settings {
+    --ios-bg: #f2f2f7;
+    --ios-card: #ffffff;
+    --ios-sep: #c6c6c8;
+    --ios-label: #000000;
+    --ios-secondary: #8a8a8e;
+    --ios-header: #6d6d72;
+    --ios-tint: #007aff;
+    --ios-green: #34c759;
+    --ios-red: #ff3b30;
+    background: var(--ios-bg) !important;
+}
+body.is-settings .study-main {
+    background: var(--ios-bg);
+}
+body.is-settings .manage-page {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    padding-bottom: 24px;
+}
+/* 섹션: 구분선 없이 여백으로만, 제목은 카드 위 작은 회색 글씨 */
+body.is-settings .manage-section {
+    gap: 7px;
+    padding: 0 0 28px;
+    border: 0;
+}
+body.is-settings .manage-section > .auth-subtitle {
+    margin: 0;
+    padding: 0 16px;
+    color: var(--ios-header) !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    letter-spacing: 0 !important;
+}
+body.is-settings .manage-section > .auth-note,
+body.is-settings .manage-section > p.auth-note {
+    padding: 0 16px;
+    color: var(--ios-secondary);
+    font-size: 13px;
+    line-height: 1.4;
+}
+/* 카드: 흰 바탕, 둥근 모서리, 테두리 없음 */
+body.is-settings .settings-list,
+body.is-settings .invite-box {
+    border: 0;
+    border-radius: 10px;
+    background: var(--ios-card);
+    overflow: hidden;
+}
+/* 줄: 44px, 구분선은 왼쪽 16px 들어간 얇은 선 */
+body.is-settings .setting-row,
+body.is-settings .member-list.settings-list li {
+    position: relative;
+    min-height: 44px;
+    padding: 11px 16px;
+    border: 0;
+    background: var(--ios-card);
+    color: var(--ios-label);
+    font-size: 17px !important;
+}
+body.is-settings .manage-page .setting-row,
+body.is-settings .manage-page .setting-row .setting-label,
+body.is-settings .manage-page .setting-row .setting-value,
+body.is-settings .manage-page .member-list.settings-list li {
+    font-size: 16px !important;
+    letter-spacing: -0.2px;
+}
+body.is-settings .settings-list > * + *::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 16px;
+    right: 0;
+    height: 0.5px;
+    background: var(--ios-sep);
+}
+body.is-settings .setting-row.is-sub::before,
+body.is-settings .settings-list > .is-sub + *::before {
+    left: 32px;
+}
+body.is-settings .setting-row.is-sub {
+    padding-left: 32px;
+}
+body.is-settings .setting-row.is-sub .setting-label {
+    color: var(--ios-label);
+}
+body.is-settings button.setting-row:hover,
+body.is-settings label.setting-row:hover {
+    background: var(--ios-card);
+}
+body.is-settings button.setting-row:active,
+body.is-settings label.setting-row:active {
+    background: #e5e5ea;
+}
+body.is-settings .setting-value {
+    color: var(--ios-secondary);
+}
+body.is-settings .setting-value i {
+    color: #c4c4c7;
+    font-size: 13px;
+}
+/* 위험한 동작은 가운데 빨간 글씨 */
+body.is-settings .setting-row.is-danger {
+    justify-content: center;
+}
+body.is-settings .setting-row.is-danger .setting-label {
+    color: var(--ios-red);
+}
+/* 글씨 버튼(추가·삭제·방장 지정 등)은 파란색, 삭제·내보내기는 빨간색 */
+body.is-settings .manage-page .text-button {
+    color: var(--ios-tint);
+    font-size: 15px;
+    text-decoration: none;
+}
+body.is-settings .manage-page .text-button.is-danger {
+    color: var(--ios-red);
+}
+body.is-settings .manage-page .text-button:disabled {
+    color: #c4c4c7;
+}
+/* 아이폰 스위치 */
+body.is-settings .switch {
+    width: 51px;
+    height: 31px;
+    background: #e9e9ea;
+}
+body.is-settings .switch::after {
+    top: 2px;
+    left: 2px;
+    width: 27px;
+    height: 27px;
+    box-shadow: 0 3px 8px rgb(0 0 0 / 0.15), 0 1px 1px rgb(0 0 0 / 0.16);
+}
+body.is-settings .switch:checked {
+    background: var(--ios-green);
+}
+body.is-settings .switch:checked::after {
+    transform: translateX(20px);
+}
+/* 디데이 추가 줄 */
+body.is-settings .dday-add input {
+    font-size: 16px;
+}
+body.is-settings .dday-add input::placeholder {
+    color: #c4c4c7;
+}
+/* 친구 초대 카드 */
+body.is-settings .invite-box {
+    gap: 6px;
+    padding: 12px 16px;
+}
+body.is-settings .invite-label {
+    color: var(--ios-secondary);
+    font-size: 13px;
+    font-weight: 400;
+}
+body.is-settings .invite-link {
+    font-size: 15px;
+    color: var(--ios-label);
+}
+body.is-settings .invite-code {
+    font-size: 15px;
+    color: var(--ios-secondary);
+}
+body.is-settings .invite-box .auth-button {
+    margin-top: 6px;
+    border: 0;
+    background: transparent;
+    color: var(--ios-tint);
+    font-size: 16px;
+    font-weight: 400;
+    padding: 6px 0;
+    text-align: left;
+    justify-content: flex-start;
+}
+body.is-settings .manage-section > .text-button {
+    justify-self: start;
+    padding: 0 16px;
+}

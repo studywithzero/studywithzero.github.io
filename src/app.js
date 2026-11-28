@@ -58,6 +58,8 @@ function route() {
     rulebar.hidden = true;
     // 로그인 전 첫 화면은 위쪽 머리글 없이 흰 바탕에 로고만
     document.body.classList.toggle("is-landing", current.name === "home");
+    // 그룹 관리 화면은 아이폰 설정 앱처럼 연회색 바탕
+    document.body.classList.toggle("is-settings", current.name === "group" && current.params.tab === "manage");
     const message = flash;
     flash = "";
     views[current.name](container, { session, params: current.params, flash: message, navigate });
