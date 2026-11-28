@@ -38,12 +38,12 @@ export function getWeekDates(offset) {
     current.setDate(current.getDate() + (offset * 7));
     const distanceToMonday = (current.getDay() === 0 ? 7 : current.getDay()) - 1;
     const monday = new Date(current.setDate(current.getDate() - distanceToMonday));
-    const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const days = ["월", "화", "수", "목", "금", "토", "일"];
     return days.map((day, idx) => {
         const nextDay = new Date(monday);
         nextDay.setDate(monday.getDate() + idx);
         return {
-            label: `${day} ${nextDay.getMonth() + 1}/${nextDay.getDate()}`,
+            label: `${nextDay.getMonth() + 1}/${nextDay.getDate()}(${day})`,
             storageKey: `${nextDay.getFullYear()}-${nextDay.getMonth() + 1}-${nextDay.getDate()}`
         };
     });

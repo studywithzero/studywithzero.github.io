@@ -1,11 +1,11 @@
 import { escapeHtml } from "./dom.js";
 
-const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const DAY_LABELS = ["월", "화", "수", "목", "금", "토", "일"];
 
 /**
  * 확인/취소 모달. 확인하면 read(panel)의 결과, 취소·바깥 클릭·Esc면 null.
  */
-export function openModal({ title, body, read, onOpen, okLabel = "OK" }) {
+export function openModal({ title, body, read, onOpen, okLabel = "확인" }) {
     return new Promise(resolve => {
         const modal = document.createElement("div");
         modal.className = "study-modal";
@@ -14,7 +14,7 @@ export function openModal({ title, body, read, onOpen, okLabel = "OK" }) {
                 <h3 class="target-week-title">${escapeHtml(title)}</h3>
                 ${body}
                 <div class="modal-actions">
-                    <button type="button" class="study-modal-button" data-cancel>Cancel</button>
+                    <button type="button" class="study-modal-button" data-cancel>취소</button>
                     <button type="button" class="study-modal-button is-primary" data-ok>${escapeHtml(okLabel)}</button>
                 </div>
             </div>`;
@@ -38,7 +38,7 @@ export function openModal({ title, body, read, onOpen, okLabel = "OK" }) {
 export function pickDayOffs(selected) {
     const chosen = new Set(selected);
     return openModal({
-        title: "Choose Day Off days",
+        title: "Day Off 요일 선택",
         body: `<div class="dayoff-week-fields">${DAY_LABELS.map((day, i) => `
             <button type="button" data-day="${i}" class="dayoff-week-button ${chosen.has(i) ? "is-selected" : ""}" aria-pressed="${chosen.has(i)}">${day}</button>`).join("")}
         </div>`,
@@ -53,7 +53,7 @@ export function pickDayOffs(selected) {
 }
 
 
-export function confirmModal(title, message, okLabel = "OK") {
+export function confirmModal(title, message, okLabel = "확인") {
     return openModal({
         title,
         body: `<p class="modal-message">${escapeHtml(message)}</p>`,

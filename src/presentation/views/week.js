@@ -14,7 +14,7 @@ const mondayByGroup = new Map();
 
 function formatHours(value) {
     const n = Number(value);
-    return `${Number.isInteger(n) ? n : n.toFixed(1)}h`;
+    return `${Number.isInteger(n) ? n : n.toFixed(1)}시간`;
 }
 
 function markButton(row, dayIndex, kind, value, day) {
@@ -40,14 +40,14 @@ function markRow(row, kind, label) {
 function card(row, ledger, group) {
     const paidButton = ledger.canMarkPaid
         ? `<button type="button" class="fine-paid-button ${row.fine.status === "paid" ? "is-paid" : row.fine.overdue ? "is-overdue" : "is-open"} ${row.fine.paidThisWeek ? "is-current-paid" : ""}"
-               data-action="paid" data-user="${row.userId}" aria-pressed="${row.fine.paidThisWeek}">Paid</button>`
-        : `<span class="fine-status ${row.fine.status === "paid" ? "is-paid" : ""}">${{ paid: "Settled", unpaid: "Unpaid" }[row.fine.status] ?? ""}</span>`;
+               data-action="paid" data-user="${row.userId}" aria-pressed="${row.fine.paidThisWeek}">입금</button>`
+        : `<span class="fine-status ${row.fine.status === "paid" ? "is-paid" : ""}">${{ paid: "정산 완료", unpaid: "미입금" }[row.fine.status] ?? ""}</span>`;
 
     return `
         <section class="friend-card ledger-row">
             <div class="ledger-row-head">
                 <div class="ledger-person">
-                    <h3>${escapeHtml(row.nickname)}${row.role === "admin" ? ` <span class="role-badge" role="img" aria-label="Admin" title="Admin"><i class="fa-solid fa-crown" aria-hidden="true"></i></span>` : ""}</h3>
+                    <h3>${escapeHtml(row.nickname)}${row.role === "admin" ? ` <span class="role-badge" role="img" aria-label="방장" title="방장"><i class="fa-solid fa-crown" aria-hidden="true"></i></span>` : ""}</h3>
                 </div>
                 ${row.canEdit ? `
                 <div class="ledger-actions">
@@ -57,13 +57,13 @@ function card(row, ledger, group) {
             <div class="ledger-row-body">
                 <div class="card-grid">
                     <div class="card-grid-header grid grid-cols-8 text-center">
-                        <div class="row-label"></div>${ledger.days.map(d => `<div>${d.label}</div>`).join("")}
+                        <div class="row-label">구분</div>${ledger.days.map(d => `<div>${d.label}</div>`).join("")}
                     </div>
-                    ${markRow(row, "start", `Start ${ledger.startTime}`)}
+                    ${markRow(row, "start", `시작 ${ledger.startTime}`)}
                     ${markRow(row, "study", `${formatHours(group.min_study_hours)}`)}
-                    ${ledger.bonusEnabled ? markRow(row, "bonus", `Bonus ${formatHours(group.bonus_hours)}`) : ""}
+                    ${ledger.bonusEnabled ? markRow(row, "bonus", `상점 ${formatHours(group.bonus_hours)}`) : ""}
                     <div class="score-row grid grid-cols-8 items-center text-center">
-                        <div class="row-label">Score</div>
+                        <div class="row-label">일일 점수</div>
                         ${row.days.map(d => `<div class="${d.score.cls}">${d.score.text}</div>`).join("")}
                     </div>
                 </div>
@@ -91,19 +91,19 @@ export async function weekTab(body, { group, members, me }) {
         body.innerHTML = `
             <div class="study-toolbar">
                 <div class="study-week-control">
-                    <button type="button" class="study-week-button" data-week="-1" aria-label="Previous week">‹</button>
+                    <button type="button" class="study-week-button" data-week="-1" aria-label="이전 주">‹</button>
                     <h3 class="week-title">${first} ~ ${last}</h3>
-                    <button type="button" class="study-week-button" data-week="1" aria-label="Next week">›</button>
+                    <button type="button" class="study-week-button" data-week="1" aria-label="다음 주">›</button>
                 </div>
-                ${toDateKey(mondayOf(new Date())) !== ledger.mondayKey ? `<button type="button" class="study-chip-button" data-week="0"><span>This week</span></button>` : ""}
+                ${toDateKey(mondayOf(new Date())) !== ledger.mondayKey ? `<button type="button" class="study-chip-button" data-week="0"><span>이번 주</span></button>` : ""}
             </div>
             ${ledger.rows.length === 0
-                ? `<p class="auth-note coming-soon">No members to track this week.</p>`
+                ? `<p class="auth-note coming-soon">이 주에는 기록할 멤버가 없어요.</p>`
                 : `<div class="ledger-list">${ledger.rows.map(row => card(row, ledger, group)).join("")}</div>`}`;
     }
 
     async function load() {
-        body.innerHTML = `<p class="auth-note coming-soon">Loading...</p>`;
+        body.innerHTML = `<p class="auth-note coming-soon">불러오는 중...</p>`;
         try {
             data = await repo.loadLedgerData(group.id, sundayKey());
             draw();

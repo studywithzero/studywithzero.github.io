@@ -861,3 +861,8 @@ a.rulebar-setting-button {
         flex-basis: 100%;
     }
 }
+
+/* 성공 안내는 초록색 (같은 칸을 오류 안내와 함께 쓴다) */
+.auth-error.is-success {
+    color: var(--success) !important;
+}

@@ -4,7 +4,7 @@ import { computeFineState } from "../domain/fines.js";
 import { paidWeekKeysFrom, toWeeksMap } from "../domain/record-adapter.js";
 import { computeScoreChain, dayDeltaDisplay, dayOffIndices } from "../domain/scoring.js";
 
-const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const DAY_LABELS = ["월", "화", "수", "목", "금", "토", "일"];
 const emptyWeek = () => [null, null, null, null, null, null, null];
 
 /** 체크 칸 순환: 빈칸 → ○(지킴) → X(못 지킴) → 빈칸 */
@@ -28,7 +28,7 @@ export function toDateKey(date) {
 export function weekDays(monday) {
     return DAY_LABELS.map((day, i) => {
         const date = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
-        return { date, key: toDateKey(date), label: `${day} ${date.getMonth() + 1}/${date.getDate()}` };
+        return { date, key: toDateKey(date), label: `${date.getMonth() + 1}/${date.getDate()}(${day})` };
     });
 }
 

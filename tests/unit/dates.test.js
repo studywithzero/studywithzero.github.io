@@ -25,7 +25,7 @@ describe("getWeekDates", () => {
     it("월요일부터 일요일까지 7일을 돌려준다", () => {
         const week = getWeekDates(0);
         expect(week).toHaveLength(7);
-        expect(week[0].label).toMatch(/^Mon /);
-        expect(week[6].label).toMatch(/^Sun /);
+        expect(week[0].label).toMatch(/\(월\)$/);
+        expect(week[6].label).toMatch(/\(일\)$/);
     });
 });

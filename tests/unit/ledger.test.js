@@ -35,7 +35,7 @@ describe("toDateKey / weekDays", () => {
         expect(toDateKey(new Date(2026, 0, 5))).toBe("2026-01-05");
         const days = weekDays(MON);
         expect(days.map(d => d.key)).toEqual(["2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-10", "2026-10-11"]);
-        expect(days[0].label).toBe("Mon 10/5");
+        expect(days[0].label).toBe("10/5(월)");
     });
 });
 

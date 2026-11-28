@@ -72,20 +72,20 @@ function consumeRedirectParams(hadSession) {
     if (params.has("error_description") || params.has("error")) {
         const description = params.get("error_description") || "";
         flash = /expired|invalid/i.test(description)
-            ? "This link has expired or was already used. Please request a new one."
-            : "Something went wrong while signing in. Please try again.";
+            ? "링크가 만료됐거나 이미 사용됐어요. 다시 요청해 주세요."
+            : "로그인 중 문제가 생겼어요. 다시 시도해 주세요.";
     } else if (!hadSession) {
         // 다른 브라우저에서 메일 링크를 연 경우: 링크를 요청한 브라우저가 아니라 세션을 만들 수 없다
         flash = window.location.hash.startsWith("#/reset")
-            ? "Open the reset link in the browser where you requested it, or request a new one here."
-            : "Your email is verified. Please sign in.";
+            ? "비밀번호 재설정 메일을 요청한 브라우저에서 링크를 열어 주세요. 여기서 다시 요청해도 돼요."
+            : "이메일 인증이 완료됐어요. 로그인해 주세요.";
     }
     window.history.replaceState(null, "", window.location.pathname + window.location.hash);
 }
 
 async function boot() {
     if (!supabase) {
-        container.innerHTML = `<p class="auth-lead">Server settings are missing. Please tell the admin.</p>`;
+        container.innerHTML = `<p class="auth-lead">서버 설정이 없어요. 관리자에게 알려 주세요.</p>`;
         return;
     }
     try {
@@ -103,7 +103,7 @@ async function boot() {
         } else if (changed) {
             // 콜백 안에서 Supabase를 다시 부르면 교착이 생길 수 있어 다음 틱으로 미룬다
             setTimeout(() => navigate(nextSession ? (window.location.hash || "#/") : "#/",
-                nextSession ? "" : "Signed out."), 0);
+                nextSession ? "" : "로그아웃했어요."), 0);
         }
     });
 
@@ -112,5 +112,5 @@ async function boot() {
 }
 
 boot().catch(error => {
-    container.innerHTML = `<p class="auth-lead">Something went wrong: ${escapeHtml(error.message)}</p>`;
+    container.innerHTML = `<p class="auth-lead">문제가 생겼어요: ${escapeHtml(error.message)}</p>`;
 });

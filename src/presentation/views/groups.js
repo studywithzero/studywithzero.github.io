@@ -8,7 +8,7 @@ import { showToast } from "../toast.js";
 
 const nicknameField = value => `
     <label class="auth-field">
-        <span>Your nickname in this group</span>
+        <span>이 그룹에서 쓸 닉네임</span>
         <input name="nickname" maxlength="20" required value="${escapeHtml(value)}">
     </label>`;
 
@@ -17,10 +17,10 @@ export const inviteLinkOf = code => appUrl(`#/join/${code}`);
 export function invitePanel(code) {
     return `
         <div class="invite-box">
-            <p class="invite-label">Invite link</p>
+            <p class="invite-label">초대 링크</p>
             <p class="invite-link" data-invite-link>${escapeHtml(inviteLinkOf(code))}</p>
-            <p class="invite-code">Invite code <strong>${escapeHtml(code)}</strong></p>
-            <button type="button" class="auth-button" data-copy-invite>Copy link</button>
+            <p class="invite-code">초대 코드 <strong>${escapeHtml(code)}</strong></p>
+            <button type="button" class="auth-button" data-copy-invite>링크 복사</button>
             <p class="auth-note" data-copy-result></p>
         </div>`;
 }
@@ -28,7 +28,7 @@ export function invitePanel(code) {
 export function bindInvitePanel($, code) {
     $("[data-copy-invite]")?.addEventListener("click", async () => {
         const ok = await copyText(inviteLinkOf(code));
-        $("[data-copy-result]").textContent = ok ? "Copied. Send it to your friends on KakaoTalk." : "Couldn't copy. Press and hold the link above to copy it.";
+        $("[data-copy-result]").textContent = ok ? "복사했어요. 카톡 등으로 친구에게 보내 주세요." : "복사하지 못했어요. 위 링크를 길게 눌러 복사해 주세요.";
     });
 }
 
@@ -42,20 +42,20 @@ export async function addGroupView(container, { session, navigate }) {
     }
     const $ = render(container, `
         <section class="page-panel add-group">
-            <h2 class="auth-title">Add a group</h2>
+            <h2 class="auth-title">그룹 추가</h2>
             <form class="auth-form group-form" data-create novalidate>
-                <h3 class="auth-subtitle">Create a new group</h3>
-                <label class="auth-field"><span>Group name</span><input name="name" maxlength="40" required placeholder="e.g. Morning study"></label>
+                <h3 class="auth-subtitle">새 그룹 만들기</h3>
+                <label class="auth-field"><span>그룹 이름</span><input name="name" maxlength="40" required placeholder="예) 수능 스터디"></label>
                 ${nicknameField(defaultNickname(session.user))}
                 <p class="auth-error" role="alert"></p>
-                <button type="submit" class="auth-button is-primary">Create</button>
+                <button type="submit" class="auth-button is-primary">만들기</button>
             </form>
-            <div class="add-group-or"><span>or</span></div>
+            <div class="add-group-or"><span>또는</span></div>
             <form class="auth-form group-form" data-join novalidate>
-                <h3 class="auth-subtitle">Join with an invite</h3>
-                <label class="auth-field"><span>Invite code or link</span><input name="code" autocomplete="off" autocapitalize="characters" required placeholder="e.g. AB23CD45"></label>
+                <h3 class="auth-subtitle">초대받은 그룹 참여</h3>
+                <label class="auth-field"><span>초대 코드 또는 초대 링크</span><input name="code" autocomplete="off" autocapitalize="characters" required placeholder="예) AB23CD45"></label>
                 <p class="auth-error" role="alert"></p>
-                <button type="submit" class="auth-button">Join</button>
+                <button type="submit" class="auth-button">참여하기</button>
             </form>
         </section>`);
 
@@ -64,9 +64,9 @@ export async function addGroupView(container, { session, navigate }) {
         toMessage: errorMessage,
         onSubmit: async data => {
             const name = data.get("name").trim();
-            if (!name) throw { userMessage: "Enter a group name." };
+            if (!name) throw { userMessage: "그룹 이름을 입력해 주세요." };
             const groupId = await repo.createGroup(name, data.get("nickname"));
-            navigate(`#/g/${groupId}/manage`, "Group created! Send the invite link at the bottom to your friends.");
+            navigate(`#/g/${groupId}/manage`, "그룹을 만들었어요! 맨 아래 친구 초대에서 링크를 보내 주세요.");
         },
     });
     handleSubmit($("[data-join]"), {
@@ -82,7 +82,7 @@ export async function addGroupView(container, { session, navigate }) {
 
 /** 홈: 그룹이 있으면 맨 앞 그룹으로 바로, 없으면 가운데 [그룹 추가] */
 export async function groupsView(container, { session, flash, navigate }) {
-    const $ = render(container, `<p class="auth-note">Loading...</p>`);
+    const $ = render(container, `<p class="auth-note">불러오는 중...</p>`);
     try {
         const groups = orderGroups(await repo.listMyGroups(session.user.id), savedGroupOrder(session.user));
         if (groups.length) {
@@ -92,10 +92,10 @@ export async function groupsView(container, { session, flash, navigate }) {
         }
         render(container, `
             <section class="home-empty">
-                <h2 class="auth-title">My group</h2>
+                <h2 class="auth-title">내 그룹</h2>
                 ${flash ? `<p class="auth-flash" role="status">${escapeHtml(flash)}</p>` : ""}
-                <p class="auth-note">You're not in a group yet.</p>
-                <a class="auth-button is-primary home-add" href="#/add">Add a group</a>
+                <p class="auth-note">아직 들어간 그룹이 없어요.</p>
+                <a class="auth-button is-primary home-add" href="#/add">그룹 추가</a>
             </section>`);
     } catch (error) {
         $("p").textContent = errorMessage(error);
@@ -106,15 +106,15 @@ export async function joinView(container, { session, params, navigate }) {
     const code = parseInviteCode(params.code);
     const $ = render(container, `
         <section class="auth-panel">
-            <h2 class="auth-title">Join group</h2>
-            <div data-body><p class="auth-note">Checking the invite...</p></div>
+            <h2 class="auth-title">그룹 참여</h2>
+            <div data-body><p class="auth-note">초대 정보를 확인하는 중...</p></div>
         </section>`);
     const body = $("[data-body]");
 
     const invalid = () => {
         body.innerHTML = `
             <p class="auth-lead">${escapeHtml(errorMessage({ message: "invalid_invite_code" }))}</p>
-            <nav class="auth-links"><a href="#/groups">Home</a></nav>`;
+            <nav class="auth-links"><a href="#/groups">홈으로</a></nav>`;
     };
     if (!code) return invalid();
 
@@ -122,32 +122,32 @@ export async function joinView(container, { session, params, navigate }) {
         const preview = await repo.previewInvite(code);
         if (!preview) return invalid();
         if (await repo.getGroup(preview.group_id)) {
-            navigate(`#/g/${preview.group_id}`, "You're already in this group.");
+            navigate(`#/g/${preview.group_id}`, "이미 참여한 그룹이에요.");
             return;
         }
         // 한 사람은 그룹 하나에만 들어갈 수 있다
         const mine = await repo.listMyGroups(session.user.id);
         if (mine.length) {
             body.innerHTML = `
-                <p class="auth-lead">You're invited to <strong>${escapeHtml(preview.group_name)}</strong>.</p>
-                <p class="auth-note">You're already in <strong>${escapeHtml(mine[0].name)}</strong>. You can only be in one group.</p>
-                <nav class="auth-links"><a href="#/groups">Go to my group</a></nav>`;
+                <p class="auth-lead"><strong>${escapeHtml(preview.group_name)}</strong> 그룹에 초대받았어요.</p>
+                <p class="auth-note">이미 <strong>${escapeHtml(mine[0].name)}</strong> 그룹에 들어가 있어요. 그룹은 하나만 참여할 수 있어요.</p>
+                <nav class="auth-links"><a href="#/groups">내 그룹으로</a></nav>`;
             return;
         }
         body.innerHTML = `
-            <p class="auth-lead">You're invited to <strong>${escapeHtml(preview.group_name)}</strong>.<br>${preview.member_count} member${preview.member_count === 1 ? "" : "s"} so far</p>
+            <p class="auth-lead"><strong>${escapeHtml(preview.group_name)}</strong> 그룹에 초대받았어요.<br>지금 멤버 ${preview.member_count}명</p>
             <form class="auth-form" novalidate>
                 ${nicknameField(defaultNickname(session.user))}
                 <p class="auth-error" role="alert"></p>
-                <button type="submit" class="auth-button is-primary">Join</button>
+                <button type="submit" class="auth-button is-primary">참여하기</button>
             </form>
-            <nav class="auth-links"><a href="#/groups">Maybe later</a></nav>`;
+            <nav class="auth-links"><a href="#/groups">나중에 할게요</a></nav>`;
         handleSubmit(body.querySelector("form"), {
             errorBox: body.querySelector(".auth-error"),
             toMessage: errorMessage,
             onSubmit: async data => {
                 const groupId = await repo.joinGroup(code, data.get("nickname"));
-                navigate(`#/g/${groupId}`, `You joined ${preview.group_name}!`);
+                navigate(`#/g/${groupId}`, `${preview.group_name} 그룹에 참여했어요!`);
             },
         });
     } catch (error) {
@@ -158,7 +158,7 @@ export async function joinView(container, { session, params, navigate }) {
 export function notFoundView(container) {
     render(container, `
         <section class="auth-panel">
-            <h2 class="auth-title">Page not found</h2>
-            <nav class="auth-links"><a href="#/">Go to start</a></nav>
+            <h2 class="auth-title">페이지를 찾을 수 없어요</h2>
+            <nav class="auth-links"><a href="#/">처음으로</a></nav>
         </section>`);
 }
