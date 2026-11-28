@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B. 핀테크 클리어</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="frame.css">
+<style>
+  :root { --bg:#fff; --face:#F2F4F6; --text:#191F28; --sub:#8B95A1; --accent:#3B877B; --accent-soft:#E7F3F0; --red:#F04452; }
+  .phone { background: var(--bg); color: var(--text); font-family: "Pretendard Variable", Pretendard, sans-serif; font-variant-numeric: tabular-nums; }
+
+  .land { height: 100%; display: flex; flex-direction: column; padding: 0 28px 44px; }
+  .land .top { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .mark { width: 56px; height: 56px; border-radius: 50%; border: 9px solid var(--accent); margin-bottom: 28px; }
+  .land h1 { font-size: 40px; font-weight: 800; letter-spacing: -.035em; line-height: 1.12; }
+  .land h1 em { font-style: normal; color: var(--accent); }
+  .land p { margin-top: 14px; font-size: 17px; color: #4E5968; line-height: 1.5; letter-spacing: -.01em; }
+  .land a { display: block; text-align: center; padding: 17px; border-radius: 16px; background: var(--face); color: var(--text); font-size: 16px; font-weight: 600; text-decoration: none; }
+  .land .hint { text-align: center; font-size: 13px; color: var(--sub); margin-top: 12px; }
+
+  header { display: flex; justify-content: space-between; align-items: center; padding: 56px 20px 8px; }
+  .logo { display: flex; align-items: center; gap: 7px; font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+  .logo i { width: 16px; height: 16px; border-radius: 50%; border: 4px solid var(--accent); }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--face); display: grid; place-items: center; font-size: 13px; font-weight: 600; color: #4E5968; }
+  .grp { padding: 10px 20px 0; font-size: 15px; color: #4E5968; font-weight: 600; }
+  .hero { padding: 6px 20px 18px; }
+  .hero .lbl { font-size: 15px; color: var(--sub); }
+  .hero .big { font-size: 38px; font-weight: 800; letter-spacing: -.03em; margin-top: 2px; }
+  .hero .meta { display: flex; gap: 6px; margin-top: 10px; }
+  .pill { font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 99px; background: var(--face); color: #4E5968; }
+  .pill.good { background: var(--accent-soft); color: var(--accent); }
+  .card { margin: 0 12px 12px; border-radius: 22px; background: var(--face); padding: 16px 12px 10px; }
+  .card h3 { display: flex; justify-content: space-between; font-size: 15px; font-weight: 700; padding: 0 6px 10px; }
+  .card h3 span { font-size: 13px; color: var(--sub); font-weight: 500; }
+  .ledger th, .ledger td { height: 46px; text-align: center; padding: 0; font-weight: 500; }
+  .ledger thead th { height: 26px; font-size: 12px; color: var(--sub); }
+  .ledger thead th.today { color: var(--accent); font-weight: 800; }
+  .ledger th.nm { font-size: 14px; font-weight: 600; padding-left: 6px; }
+  .ledger tr.me td, .ledger tr.me th { background: #fff; }
+  .ledger tr.me th.nm { border-radius: 14px 0 0 14px; }
+  .ledger tr.me td.tt { border-radius: 0 14px 14px 0; }
+  .ledger td.tt { font-size: 15px; font-weight: 700; padding-right: 8px; }
+  .neg { color: var(--red); }
+  .c { width: 30px; height: 30px; margin: 0 auto; border-radius: 10px; position: relative; display: grid; place-items: center; }
+  .c.full { background: var(--accent); }
+  .c.half { background: linear-gradient(var(--accent) 0 0) top / 100% 50% no-repeat, #CDE6E0; }
+  .c.none { background: #E5E8EB; }
+  .c.none::after { content: "×"; color: #B0B8C1; font-size: 17px; line-height: 1; }
+  .c.off { border: 1.5px dashed #B0B8C1; font-size: 10px; font-weight: 700; color: var(--sub); }
+  .c.wait { background: #fff; border: 1.5px solid #E5E8EB; }
+  .legend { display: flex; gap: 12px; padding: 8px 6px 2px; font-size: 11px; color: var(--sub); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  .list .item { display: flex; align-items: center; gap: 12px; padding: 12px 6px; }
+  .list .who { flex: 1; font-size: 15px; font-weight: 600; }
+  .list .who small { display: block; font-size: 13px; color: var(--sub); font-weight: 500; margin-top: 2px; }
+  .list .amt { font-size: 16px; font-weight: 700; }
+  .list .amt.paid { color: var(--sub); text-decoration: line-through; font-weight: 500; }
+  .btn { border: 0; border-radius: 10px; padding: 8px 12px; font: 600 13px "Pretendard Variable"; background: var(--red); color: #fff; }
+  .space { height: 24px; }
+</style></head>
+<body>
+<div class="stage">
+  <div class="phone"><div class="land">
+    <div class="top">
+      <div class="mark"></div>
+      <h1>Study<br>With <em>Zero</em></h1>
+      <p>친구들과 함께 쓰는 공부 벌점 장부.<br>이번 주 목표는 벌금 0원.</p>
+    </div>
+    <a href="#">구글 계정으로 로그인하기</a>
+    <div class="hint">처음이면 자동으로 가입돼요</div>
+  </div></div>
+
+  <div class="phone">
+    <header><div class="logo"><i></i>ZERO</div><div class="avatar">서</div></header>
+    <div class="grp">새벽 6시 스터디 ›</div>
+    <div class="hero">
+      <div class="lbl">이번 주 내 벌금</div>
+      <div class="big">₩0</div>
+      <div class="meta"><span class="pill good">점수 +1</span><span class="pill">마감까지 1일</span></div>
+    </div>
+    <div class="card"><h3>이번 주 <span>11.23 – 11.29 ‹ ›</span></h3><div id="t"></div>
+      <div class="legend"><span><i style="background:var(--accent)"></i>공부+시간</span><span><i style="background:linear-gradient(var(--accent) 0 0) top/100% 50% no-repeat,#CDE6E0"></i>공부만</span><span><i style="border:1.5px dashed #B0B8C1"></i>Day Off</span></div>
+    </div>
+    <div class="card list"><h3>벌금 현황 <span>단위 ₩500</span></h3><div id="f"></div></div>
+    <div class="space"></div>
+  </div>
+  <p class="cap">B. 핀테크 클리어 — 토스처럼 한 화면에 숫자 하나. 내 벌금이 주인공, 칸은 채움 정도로</p>
+</div>
+<script src="shared.js"></script>
+<script>
+  const S = window.SWZ;
+  const cell = c => {
+    if (c === "off") return '<div class="c off">OFF</div>';
+    if (!c) return "";
+    if (c[0] === null) return '<div class="c wait"></div>';
+    if (c[0] === "o" && c[1] === "o") return '<div class="c full"></div>';
+    if (c[0] === "o") return '<div class="c half"></div>';
+    return '<div class="c none"></div>';
+  };
+  document.getElementById("t").innerHTML = S.table({ cell, total: m => `<span class="${m.score < 0 ? "neg" : ""}">${S.sign(m.score)}</span>` });
+  document.getElementById("f").innerHTML = S.members.filter(m => m.fine < 0).map(m =>
+    `<div class="item"><div class="who">${m.name}<small>${m.status === "paid" ? "정산 완료" : "지난주 · 미입금"}</small></div>
+     <span class="amt ${m.status}">${S.won(m.fine)}</span>${m.status === "unpaid" ? '<button class="btn">입금 확인</button>' : ""}</div>`).join("")
+    + '<div class="item"><div class="who" style="color:var(--sub);font-weight:500">서진 · 도윤</div><span class="amt" style="color:var(--accent)">₩0</span></div>';
+</script>
+</body></html>

@@ -1,0 +1,9 @@
+/* 시안 공통: 휴대폰 두 대(첫 화면, 로그인 후 장부)를 나란히 */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-font-smoothing: antialiased; }
+.stage { min-height: 100vh; display: flex; gap: 36px; justify-content: center; align-items: flex-start; flex-wrap: wrap; padding: 36px 20px; background: #d9d8d4; }
+.phone { width: 390px; height: 800px; overflow: hidden auto; border-radius: 44px; box-shadow: 0 0 0 10px #1b1b1b, 0 30px 60px rgba(0,0,0,.25); position: relative; scrollbar-width: none; }
+.cap { width: 100%; text-align: center; font: 500 13px/1.4 -apple-system, sans-serif; color: #555; margin-top: -16px; }
+.ledger { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.ledger .nm { width: 46px; text-align: left; }
+.ledger .tt { width: 44px; text-align: right; }

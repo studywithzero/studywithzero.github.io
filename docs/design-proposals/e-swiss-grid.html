@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E. 스위스 그리드</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="frame.css">
+<style>
+  :root { --ink:#111; --grid:#E4E4E4; --h1:#E6F2EF; --h2:#A8D5CB; --h3:#5FAE9E; --h4:#2E7D6F; --red:#E63312; }
+  .phone { background: #fff; color: var(--ink); font-family: "IBM Plex Sans KR", sans-serif; }
+  .mono { font-family: "IBM Plex Mono", monospace; }
+
+  .land { height: 100%; display: grid; grid-template-rows: 1fr auto; padding: 0 24px 40px; }
+  .land .top { align-self: center; }
+  .land .gridmark { display: grid; grid-template-columns: repeat(7, 14px); gap: 3px; margin-bottom: 26px; }
+  .land .gridmark i { height: 14px; background: var(--grid); }
+  .land h1 { font-weight: 700; font-size: 64px; line-height: .95; letter-spacing: -.045em; }
+  .land h1 span { color: var(--h4); }
+  .land p { margin-top: 18px; font-size: 14px; line-height: 1.6; color: #555; max-width: 240px; }
+  .land .foot { display: flex; justify-content: space-between; align-items: flex-end; border-top: 2px solid var(--ink); padding-top: 12px; }
+  .land .foot small { font: 500 11px "IBM Plex Mono"; color: #777; }
+  .land a { font-weight: 700; font-size: 15px; color: var(--ink); text-decoration: none; }
+
+  header { display: flex; justify-content: space-between; align-items: center; padding: 56px 18px 10px; border-bottom: 2px solid var(--ink); margin: 0 0 0; }
+  .logo { font-weight: 700; font-size: 20px; letter-spacing: -.03em; display: flex; align-items: center; gap: 8px; }
+  .logo i { display: grid; grid-template-columns: repeat(2, 6px); gap: 2px; }
+  .logo i b { width: 6px; height: 6px; background: var(--h4); }
+  .logo i b:nth-child(2) { background: var(--h2); } .logo i b:nth-child(3) { background: var(--h3); } .logo i b:nth-child(4) { background: var(--grid); }
+  .me { font: 500 12px "IBM Plex Mono"; }
+  .grp { display: grid; grid-template-columns: 1fr auto; padding: 16px 18px 12px; align-items: end; }
+  .grp h2 { font-size: 24px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+  .grp .wk { font: 500 11px/1.4 "IBM Plex Mono"; text-align: right; color: #666; }
+  .wrap { padding: 0 12px; }
+  .ledger { border-spacing: 2px; border-collapse: separate; }
+  .ledger th, .ledger td { padding: 0; text-align: center; }
+  .ledger thead th { font: 500 11px "IBM Plex Mono"; color: #777; height: 24px; }
+  .ledger thead th.today { color: var(--ink); font-weight: 700; text-decoration: underline 2px var(--h4); text-underline-offset: 4px; }
+  .ledger th.nm { font-size: 13px; font-weight: 700; }
+  .ledger tr.me th.nm::before { content: "▸"; color: var(--h4); margin-right: 2px; }
+  .ledger td.tt { font: 700 17px "IBM Plex Mono"; padding-right: 2px; }
+  .q { aspect-ratio: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+  .q i { background: var(--grid); }
+  .q i.s { background: var(--h4); grid-column: span 2; }
+  .q i.t { background: var(--h3); }
+  .q i.b { background: var(--h2); }
+  .q.off { display: block; background: repeating-linear-gradient(45deg, #fff 0 3px, #cfcfcf 3px 4px); }
+  .q.fut { display: block; outline: 1px dashed #d0d0d0; outline-offset: -1px; }
+  .key { display: flex; gap: 12px; padding: 10px 18px; font: 500 10px "IBM Plex Mono"; color: #666; align-items: center; }
+  .key i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; }
+  .fines { margin: 6px 12px 30px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+  .fb { padding: 10px 8px 12px; border: 2px solid var(--ink); min-height: 88px; display: flex; flex-direction: column; justify-content: space-between; }
+  .fb .n { font-size: 12px; font-weight: 700; }
+  .fb .a { font: 700 18px "IBM Plex Mono"; letter-spacing: -.04em; }
+  .fb .s { font: 500 10px "IBM Plex Mono"; }
+  .fb.unpaid { background: var(--red); border-color: var(--red); color: #fff; }
+  .fb.zero { border-color: var(--grid); color: #999; }
+  .sec { padding: 14px 18px 6px; font: 700 11px "IBM Plex Mono"; letter-spacing: .08em; display: flex; justify-content: space-between; }
+</style></head>
+<body>
+<div class="stage">
+  <div class="phone"><div class="land">
+    <div class="top">
+      <div class="gridmark" id="gm"></div>
+      <h1>Study<br>With<br><span>Zero</span></h1>
+      <p>친구들과 함께 쓰는 공부 벌점 장부. 한 칸씩 채우면, 벌금은 0.</p>
+    </div>
+    <div class="foot"><small>Vol. 01 — 2026</small><a href="#">→ 로그인하기</a></div>
+  </div></div>
+
+  <div class="phone">
+    <header><div class="logo"><i><b></b><b></b><b></b><b></b></i>Zero</div><div class="me">서진</div></header>
+    <div class="grp"><h2>새벽 6시<br>스터디</h2><div class="wk">W48<br>11.23–11.29</div></div>
+    <div class="wrap" id="t"></div>
+    <div class="key"><span><i style="background:var(--h4)"></i>공부</span><span><i style="background:var(--h3)"></i>시간</span><span><i style="background:var(--h2)"></i>상점</span><span><i style="background:repeating-linear-gradient(45deg,#fff 0 2px,#bbb 2px 3px)"></i>OFF</span></div>
+    <div class="sec"><span>FINES</span><span>₩500/pt</span></div>
+    <div class="fines" id="f"></div>
+  </div>
+  <p class="cap">E. 스위스 그리드 — 정보 디자인 포스터. 칸을 채운 농도가 곧 기록, 벌금은 빨간 블록</p>
+</div>
+<script src="shared.js"></script>
+<script>
+  const S = window.SWZ;
+  const heat = ["#E4E4E4", "#E6F2EF", "#A8D5CB", "#5FAE9E", "#2E7D6F"];
+  document.getElementById("gm").innerHTML = Array.from({ length: 21 }, (_, i) => `<i style="background:${heat[(i * 7 + 3) % 5]}"></i>`).join("");
+  const cell = (c, m, i) => {
+    if (c === "off") return '<div class="q off"></div>';
+    if (!c) return '<div class="q fut"></div>';
+    const bonus = m.name === "도윤" && i % 2 === 0;
+    return `<div class="q"><i class="${c[0] === "o" ? "s" : ""}" style="grid-column:span 2"></i><i class="${c[1] === "o" ? "t" : ""}"></i><i class="${bonus ? "b" : ""}"></i></div>`;
+  };
+  document.getElementById("t").innerHTML = S.table({ cell, head: (d, n) => d, total: m => `<span style="color:${m.score < 0 ? "var(--red)" : "inherit"}">${S.sign(m.score)}</span>` });
+  document.getElementById("f").innerHTML = S.members.map(m =>
+    `<div class="fb ${m.status || (m.fine === 0 ? "zero" : "")}"><span class="n">${m.name}</span><span class="a">${m.fine === 0 ? "0" : m.fine}</span><span class="s">${m.status === "unpaid" ? "UNPAID" : m.status === "paid" ? "PAID ✓" : "—"}</span></div>`).join("");
+</script>
+</body></html>

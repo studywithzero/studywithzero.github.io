@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study With Zero — 디자인 시안 5개</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Pretendard Variable", sans-serif; background: #efeeeb; color: #1a1a1a; }
+  .head { max-width: 940px; margin: 0 auto; padding: 48px 20px 24px; }
+  h1 { font-size: 30px; letter-spacing: -.03em; }
+  .head p { margin-top: 10px; color: #555; line-height: 1.65; font-size: 15px; }
+  .rank { margin-top: 22px; display: grid; gap: 8px; }
+  .rank a { display: grid; grid-template-columns: 34px 160px 1fr; gap: 10px; align-items: baseline; padding: 12px 14px; background: #fff; border-radius: 12px; text-decoration: none; color: inherit; font-size: 14px; line-height: 1.5; }
+  .rank b { font-size: 18px; }
+  .rank strong { font-size: 15px; }
+  .rank span { color: #555; }
+  section { max-width: 940px; margin: 26px auto 0; padding: 0 20px; }
+  section h2 { font-size: 20px; letter-spacing: -.02em; margin-bottom: 4px; }
+  section .why { font-size: 14px; color: #555; line-height: 1.6; margin-bottom: 10px; }
+  iframe { width: 100%; height: 900px; border: 0; border-radius: 16px; background: #d9d8d4; }
+  .foot { max-width: 940px; margin: 30px auto 60px; padding: 0 20px; font-size: 13px; color: #777; line-height: 1.7; }
+</style></head>
+<body>
+<div class="head">
+  <h1>Study With Zero 디자인 시안 5개</h1>
+  <p>참고 디자인 약 50개(습관·출석 앱, 열품타·챌린저스·마이루틴 같은 스터디 앱, 토스·카카오페이 정산, GitHub 잔디 같은 히트맵, Dribbble 도장 카드 등)를 보고 이 서비스에 맞는 방향 5개로 추렸어요.
+  모든 시안은 <b>왼쪽 = 처음 들어왔을 때(크게 Study With Zero + 작게 로그인하기)</b>, <b>오른쪽 = 로그인한 뒤 장부(왼쪽 위 ZERO)</b>예요. 데이터는 실제 장부 구조(공부·시작 시간 ○/X, Day Off, 점수, 벌금·정산) 그대로예요.</p>
+  <div class="rank">
+    <a href="#a"><b>1</b><strong>A. 공책 원장</strong><span>‘장부’라는 서비스 정체성과 딱 맞고, 흔한 앱 느낌이 가장 적어요. 펜으로 그린 ○와 빨간 X가 한눈에 읽혀요.</span></a>
+    <a href="#b"><b>2</b><strong>B. 핀테크 클리어</strong><span>가장 쓰기 편해요. ‘이번 주 내 벌금’이 크게 보이고, 칸 채움으로 상태를 바로 알아요. 대신 개성은 A보다 약해요.</span></a>
+    <a href="#e"><b>3</b><strong>E. 스위스 그리드</strong><span>잔디처럼 채워지는 칸이 멋있고 월간 화면으로 잇기 좋아요. 처음 보는 친구에겐 칸 의미를 익히는 시간이 필요해요.</span></a>
+    <a href="#c"><b>4</b><strong>C. 스티커 도장판</strong><span>가장 재밌고 친구 그룹 분위기에 맞아요. 다만 화면이 시끄러워서 매일 보면 피곤할 수 있어요.</span></a>
+    <a href="#d"><b>5</b><strong>D. 야간 독서실</strong><span>분위기는 제일 좋지만 낮에 보기 어둡고, 정산 같은 돈 정보가 덜 또렷해요. 나중에 ‘다크 모드’로 넣기 좋아요.</span></a>
+  </div>
+</div>
+<section id="a"><h2>1. A. 공책 원장</h2><p class="why">종이 #F6F1E7 · 잉크 #1F2A44 · 빨강 #C8402F / 고운바탕 + IBM Plex Sans KR</p><iframe src="a-paper-ledger.html" loading="lazy"></iframe></section>
+<section id="b"><h2>2. B. 핀테크 클리어</h2><p class="why">흰색 · 면 #F2F4F6 · 기존 틸 #3B877B · 빨강 #F04452 / Pretendard</p><iframe src="b-fintech-clear.html" loading="lazy"></iframe></section>
+<section id="e"><h2>3. E. 스위스 그리드</h2><p class="why">흰색 · 검정 · 틸 4단계 · 신호 빨강 #E63312 / IBM Plex Sans KR + Plex Mono</p><iframe src="e-swiss-grid.html" loading="lazy"></iframe></section>
+<section id="c"><h2>4. C. 스티커 도장판</h2><p class="why">크림 #FFF8EC · 토마토 #FF5A36 · 멤버별 도장 색 / 검은고딕 + 고운돋움 + 개구</p><iframe src="c-stamp-card.html" loading="lazy"></iframe></section>
+<section id="d"><h2>5. D. 야간 독서실</h2><p class="why">#0F1115 · 앰버 #F2B544 · 틸 #4FB3A2 / SUIT + JetBrains Mono</p><iframe src="d-night-focus.html" loading="lazy"></iframe></section>
+<p class="foot">섞어서 고를 수도 있어요. 예: “A의 종이 느낌 + B의 상단 ‘내 벌금’ 카드”, “B 화면에 C의 도장 애니메이션만”.</p>
+</body></html>
