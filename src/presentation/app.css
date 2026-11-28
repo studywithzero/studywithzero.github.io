@@ -1444,3 +1444,13 @@ button.setting-main {
     padding: 4px 6px 0;
     font-size: 12px;
 }
+
+/* 상단바 D-day 칩·계정 관리 버튼도 규칙 칩처럼 보통 굵기 */
+.study-chip,
+.study-chip span,
+.study-chip-button,
+.study-chip-button span,
+#account-link,
+#account-link span {
+    font-weight: 400 !important;
+}
