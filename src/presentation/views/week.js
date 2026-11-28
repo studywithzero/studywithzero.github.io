@@ -23,7 +23,7 @@ function markButton(row, dayIndex, kind, value, day) {
     const text = day.isOff ? "OFF" : day.isFuture ? "" : value === true ? "○" : value === false ? "X" : "";
     return `
         <div class="flex justify-center">
-            <button type="button" class="mark-button ${state} ${!row.canEdit ? "is-readonly" : ""}"
+            <button type="button" class="mark-button ${state} ${!row.canEdit ? "is-readonly" : ""} w-6 h-6 rounded-md flex items-center justify-center border ${kind === "start" || kind === "wake" ? "text-xs" : "text-sm"}"
                 data-action="mark" data-user="${row.userId}" data-day="${dayIndex}" data-kind="${kind}"
                 ${locked ? "disabled" : ""} aria-label="${day.key} ${kind}">${text}</button>
         </div>`;
@@ -32,7 +32,7 @@ function markButton(row, dayIndex, kind, value, day) {
 function markRow(row, kind, label) {
     return `
         <div class="grid grid-cols-8 items-center text-center">
-            <div class="row-label">${escapeHtml(label)}</div>
+            <div class="row-label text-[11px] font-bold text-slate-500">${escapeHtml(label)}</div>
             ${row.days.map((day, i) => markButton(row, i, kind, day[kind], day)).join("")}
         </div>`;
 }
@@ -44,35 +44,35 @@ function card(row, ledger, group) {
         : `<span class="fine-status ${row.fine.status === "paid" ? "is-paid" : ""}">${{ paid: "정산 완료", unpaid: "미입금" }[row.fine.status] ?? ""}</span>`;
 
     return `
-        <section class="friend-card ledger-row">
+        <section class="friend-card ledger-row bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden relative">
             <div class="ledger-row-head">
                 <div class="ledger-person">
-                    <h3>${escapeHtml(row.nickname)}${row.role === "admin" ? ` <span class="role-badge" role="img" aria-label="방장" title="방장"><i class="fa-solid fa-crown" aria-hidden="true"></i></span>` : ""}</h3>
+                    <h3 class="text-lg font-bold text-slate-900">${escapeHtml(row.nickname)}${row.role === "admin" ? ` <span class="role-badge" role="img" aria-label="방장" title="방장"><i class="fa-solid fa-crown" aria-hidden="true"></i></span>` : ""}</h3>
                 </div>
                 ${row.canEdit ? `
                 <div class="ledger-actions">
-                    <button type="button" class="dayoff-button ${row.dayOffIndices.length ? "is-active" : ""}" data-action="dayoff" data-user="${row.userId}">Day Off</button>
+                    <button type="button" class="dayoff-button ${row.dayOffIndices.length ? "is-active" : ""} text-xs font-bold px-3 py-1.5 rounded-xl border transition cursor-pointer" data-action="dayoff" data-user="${row.userId}">Day Off</button>
                 </div>` : ""}
             </div>
             <div class="ledger-row-body">
-                <div class="card-grid">
-                    <div class="card-grid-header grid grid-cols-8 text-center">
+                <div class="card-grid space-y-3">
+                    <div class="card-grid-header grid grid-cols-8 text-center text-[10px] font-bold text-slate-400 pb-1 border-b border-slate-100">
                         <div class="row-label">구분</div>${ledger.days.map(d => `<div>${d.label}</div>`).join("")}
                     </div>
                     ${ledger.wakeEnabled ? markRow(row, "wake", `기상 ${ledger.wakeTime}`) : ""}
                     ${markRow(row, "start", ledger.startTime)}
                     ${markRow(row, "study", `${formatHours(group.min_study_hours)}`)}
                     ${ledger.bonusEnabled ? markRow(row, "bonus", `상점 ${formatHours(group.bonus_hours)}`) : ""}
-                    <div class="score-row grid grid-cols-8 items-center text-center">
-                        <div class="row-label">일일 점수</div>
-                        ${row.days.map(d => `<div class="${d.score.cls}">${d.score.text}</div>`).join("")}
+                    <div class="score-row grid grid-cols-8 items-center text-center pt-1 border-t border-dashed border-slate-100">
+                        <div class="row-label text-[11px] font-bold text-slate-500">일일 점수</div>
+                        ${row.days.map(d => `<div class="text-[11px] ${d.score.cls}">${d.score.text}</div>`).join("")}
                     </div>
                 </div>
             </div>
             <div class="ledger-row-foot">
-                <div class="fine-summary ${row.fine.tone} ${row.fine.status === "paid" ? "is-paid" : ""}">
+                <div class="fine-summary bg-rose-50 px-6 py-3.5 border-t border-rose-100 flex justify-between items-center ${row.fine.tone} ${row.fine.status === "paid" ? "is-paid" : ""}">
                     ${paidButton}
-                    <span class="fine-amount">${row.fine.display}</span>
+                    <span class="fine-amount text-sm font-extrabold text-rose-700">${row.fine.display}</span>
                 </div>
             </div>
         </section>`;
@@ -93,7 +93,7 @@ export async function weekTab(body, { group, members, me }) {
             <div class="study-toolbar">
                 <div class="study-week-control">
                     <button type="button" class="study-week-button" data-week="-1" aria-label="이전 주">‹</button>
-                    <h3 class="week-title">${first} ~ ${last}</h3>
+                    <h3 id="week-title" class="week-title text-sm md:text-base font-bold text-slate-800 px-2 min-w-[180px] text-center">${first} ~ ${last}</h3>
                     <button type="button" class="study-week-button" data-week="1" aria-label="다음 주">›</button>
                 </div>
                 ${toDateKey(mondayOf(new Date())) !== ledger.mondayKey ? `<button type="button" class="study-chip-button" data-week="0"><span>이번 주</span></button>` : ""}

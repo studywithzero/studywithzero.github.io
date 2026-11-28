@@ -4,7 +4,6 @@
     display: flex !important;
     align-items: center;
     justify-content: space-between;
-    padding: 18px 16px 14px !important;
 }
 
 .study-title-link {
@@ -432,8 +431,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin: 4px 0 12px;
+    margin: 0 0 12px;
 }
 
 .study-week-control {
@@ -442,13 +440,7 @@
     gap: 4px;
 }
 
-.week-title {
-    min-width: 120px;
-    color: var(--ink);
-    font-size: 14px;
-    font-weight: 400; /* 예전 사이트처럼 굵지 않게 */
-    text-align: center;
-}
+/* 주차 글씨는 예전 사이트 그대로 (theme.css의 #week-title) */
 
 .ledger-list {
     display: grid;
@@ -731,35 +723,9 @@ body.is-landing .study-main { padding: 0 !important; }
     place-items: center;
 }
 
-/* 장부 카드 위아래 간격: 날짜 줄 → (점선) → 체크 줄 3개 → (점선) → 일일 점수, 점선 위아래 여백을 같게 */
+/* 장부 카드: 모서리 깔끔하게 (간격·글씨는 예전 사이트 클래스 그대로) */
 .friend-card {
     overflow: hidden;
-}
-.card-grid-header {
-    padding-bottom: 8px;
-}
-.card-grid > .grid-cols-8:not(.card-grid-header):not(.score-row) {
-    min-height: 40px;
-}
-.card-grid-header + .grid-cols-8 {
-    margin-top: 6px;
-}
-.score-row {
-    margin-top: 6px;
-    padding-top: 10px;
-    min-height: 0;
-}
-@media (max-width: 640px) {
-    .card-grid > .grid-cols-8:not(.card-grid-header):not(.score-row) {
-        min-height: 34px;
-    }
-    .card-grid-header + .grid-cols-8 {
-        margin-top: 4px;
-    }
-    .score-row {
-        margin-top: 4px;
-        padding-top: 8px;
-    }
 }
 
 
