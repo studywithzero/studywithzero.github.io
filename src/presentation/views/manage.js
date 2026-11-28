@@ -142,10 +142,6 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
     const meMember = members.find(m => m.user_id === me.userId);
     // 친구 초대는 맨 아래에 둔다
     const $ = render(body, `<div class="manage-page is-airy">
-        <header class="manage-top">
-            <a class="manage-back" href="#/g/${escapeHtml(group.id)}/week" aria-label="장부로"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></a>
-            <h2>그룹 관리</h2>
-        </header>
         ${rulesSection(group, isAdmin)}
         ${isAdmin ? ddaySection(group) : ""}
         ${memberSection(members, me, isAdmin)}
