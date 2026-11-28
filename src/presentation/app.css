@@ -1471,3 +1471,14 @@ button.setting-main {
 .invite-code-button:active {
     background: var(--hover-bg);
 }
+/* 초대 코드 버튼: 다른 줄 값과 같은 크기·굵기로 작게 */
+.invite-code-button {
+    padding: 3px 10px !important;
+    border-radius: 8px !important;
+}
+.invite-code-button .invite-code-value {
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+}
