@@ -45,7 +45,7 @@ function rulesSection(group, isAdmin) {
             </div>
         </section>
         <section class="manage-section">
-            <h3 class="auth-subtitle">벌점 <span class="auth-note">지키지 못하면 −1</span></h3>
+            <h3 class="auth-subtitle">벌점</h3>
             <div class="settings-list">
                 ${ruleRow({ locked: true, field: "min_study_hours", label: "최소 공부 시간", value: hoursText(group.min_study_hours), editable: isAdmin })}
                 ${ruleRow({ toggle: "start_enabled", on: group.start_enabled !== false, field: "default_start_time", label: "공부 시작 시간", value: time(group.default_start_time), editable: isAdmin })}
@@ -54,7 +54,7 @@ function rulesSection(group, isAdmin) {
             </div>
         </section>
         <section class="manage-section">
-            <h3 class="auth-subtitle">상점 <span class="auth-note">넘기면 +1</span></h3>
+            <h3 class="auth-subtitle">상점</h3>
             <div class="settings-list">
                 ${ruleRow({ toggle: "bonus_enabled", on: group.bonus_enabled !== false, field: "bonus_hours", label: "공부 시간", value: `${hoursText(group.bonus_hours)} 이상`, editable: isAdmin })}
             </div>
