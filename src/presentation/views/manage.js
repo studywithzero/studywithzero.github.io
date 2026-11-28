@@ -48,6 +48,7 @@ function rulesSection(group, isAdmin) {
             <div class="settings-list">
                 ${settingRow("name", "그룹 이름", group.name, isAdmin, { icon: "fa-regular fa-pen-to-square" })}
                 ${settingRow("edit_mode", "기록 모드", editModeLabel(group.edit_mode), isAdmin, { icon: "fa-regular fa-id-badge" })}
+                ${settingRow("max_members", "인원", Number.isInteger(group.max_members) ? `최대 ${group.max_members}명` : "제한 없음", isAdmin)}
             </div>
         </section>
         <section class="manage-section">
@@ -90,10 +91,10 @@ function ddaySection(group) {
         </section>`;
 }
 
-function memberSection(members, me, isAdmin) {
+function memberSection(members, me, isAdmin, maxMembers = null) {
     return `
         <section class="manage-section">
-            <h3 class="auth-subtitle">멤버 ${members.length}명</h3>
+            <h3 class="auth-subtitle">멤버 ${members.length}${Number.isInteger(maxMembers) ? ` / ${maxMembers}` : ""}명</h3>
             <ul class="member-list settings-list">${members.map((m, i) => `
                 <li class="member-item">
                     <span class="member-name">${escapeHtml(m.nickname)}${m.user_id === me.userId ? ` <span class="auth-note">(나)</span>` : ""}
@@ -120,10 +121,6 @@ function mySection(meMember) {
         <section class="manage-section">
             <h3 class="auth-subtitle">나</h3>
             <div class="settings-list">
-                <button type="button" class="setting-row" data-action="nickname">
-                    ${iconCell("fa-regular fa-user")}
-                    <span class="setting-label">닉네임</span><span class="setting-value">${escapeHtml(meMember?.nickname ?? "")} ${CHEVRON}</span>
-                </button>
                 <button type="button" class="setting-row is-danger" data-action="leave">${iconCell("fa-solid fa-arrow-right-from-bracket")}<span class="setting-label">그룹 나가기</span></button>
             </div>
         </section>`;
@@ -136,7 +133,7 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
     const $ = render(body, `<div class="manage-page is-airy">
         ${rulesSection(group, isAdmin)}
         ${isAdmin ? ddaySection(group) : ""}
-        ${memberSection(members, me, isAdmin)}
+        ${memberSection(members, me, isAdmin, group.max_members)}
         ${mySection(meMember)}
         <section class="manage-section" id="invite">
             <h3 class="auth-subtitle">친구 초대</h3>
@@ -174,22 +171,6 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
         try {
             if (action === "copy-code") {
                 showToast(await copyText(group.invite_code) ? "초대 코드를 복사했어요. 친구에게 보내 주세요." : "복사하지 못했어요. 코드를 직접 알려 주세요.");
-            } else if (action === "nickname") {
-                const nickname = await openModal({
-                    title: "닉네임",
-                    body: `<div class="setting-picker-row"><input class="setting-number-input is-wide" data-nickname-input maxlength="20" value="${escapeHtml(members.find(m => m.user_id === me.userId)?.nickname ?? "")}"></div>`,
-                    read: panel => panel.querySelector("[data-nickname-input]").value.trim(),
-                    onOpen: panel => {
-                        const input = panel.querySelector("[data-nickname-input]");
-                        input.addEventListener("keydown", e => { if (e.key === "Enter") panel.querySelector("[data-ok]").click(); });
-                        input.focus();
-                        input.select();
-                    },
-                });
-                if (nickname === null) return;
-                if (!nickname) throw { message: "invalid_nickname" };
-                await repo.updateNickname(group.id, me.userId, nickname);
-                await refresh("닉네임을 바꿨어요.");
             } else if (action === "regenerate") {
                 if (!await confirmModal("초대 코드 새로 만들기", "지금까지 알려 준 초대 코드는 더 이상 쓸 수 없어요. 새로 만들까요?", "새로 만들기")) return;
                 await repo.regenerateInviteCode(group.id);

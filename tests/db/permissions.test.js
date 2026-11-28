@@ -80,7 +80,7 @@ describe("그룹 만들기·가입", () => {
 
     it("초대 미리보기는 코드를 아는 로그인 사용자만", async () => {
         expect(ok(await rpc(C, "preview_invite", { p_code: code }))).toEqual([
-            { group_id: gid, group_name: "테스트 그룹", member_count: 2 },
+            { group_id: gid, group_name: "테스트 그룹", member_count: 2, max_members: null },
         ]);
         expect(ok(await rpc(C, "preview_invite", { p_code: "WRONG123" }))).toEqual([]);
         expect((await rpc({ client: anon }, "preview_invite", { p_code: code })).error).toBeTruthy();

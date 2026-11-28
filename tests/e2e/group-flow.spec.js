@@ -276,6 +276,16 @@ test("상점을 끄면 상점 줄이 사라지고 점수에서 빠진다", async
     await expect(cardB.locator(".fine-amount")).toHaveText("-₩500");
 });
 
+test("인원 제한을 정하면 멤버 수 옆에 보이고, 닉네임은 그룹 관리에 없다", async () => {
+    await visit(pageA, groupUrl("manage"));
+    await expect(pageA.locator("[data-action=nickname]")).toHaveCount(0); // 닉네임은 계정 관리에서만
+    await editSetting(pageA, "max_members", "10", { done: "인원을 바꿨어요." });
+    await expect(pageA.locator("[data-edit=max_members]")).toContainText("최대 10명");
+    await expect(pageA.getByText("멤버 2 / 10명")).toBeVisible();
+    await editSetting(pageA, "max_members", "", { done: "인원을 바꿨어요." });
+    await expect(pageA.locator("[data-edit=max_members]")).toContainText("제한 없음");
+});
+
 test("디데이는 하나: 줄을 누르면 이름 + 달력, 날짜를 누르는 순간 저장", async () => {
     await visit(pageA, groupUrl("manage"));
     const row = pageA.locator("[data-action=dday]");

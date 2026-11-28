@@ -81,3 +81,17 @@ describe("관리 탭 저장", () => {
         expect(ok(await A.client.from("group_ddays").select("id").eq("group_id", g1))).toEqual([]);
     });
 });
+
+describe("그룹 인원 제한 (23단계)", () => {
+    it("최대 인원이 차면 초대 코드로 가입할 수 없다", async () => {
+        const [owner, x, y] = await Promise.all([makeUser("cap-o"), makeUser("cap-x"), makeUser("cap-y")]);
+        const gid = ok(await owner.client.rpc("create_group", { p_name: "정원", p_nickname: "방장" }));
+        ok(await owner.client.from("groups").update({ max_members: 2 }).eq("id", gid).select("id").single());
+        const code = ok(await owner.client.from("groups").select("invite_code").eq("id", gid).single()).invite_code;
+        const preview = ok(await x.client.rpc("preview_invite", { p_code: code }))[0];
+        expect(preview).toMatchObject({ member_count: 1, max_members: 2 });
+        ok(await x.client.rpc("join_group", { p_code: code, p_nickname: "엑스" }));
+        const full = await y.client.rpc("join_group", { p_code: code, p_nickname: "와이" });
+        expect(full.error?.message).toBe("group_full");
+    });
+});

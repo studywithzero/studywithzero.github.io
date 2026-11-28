@@ -113,8 +113,16 @@ export async function joinView(container, { session, params, navigate }) {
                 <nav class="auth-links"><a href="#/groups">내 그룹으로</a></nav>`;
             return;
         }
+        // 인원이 다 찼으면 가입 칸 대신 안내
+        if (Number.isInteger(preview.max_members) && preview.member_count >= preview.max_members) {
+            body.innerHTML = `
+                <p class="auth-lead"><strong>${escapeHtml(preview.group_name)}</strong> 그룹에 초대받았어요.</p>
+                <p class="auth-note">그룹 인원이 다 찼어요 (${preview.member_count}/${preview.max_members}명). 방장에게 인원을 늘려 달라고 해 주세요.</p>
+                <nav class="auth-links"><a href="#/groups">홈으로</a></nav>`;
+            return;
+        }
         body.innerHTML = `
-            <p class="auth-lead"><strong>${escapeHtml(preview.group_name)}</strong> 그룹에 초대받았어요.<br>지금 멤버 ${preview.member_count}명</p>
+            <p class="auth-lead"><strong>${escapeHtml(preview.group_name)}</strong> 그룹에 초대받았어요.<br>지금 멤버 ${preview.member_count}${Number.isInteger(preview.max_members) ? ` / ${preview.max_members}` : ""}명</p>
             <form class="auth-form" novalidate>
                 ${nicknameField(defaultNickname(session.user))}
                 <p class="auth-error" role="alert"></p>

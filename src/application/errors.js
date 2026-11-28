@@ -13,6 +13,7 @@ const EXACT = {
     not_member: "이 그룹의 멤버가 아니에요.",
     not_admin: "방장만 할 수 있어요.",
     last_admin: "그룹에 방장이 최소 1명은 있어야 해요. 먼저 다른 멤버를 방장으로 지정해 주세요.",
+    group_full: "그룹 인원이 다 찼어요. 방장에게 인원을 늘려 달라고 해 주세요.",
     day_off_limit: "Day Off를 한 주에 정해진 횟수보다 많이 쓸 수 없어요.",
     dday_limit: "디데이는 3개까지 등록할 수 있어요.",
     invalid_invite_code: "초대 코드가 올바르지 않아요. 방장에게 새 링크를 받아 주세요.",

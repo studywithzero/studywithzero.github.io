@@ -59,6 +59,13 @@ export function parseRuleValue(field, raw) {
     if (field === "default_start_time") return { default_start_time: normalizeTimeText(raw) };
     if (field === "wake_time") return { wake_time: normalizeTimeText(raw) };
     if (field === "day_off_limit") return { day_off_limit: dayOffLimit(raw) };
+    if (field === "max_members") {
+        const text = String(raw ?? "").trim();
+        if (text === "") return { max_members: null };
+        const n = Number(text);
+        if (!Number.isInteger(n) || n < 2 || n > 50) fail("인원은 2~50명으로 입력해 주세요. 제한이 없으면 비워 두세요.");
+        return { max_members: n };
+    }
     if (field === "min_study_hours") return { min_study_hours: hours(raw, "공부 시간") };
     if (field === "bonus_hours") return { bonus_hours: hours(raw, "상점 기준 시간") };
     if (field === "fine_unit") {
