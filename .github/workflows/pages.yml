@@ -30,6 +30,7 @@ jobs:
           # 공개용(publishable) 키 – 브라우저에 그대로 노출되는 값
           VITE_SUPABASE_URL: https://fkwqaedrqtaohreiweco.supabase.co
           VITE_SUPABASE_ANON_KEY: sb_publishable_WIxY8SLv88QZ-jAN8eFHqQ_Un_dv77o
+          VITE_GOOGLE_CLIENT_ID: 631914164660-ct8j1q9r41gblfg6uvgphsbqidhflsgj.apps.googleusercontent.com
         run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

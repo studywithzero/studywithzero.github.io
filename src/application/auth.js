@@ -34,6 +34,12 @@ export const updatePassword = password => call(supabase.auth.updateUser({ passwo
 export const signInWithGoogle = () =>
     call(supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: afterLogin() } }));
 
+// 구글 버튼 방식 로그인: 원본 nonce를 Supabase로 보내 구글이 준 토큰과 맞춰 본다 (domain/nonce.js)
+export const signInWithGoogleIdToken = (token, rawNonce) =>
+    call(supabase.auth.signInWithIdToken({ provider: "google", token, nonce: rawNonce }));
+
+export const googleClientId = () => import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
+
 export const signOut = () => call(supabase.auth.signOut());
 
 export async function deleteAccount() {

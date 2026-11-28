@@ -351,6 +351,19 @@ Supabase 접근 토큰이 만료돼서 원격 설정은 Claude가 바꿀 수 없
   - [ ] 친구 계정으로 가입
   - [ ] 휴대폰에서 장부 조작
 
+### 10단계: 구글 로그인 화면에 우리 사이트 주소 보이기
+**목표**: 구글 동의 화면에 `fkwqaedrqtaohreiweco.supabase.co` 대신 `studywithzero.github.io`가 보이게 한다 (2026-11-28 사용자 요청, 방법 A 선택).
+**방법**: 지금의 리디렉션 방식(Supabase가 구글과 대화) 대신, 구글 공식 로그인 버튼(Google Identity Services)이 우리 사이트에서 직접 ID 토큰을 받고 `supabase.auth.signInWithIdToken`으로 세션을 만든다.
+
+- [x] 10.1 구글 버튼 스크립트 로더 (`src/infrastructure/google-identity.js`): 스크립트를 한 번만 불러오고, 5초 안에 못 불러오면 실패로 본다
+- [x] 10.2 nonce 만들기 (원본은 Supabase로, SHA-256 값은 구글로) + `auth.signInWithGoogleIdToken` (단위 테스트)
+- [x] 10.3 로그인 화면: 클라이언트 ID가 있고 스크립트가 뜨면 구글 버튼, 아니면 지금 버튼(리디렉션 방식)으로 자동 대체. 앱 안 브라우저 안내는 그대로
+- [x] 10.4 배포 설정에 `VITE_GOOGLE_CLIENT_ID` 추가 (공개값). 로컬(`npm run dev`)은 값이 없어 지금 방식 그대로 → 화면 테스트 영향 없음
+- [ ] 10.5 사용자: 구글 콘솔 OAuth 클라이언트 `studymate-web`의 **승인된 JavaScript 원본**에 `https://studywithzero.github.io` 추가
+- [ ] 10.6 사용자: 실제 사이트에서 구글 로그인 → 동의 화면 주소 확인, 초대 링크로 로그인 후 그 그룹으로 돌아오는지 확인
+
+**품질 게이트**: `npm test`, `npm run test:e2e` 통과, 빌드 성공
+
 ---
 
 ## ⚠️ 위험 요소

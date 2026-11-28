@@ -1,5 +1,7 @@
 import * as auth from "../../application/auth.js";
 import { errorMessage } from "../../application/errors.js";
+import { createNonce } from "../../domain/nonce.js";
+import { loadGoogleIdentity } from "../../infrastructure/google-identity.js";
 import { detectInAppBrowser, externalOpenUrl } from "../../application/in-app-browser.js";
 import { returnTo } from "../../application/return-to.js";
 import { copyText } from "../clipboard.js";
@@ -40,6 +42,40 @@ function bindGoogle($) {
     });
 }
 
+// 구글 공식 버튼으로 바꾼다. 구글 동의 화면에 Supabase 주소 대신 우리 사이트 주소가 보인다.
+// 클라이언트 ID가 없거나(로컬 개발) 스크립트를 못 불러오면 기존 버튼(리디렉션 방식)을 그대로 둔다.
+async function mountGoogleButton($) {
+    const clientId = auth.googleClientId();
+    const slot = $("[data-google-slot]");
+    if (!clientId || !slot) return;
+    const [api, nonce] = await Promise.all([loadGoogleIdentity(), createNonce()]);
+    if (!api || !slot.isConnected) return;
+
+    api.initialize({
+        client_id: clientId,
+        nonce: nonce.hashed,
+        context: "signin",
+        ux_mode: "popup",
+        itp_support: true,
+        use_fedcm_for_button: true,
+        callback: async ({ credential }) => {
+            $(".auth-error").textContent = "";
+            try {
+                await auth.signInWithGoogleIdToken(credential, nonce.raw);
+            } catch (error) {
+                $(".auth-error").textContent = errorMessage(error);
+            }
+        },
+    });
+    const host = document.createElement("div");
+    host.className = "google-button-host";
+    slot.replaceChildren(host);
+    api.renderButton(host, {
+        type: "standard", theme: "outline", size: "large", shape: "pill",
+        text: "continue_with", logo_alignment: "center", locale: "ko",
+        width: Math.min(400, Math.max(240, slot.clientWidth)),
+    });
+}
 
 function inAppNotice(inApp) {
     const target = auth.appUrl(returnTo.get() ?? "#/groups");
@@ -73,13 +109,18 @@ export function loginView(container, { flash }) {
     const inApp = detectInAppBrowser(navigator.userAgent);
     const $ = render(container, shell("시작하기", `
         ${inApp ? inAppNotice(inApp) : `
-        <button type="button" class="auth-button is-google" data-google>${GOOGLE_ICON}<span>구글 계정으로 계속하기</span></button>
+        <div data-google-slot>
+            <button type="button" class="auth-button is-google" data-google>${GOOGLE_ICON}<span>구글 계정으로 계속하기</span></button>
+        </div>
         <p class="auth-error" role="alert"></p>
         <p class="auth-note">처음이면 자동으로 가입돼요. 구글 계정의 이름이 기본 닉네임이 돼요.</p>`}
         ${import.meta.env.DEV ? devEmailLogin : ""}`,
     { lead: "친구들과 함께 쓰는 공부 벌점 장부", flash }));
 
-    if (!inApp) bindGoogle($);
+    if (!inApp) {
+        bindGoogle($);
+        mountGoogleButton($).catch(error => console.error(error));
+    }
 
     $("[data-copy-link]")?.addEventListener("click", async () => {
         const ok = await copyText(auth.appUrl(returnTo.get() ?? "#/groups"));

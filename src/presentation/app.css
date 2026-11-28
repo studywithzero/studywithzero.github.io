@@ -707,3 +707,10 @@
 .dev-login .auth-form {
     margin-top: 12px;
 }
+
+/* 구글 공식 로그인 버튼 자리 (버튼이 뜨기 전·후 높이가 같게) */
+.google-button-host {
+    display: flex;
+    justify-content: center;
+    min-height: 44px;
+}
