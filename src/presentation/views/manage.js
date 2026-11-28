@@ -11,11 +11,15 @@ const hoursText = value => `${Number(value)}시간`;
 const CHEVRON = `<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>`;
 
 // 설정 목록 한 줄: 왼쪽 이름 · 오른쪽 값. 방장이면 눌러서 작은 창으로 고친다
-function settingRow(field, label, value, editable, { sub = false } = {}) {
+// 줄 맨 왼쪽 자리: 선 아이콘 (켜고 끄는 줄은 이 자리에 스위치)
+const iconCell = icon => `<span class="setting-icon" aria-hidden="true"><i class="${icon}"></i></span>`;
+
+function settingRow(field, label, value, editable, { sub = false, icon = "" } = {}) {
     const cls = `setting-row ${sub ? "is-sub" : ""}`;
+    const lead = icon ? iconCell(icon) : "";
     return editable
-        ? `<button type="button" class="${cls}" data-edit="${field}"><span class="setting-label">${label}</span><span class="setting-value">${escapeHtml(value)} ${CHEVRON}</span></button>`
-        : `<div class="${cls} is-static"><span class="setting-label">${label}</span><span class="setting-value">${escapeHtml(value)}</span></div>`;
+        ? `<button type="button" class="${cls}" data-edit="${field}">${lead}<span class="setting-label">${label}</span><span class="setting-value">${escapeHtml(value)} ${CHEVRON}</span></button>`
+        : `<div class="${cls} is-static">${lead}<span class="setting-label">${label}</span><span class="setting-value">${escapeHtml(value)}</span></div>`;
 }
 
 // 켜고 끌 수 있는 줄: 맨 왼쪽 스위치 · 이름 · 오른쪽 값(누르면 작은 창). 필수 항목은 스위치 자리만 비워 맞춘다.
@@ -40,8 +44,8 @@ function rulesSection(group, isAdmin) {
         <section class="manage-section">
             <h3 class="auth-subtitle">그룹</h3>
             <div class="settings-list">
-                ${settingRow("name", "그룹 이름", group.name, isAdmin)}
-                ${settingRow("edit_mode", "기록 권한", editModeLabel(group.edit_mode), isAdmin)}
+                ${settingRow("name", "그룹 이름", group.name, isAdmin, { icon: "fa-regular fa-pen-to-square" })}
+                ${settingRow("edit_mode", "기록 권한", editModeLabel(group.edit_mode), isAdmin, { icon: "fa-regular fa-id-badge" })}
             </div>
         </section>
         <section class="manage-section">
@@ -62,8 +66,8 @@ function rulesSection(group, isAdmin) {
         <section class="manage-section">
             <h3 class="auth-subtitle">상벌금 · Day Off</h3>
             <div class="settings-list">
-                ${settingRow("fine_unit", "상벌금 단위", fine, isAdmin)}
-                ${settingRow("day_off_limit", "Day Off", Number.isInteger(group.day_off_limit) ? `주 ${group.day_off_limit}번` : "제한 없음", isAdmin)}
+                ${settingRow("fine_unit", "상벌금 단위", fine, isAdmin, { icon: "fa-solid fa-won-sign" })}
+                ${settingRow("day_off_limit", "Day Off", Number.isInteger(group.day_off_limit) ? `주 ${group.day_off_limit}번` : "제한 없음", isAdmin, { icon: "fa-regular fa-moon" })}
             </div>
             ${isAdmin ? "" : `<p class="auth-note">규칙은 방장이 바꿀 수 있어요.</p>`}
         </section>`;
@@ -78,11 +82,13 @@ function ddaySection(group) {
             <div class="settings-list">
                 ${ddays.map(d => `
                 <div class="setting-row is-static">
+                    ${iconCell("fa-regular fa-calendar")}
                     <span class="setting-label">${escapeHtml(d.label)} <span class="auth-note">${escapeHtml(d.target_date)}</span></span>
                     <button type="button" class="text-button is-danger" data-action="dday-delete" data-id="${d.id}">삭제</button>
                 </div>`).join("")}
                 ${ddays.length < 1 ? `
                 <form class="setting-row dday-add" data-form="dday" novalidate>
+                    ${iconCell("fa-regular fa-calendar-plus")}
                     <input name="label" maxlength="20" required placeholder="이름 (예: 수능)" aria-label="디데이 이름">
                     <input name="date" type="date" required aria-label="디데이 날짜">
                     <button type="submit" class="text-button">추가</button>
@@ -123,9 +129,10 @@ function mySection(meMember) {
             <h3 class="auth-subtitle">나</h3>
             <div class="settings-list">
                 <button type="button" class="setting-row" data-action="nickname">
+                    ${iconCell("fa-regular fa-user")}
                     <span class="setting-label">닉네임</span><span class="setting-value">${escapeHtml(meMember?.nickname ?? "")} ${CHEVRON}</span>
                 </button>
-                <button type="button" class="setting-row is-danger" data-action="leave"><span class="setting-label">그룹 나가기</span></button>
+                <button type="button" class="setting-row is-danger" data-action="leave">${iconCell("fa-solid fa-arrow-right-from-bracket")}<span class="setting-label">그룹 나가기</span></button>
             </div>
         </section>`;
 }
@@ -134,7 +141,11 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
     const isAdmin = me.role === "admin";
     const meMember = members.find(m => m.user_id === me.userId);
     // 친구 초대는 맨 아래에 둔다
-    const $ = render(body, `<div class="manage-page">
+    const $ = render(body, `<div class="manage-page is-airy">
+        <header class="manage-top">
+            <a class="manage-back" href="#/g/${escapeHtml(group.id)}/week" aria-label="장부로"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></a>
+            <h2>그룹 관리</h2>
+        </header>
         ${rulesSection(group, isAdmin)}
         ${isAdmin ? ddaySection(group) : ""}
         ${memberSection(members, me, isAdmin)}

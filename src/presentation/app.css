@@ -1220,3 +1220,112 @@ button.setting-main {
     font-size: 18px;
     color: var(--muted);
 }
+
+/* ── 그룹 관리: 카카오톡 설정처럼 (상자·구분선 없이 여백만, 왼쪽 선 아이콘) ── */
+.manage-page.is-airy .manage-top {
+    display: grid;
+    grid-template-columns: 40px 1fr 40px;
+    align-items: center;
+    margin: 0 0 12px;
+}
+.manage-page.is-airy .manage-top h2 {
+    margin: 0;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+}
+.manage-back {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    color: var(--ink);
+    font-size: 18px;
+    text-decoration: none;
+}
+.manage-back:hover {
+    background: var(--hover-bg);
+}
+.manage-page.is-airy .manage-section {
+    gap: 2px;
+    padding: 6px 0 22px;
+    border: 0;
+}
+.manage-page.is-airy .manage-section > .auth-subtitle {
+    margin: 0 0 4px;
+    padding: 0 6px;
+    color: var(--muted) !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+}
+.manage-page.is-airy .settings-list {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
+}
+.manage-page.is-airy .setting-row,
+.manage-page.is-airy .member-list.settings-list li {
+    min-height: 50px;
+    padding: 0 6px;
+    gap: 14px;
+    border: 0 !important;
+    border-radius: 8px;
+    background: transparent;
+}
+.manage-page.is-airy .setting-row.has-switch .setting-main {
+    min-height: 50px;
+}
+.manage-page.is-airy button.setting-row:hover,
+.manage-page.is-airy .setting-row.has-switch:hover {
+    background: var(--hover-bg);
+}
+.manage-page.is-airy .setting-icon {
+    flex: 0 0 34px;
+    display: inline-grid;
+    place-items: center;
+    font-size: 18px;
+    color: var(--ink);
+}
+.manage-page.is-airy .setting-row.is-danger .setting-icon {
+    color: var(--danger);
+}
+.manage-page.is-airy .setting-row .setting-label {
+    flex: 1;
+}
+.manage-page.is-airy .invite-box {
+    border: 0;
+    background: var(--soft-bg);
+}
+/* 휴대폰에서 넘치지 않게: 줄·입력 칸이 좁아질 수 있게 */
+.page-panel > *,
+.manage-page,
+.manage-page .setting-row,
+.manage-page .setting-label {
+    min-width: 0;
+}
+.manage-page .setting-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.manage-page .dday-add input[type=date] {
+    width: 132px;
+    min-width: 0;
+}
+@media (max-width: 640px) {
+    .manage-page .dday-add {
+        flex-wrap: wrap;
+        padding-top: 6px !important;
+        padding-bottom: 6px !important;
+    }
+    .manage-page .dday-add input[name=label] {
+        flex-basis: calc(100% - 48px);
+    }
+    .manage-page .dday-add input[type=date] {
+        margin-left: 48px;
+        flex: 1;
+    }
+}
