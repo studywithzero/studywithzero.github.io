@@ -843,3 +843,14 @@ button.rulebar-setting-button {
     opacity: 0.3;
     cursor: not-allowed;
 }
+
+/* 일일 점수 줄: 체크 줄과 같은 높이로, 글씨가 점선에 붙지 않고 줄 가운데에 오게 */
+.card-grid > .score-row {
+    padding-top: 0 !important;
+    min-height: 40px;
+}
+@media (max-width: 640px) {
+    .card-grid > .score-row {
+        min-height: 34px;
+    }
+}
