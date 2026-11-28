@@ -47,7 +47,7 @@ function card(row, ledger, group) {
         <section class="friend-card ledger-row">
             <div class="ledger-row-head">
                 <div class="ledger-person">
-                    <h3>${escapeHtml(row.nickname)}${row.role === "admin" ? ` <span class="role-badge">방장</span>` : ""}</h3>
+                    <h3>${escapeHtml(row.nickname)}${row.role === "admin" ? ` <span class="role-badge" role="img" aria-label="방장" title="방장"><i class="fa-solid fa-crown" aria-hidden="true"></i></span>` : ""}</h3>
                 </div>
                 ${row.canEdit ? `
                 <div class="ledger-actions">

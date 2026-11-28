@@ -78,7 +78,7 @@ function memberSection(members, me, isAdmin) {
             <ul class="member-list">${members.map((m, i) => `
                 <li class="member-item">
                     <span class="member-name">${escapeHtml(m.nickname)}${m.user_id === me.userId ? ` <span class="auth-note">(나)</span>` : ""}
-                        ${m.role === "admin" ? `<span class="role-badge">방장</span>` : ""}</span>
+                        ${m.role === "admin" ? `<span class="role-badge" role="img" aria-label="방장" title="방장"><i class="fa-solid fa-crown" aria-hidden="true"></i></span>` : ""}</span>
                     ${isAdmin ? `
                     <span class="member-actions">
                         <button type="button" class="text-button" data-action="move" data-index="${i}" data-step="-1" ${i === 0 ? "disabled" : ""} aria-label="위로">↑</button>
@@ -112,16 +112,17 @@ function mySection(meMember) {
 export function manageTab(body, { group, members, me, refresh, navigate }) {
     const isAdmin = me.role === "admin";
     const meMember = members.find(m => m.user_id === me.userId);
+    // 친구 초대는 맨 아래에 둔다
     const $ = render(body, `
-        <section class="manage-section">
-            <h3 class="auth-subtitle">친구 초대</h3>
-            ${invitePanel(group.invite_code)}
-            ${isAdmin ? `<button type="button" class="text-button" data-action="regenerate">초대 코드 새로 만들기</button>` : ""}
-        </section>
         ${isAdmin ? settingsSection(group) : rulesReadonly(group)}
         ${isAdmin ? ddaySection(group) : ""}
         ${memberSection(members, me, isAdmin)}
-        ${mySection(meMember)}`);
+        ${mySection(meMember)}
+        <section class="manage-section" id="invite">
+            <h3 class="auth-subtitle">친구 초대</h3>
+            ${invitePanel(group.invite_code)}
+            ${isAdmin ? `<button type="button" class="text-button" data-action="regenerate">초대 코드 새로 만들기</button>` : ""}
+        </section>`);
     bindInvitePanel($, group.invite_code);
 
     const settingsForm = $("[data-form=settings]");

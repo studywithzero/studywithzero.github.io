@@ -60,7 +60,7 @@ export function addGroupView(container, { session, navigate }) {
             const name = data.get("name").trim();
             if (!name) throw { userMessage: "그룹 이름을 입력해 주세요." };
             const groupId = await repo.createGroup(name, data.get("nickname"));
-            navigate(`#/g/${groupId}/manage`, "그룹을 만들었어요! 아래 초대 링크를 친구들에게 보내 주세요.");
+            navigate(`#/g/${groupId}/manage`, "그룹을 만들었어요! 맨 아래 친구 초대에서 링크를 보내 주세요.");
         },
     });
     handleSubmit($("[data-join]"), {
