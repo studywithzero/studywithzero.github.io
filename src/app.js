@@ -1,12 +1,11 @@
 import "./styles.css";
-import { hideSplash } from "./presentation/splash.js";
 import { getSession, onAuthChange } from "./application/auth.js";
 import { parseRoute, resolveNavigation } from "./application/navigation.js";
 import { returnTo } from "./application/return-to.js";
 import { supabase } from "./infrastructure/supabase-client.js";
 import { escapeHtml } from "./presentation/dom.js";
 import { accountView } from "./presentation/views/account.js";
-import { forgotView, loginView, resetView, signupView } from "./presentation/views/auth.js";
+import { forgotView, landingView, loginView, resetView, signupView } from "./presentation/views/auth.js";
 import { groupView } from "./presentation/views/group.js";
 import { groupsView, joinView, notFoundView } from "./presentation/views/groups.js";
 
@@ -20,6 +19,7 @@ let flash = "";
 const emailAuth = import.meta.env.DEV;
 
 const views = {
+    home: landingView,
     login: loginView,
     signup: emailAuth ? signupView : loginView,
     forgot: emailAuth ? forgotView : loginView,
@@ -50,6 +50,8 @@ function route() {
     }
 
     accountLink.classList.toggle("hidden", !session);
+    // 로그인 전 첫 화면은 위쪽 머리글 없이 흰 바탕에 로고만
+    document.body.classList.toggle("is-landing", current.name === "home");
     const message = flash;
     flash = "";
     views[current.name](container, { session, params: current.params, flash: message, navigate });
@@ -103,6 +105,6 @@ async function boot() {
     route();
 }
 
-boot().finally(hideSplash).catch(error => {
+boot().catch(error => {
     container.innerHTML = `<p class="auth-lead">문제가 생겼어요: ${escapeHtml(error.message)}</p>`;
 });

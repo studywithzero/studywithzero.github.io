@@ -39,8 +39,8 @@ describe("resolveNavigation", () => {
         expect(nav("#/g/abc/month", false)).toEqual({ redirect: "#/login", saveReturnTo: "#/g/abc/month" });
     });
 
-    it("첫 화면: 로그인 안 했으면 로그인, 했으면 그룹 목록", () => {
-        expect(nav("#/", false)).toEqual({ redirect: "#/login" });
+    it("첫 화면: 로그인 안 했으면 로고 화면 그대로, 했으면 그룹 목록", () => {
+        expect(nav("#/", false)).toEqual({});
         expect(nav("#/", true)).toEqual({ redirect: "#/groups" });
     });
 

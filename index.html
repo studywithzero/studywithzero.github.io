@@ -10,16 +10,8 @@
     <meta property="og:description" content="친구들과 함께 쓰는 공부 벌점 장부">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        /* 첫 화면 로고: JS가 뜨기 전부터 바로 보이고, 준비가 끝나면 사라진다 (src/presentation/splash.js) */
-        #splash { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: #fff; transition: opacity .45s ease, visibility .45s; }
-        #splash.is-hidden { opacity: 0; visibility: hidden; }
-        #splash .splash-logo { font: 700 34px/1.1 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; letter-spacing: -.02em; color: #1a1a1a; animation: splash-in .6s ease both; }
-        @keyframes splash-in { from { opacity: 0; transform: translateY(6px); } }
-    </style>
 </head>
 <body class="study-shell">
-    <div id="splash" aria-hidden="true"><div class="splash-logo">Study With Zero</div></div>
     <header class="study-header">
         <div class="study-header-inner app-header-inner">
             <div class="study-brand">

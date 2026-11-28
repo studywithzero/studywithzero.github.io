@@ -105,6 +105,16 @@ const devEmailLogin = `
         <nav class="auth-links"><a href="#/signup">이메일로 가입</a><a href="#/forgot">비밀번호 찾기</a></nav>
     </details>`;
 
+// 로그인 전 첫 화면: 흰 바탕 가운데 로고, 아래에 로그인으로 가는 링크
+export function landingView(container) {
+    render(container, `
+        <section class="landing">
+            <h1 class="landing-logo">Study With Zero</h1>
+            <p class="landing-lead">친구들과 함께 쓰는 공부 벌점 장부</p>
+            <a class="landing-start" href="#/login">→ 로그인하여 시작하기</a>
+        </section>`);
+}
+
 export function loginView(container, { flash }) {
     const inApp = detectInAppBrowser(navigator.userAgent);
     const $ = render(container, shell("시작하기", `
