@@ -30,13 +30,10 @@ function markButton(row, dayIndex, kind, rawValue, day) {
         </div>`;
 }
 
-// 기상 줄은 글자 대신 해 아이콘(선 모양)
-const SUN = `<i class="fa-regular fa-sun" aria-hidden="true"></i>`;
-
-function markRow(row, kind, label, { icon = "" } = {}) {
+function markRow(row, kind, label) {
     return `
         <div class="grid grid-cols-8 items-center text-center">
-            <div class="row-label text-[11px] font-bold text-slate-500" ${icon ? `aria-label="기상 ${escapeHtml(label)}"` : ""}>${icon ? `${icon} ` : ""}${escapeHtml(label)}</div>
+            <div class="row-label text-[11px] font-bold text-slate-500">${escapeHtml(label)}</div>
             ${row.days.map((day, i) => markButton(row, i, kind, day[kind], day)).join("")}
         </div>`;
 }
@@ -63,7 +60,7 @@ function card(row, ledger, group) {
                     <div class="card-grid-header grid grid-cols-8 text-center text-[10px] font-bold text-slate-400 pb-1 border-b border-slate-100">
                         <div class="row-label">구분</div>${ledger.days.map(d => `<div>${d.label}</div>`).join("")}
                     </div>
-                    ${ledger.wakeEnabled ? markRow(row, "wake", ledger.wakeTime, { icon: SUN }) : ""}
+                    ${ledger.wakeEnabled ? markRow(row, "wake", `기상 ${ledger.wakeTime}`) : ""}
                     ${ledger.startEnabled ? markRow(row, "start", ledger.startTime) : ""}
                     ${markRow(row, "study", `${formatHours(group.min_study_hours)}`)}
                     ${ledger.certEnabled ? markRow(row, "cert", "인증") : ""}

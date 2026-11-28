@@ -851,7 +851,7 @@ button.rulebar-setting-button {
 
 /* ── 그룹 관리: 설정 목록 (휴대폰 설정 앱처럼 한 줄씩) ── */
 .manage-page {
-    width: 100%; /* 장부·머리글과 같은 폭 */
+    width: min(100%, 720px); /* 장부보다 조금 좁게, 가운데 */
     margin: 0 auto;
 }
 .settings-list {

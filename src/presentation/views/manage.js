@@ -211,7 +211,7 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
                 await repo.updateNickname(group.id, me.userId, nickname);
                 await refresh("닉네임을 바꿨어요.");
             } else if (action === "regenerate") {
-                if (!await confirmModal("초대 코드 새로 만들기", "지금까지 보낸 초대 링크는 더 이상 쓸 수 없어요. 새로 만들까요?", "새로 만들기")) return;
+                if (!await confirmModal("초대 코드 새로 만들기", "지금까지 알려 준 초대 코드는 더 이상 쓸 수 없어요. 새로 만들까요?", "새로 만들기")) return;
                 await repo.regenerateInviteCode(group.id);
                 await refresh("새 초대 코드를 만들었어요.");
             } else if (action === "dday-delete") {
@@ -240,7 +240,7 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
                 await refresh(`${nameOf(user)} 님을 내보냈어요.`);
             } else if (action === "leave") {
                 const alone = members.length === 1;
-                const message = alone ? "혼자 남은 그룹이라 나가면 그룹이 삭제돼요." : "그룹에서 나갈까요? 다시 들어오려면 초대 링크가 필요해요.";
+                const message = alone ? "혼자 남은 그룹이라 나가면 그룹이 삭제돼요." : "그룹에서 나갈까요? 다시 들어오려면 초대 코드가 필요해요.";
                 if (!await confirmModal("그룹 나가기", message, "나가기")) return;
                 await repo.leaveGroup(group.id);
                 navigate("#/groups", alone ? "그룹을 삭제했어요." : "그룹에서 나왔어요.");

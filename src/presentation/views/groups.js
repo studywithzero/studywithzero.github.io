@@ -1,4 +1,4 @@
-import { appUrl, savedGroupOrder } from "../../application/auth.js";
+import { savedGroupOrder } from "../../application/auth.js";
 import { errorMessage } from "../../application/errors.js";
 import { defaultNickname, orderGroups, parseInviteCode } from "../../application/groups.js";
 import * as repo from "../../infrastructure/groups-repo.js";
@@ -12,23 +12,22 @@ const nicknameField = value => `
         <input name="nickname" maxlength="20" required value="${escapeHtml(value)}">
     </label>`;
 
-export const inviteLinkOf = code => appUrl(`#/join/${code}`);
-
+// 초대는 초대 코드로만 한다 (친구는 그룹 추가 화면에서 코드를 입력)
 export function invitePanel(code) {
     return `
         <div class="invite-box">
-            <p class="invite-label">초대 링크</p>
-            <p class="invite-link" data-invite-link>${escapeHtml(inviteLinkOf(code))}</p>
-            <p class="invite-code">초대 코드 <strong>${escapeHtml(code)}</strong></p>
-            <button type="button" class="auth-button" data-copy-invite>링크 복사</button>
+            <p class="invite-label">초대 코드</p>
+            <p class="invite-code"><strong>${escapeHtml(code)}</strong></p>
+            <p class="auth-note">친구에게 코드를 알려 주세요. 친구는 그룹 추가 → 초대받은 그룹 참여에 입력하면 돼요.</p>
+            <button type="button" class="auth-button" data-copy-invite>코드 복사</button>
             <p class="auth-note" data-copy-result></p>
         </div>`;
 }
 
 export function bindInvitePanel($, code) {
     $("[data-copy-invite]")?.addEventListener("click", async () => {
-        const ok = await copyText(inviteLinkOf(code));
-        $("[data-copy-result]").textContent = ok ? "복사했어요. 카톡 등으로 친구에게 보내 주세요." : "복사하지 못했어요. 위 링크를 길게 눌러 복사해 주세요.";
+        const ok = await copyText(code);
+        $("[data-copy-result]").textContent = ok ? "코드를 복사했어요. 친구에게 보내 주세요." : "복사하지 못했어요. 위 코드를 직접 알려 주세요.";
     });
 }
 
@@ -53,7 +52,7 @@ export async function addGroupView(container, { session, navigate }) {
             <div class="add-group-or"><span>또는</span></div>
             <form class="auth-form group-form" data-join novalidate>
                 <h3 class="auth-subtitle">초대받은 그룹 참여</h3>
-                <label class="auth-field"><span>초대 코드 또는 초대 링크</span><input name="code" autocomplete="off" autocapitalize="characters" required placeholder="예) AB23CD45"></label>
+                <label class="auth-field"><span>초대 코드</span><input name="code" autocomplete="off" autocapitalize="characters" required placeholder="예) AB23CD45"></label>
                 <p class="auth-error" role="alert"></p>
                 <button type="submit" class="auth-button">참여하기</button>
             </form>
@@ -66,7 +65,7 @@ export async function addGroupView(container, { session, navigate }) {
             const name = data.get("name").trim();
             if (!name) throw { userMessage: "그룹 이름을 입력해 주세요." };
             const groupId = await repo.createGroup(name, data.get("nickname"));
-            navigate(`#/g/${groupId}/manage`, "그룹을 만들었어요! 맨 아래 친구 초대에서 링크를 보내 주세요.");
+            navigate(`#/g/${groupId}/manage`, "그룹을 만들었어요! 맨 아래 친구 초대의 코드를 친구에게 알려 주세요.");
         },
     });
     handleSubmit($("[data-join]"), {

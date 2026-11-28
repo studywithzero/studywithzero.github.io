@@ -23,7 +23,7 @@ function fillHeader(group, isAdmin, tab) {
     const rulebar = document.getElementById("header-rulebar");
     rulebar.innerHTML = `
         <p>
-            ${group.wake_enabled ? `<span class="rulebar-setting-button is-static" aria-label="기상 ${String(group.wake_time).slice(0, 5)}"><i class="fa-regular fa-sun" aria-hidden="true"></i> ${String(group.wake_time).slice(0, 5)}</span>` : ""}
+            ${group.wake_enabled ? rule("wake_time", "기상", String(group.wake_time).slice(0, 5)) : ""}
             ${group.start_enabled !== false ? rule("default_start_time", "시작", String(group.default_start_time).slice(0, 5)) : ""}
             ${rule("min_study_hours", "공부 시간", `${hours(group.min_study_hours)}+`)}
             ${group.bonus_enabled ? rule("bonus_hours", "상점 기준", `${hours(group.bonus_hours)}+`) : ""}
@@ -47,7 +47,7 @@ export async function groupView(container, { session, params, flash, navigate })
             render(container, `
                 <section class="auth-panel">
                     <h2 class="auth-title">그룹을 볼 수 없어요</h2>
-                    <p class="auth-lead">그룹이 없어졌거나 멤버가 아니에요. 초대 링크로 다시 참여해 주세요.</p>
+                    <p class="auth-lead">그룹이 없어졌거나 멤버가 아니에요. 초대 코드로 다시 참여해 주세요.</p>
                     <nav class="auth-links"><a href="#/groups">홈으로</a></nav>
                 </section>`);
             return;

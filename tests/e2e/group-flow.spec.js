@@ -61,7 +61,7 @@ test("첫 화면 로고 → Sign in to start → 처음 로그인하면 빈 그�
     await expect(pageA.getByRole("heading", { name: "내 그룹" })).toBeVisible();
 });
 
-test("A가 그룹을 만들면 관리 탭에서 초대 링크를 받는다", async () => {
+test("A가 그룹을 만들면 관리 탭에서 초대 코드를 받는다 (링크 없음)", async () => {
     await pageA.getByRole("link", { name: "그룹 추가" }).click();
     await pageA.locator("input[name=name]").fill("E2E 스터디");
     await expect(pageA.locator("input[name=nickname]")).toHaveValue("에이");
@@ -71,14 +71,16 @@ test("A가 그룹을 만들면 관리 탭에서 초대 링크를 받는다", asy
     groupId = pageA.url().match(/#\/g\/([^/]+)\/manage/)[1];
     inviteCode = (await pageA.locator(".invite-code strong").textContent()).trim();
     expect(inviteCode).toMatch(/^[A-Z0-9]{8}$/);
-    await expect(pageA.locator("[data-invite-link]")).toHaveText(`http://localhost:5173/#/join/${inviteCode}`);
+    await expect(pageA.locator("[data-invite-link]")).toHaveCount(0);
+    await expect(pageA.getByRole("button", { name: "코드 복사" })).toBeVisible();
     await screens(pageA, "03-manage-admin");
 });
 
-test("로그아웃 상태의 B가 초대 링크를 열면 로그인 후 가입 화면으로 돌아온다", async () => {
-    await pageB.goto(`/#/join/${inviteCode}`);
-    await expect(pageB.getByRole("button", { name: "구글 계정으로 계속하기" })).toBeVisible();
-    await loginOnScreen(pageB, B);
+test("B가 로그인해서 그룹 추가 화면에 초대 코드를 넣으면 가입 화면이 나온다", async () => {
+    await login(pageB, B);
+    await pageB.getByRole("link", { name: "그룹 추가" }).click();
+    await pageB.locator("input[name=code]").fill(inviteCode);
+    await pageB.locator("form[data-join]").getByRole("button", { name: "참여하기" }).click();
 
     await expect(pageB.getByText("E2E 스터디")).toBeVisible();
     await expect(pageB.getByText("지금 멤버 1명")).toBeVisible();
@@ -91,7 +93,7 @@ test("로그아웃 상태의 B가 초대 링크를 열면 로그인 후 가입 �
     await expect(pageB.locator(".friend-card")).toHaveCount(2);
 });
 
-test("이미 가입한 그룹의 초대 링크를 다시 열면 그룹 화면으로 간다", async () => {
+test("이미 가입한 그룹의 코드로 가입 화면을 열면 그룹 화면으로 간다", async () => {
     await pageB.goto(`/#/join/${inviteCode}`);
     await expect(pageB.getByText("이미 참여한 그룹이에요.")).toBeVisible();
     await expect(pageB).toHaveURL(new RegExp(`#/g/${groupId}`));
@@ -181,13 +183,12 @@ test("기상 시간을 켜면 기상 줄이 생기고, Day Off는 주당 횟수�
     await editSetting(pageA, "wake_time", "06:30", { done: "기상 시간을 바꿨어요." });
     await editSetting(pageA, "day_off_limit", "1", { done: "Day Off 횟수를 바꿨어요." });
     await screens(pageA, "03-manage-list");
-    await expect(pageA.locator("#header-rulebar .fa-sun")).toHaveCount(1);
-    await expect(pageA.locator("#header-rulebar")).toContainText("06:30");
+    await expect(pageA.locator("#header-rulebar")).toContainText("기상: 06:30");
     await expect(pageA.locator("#header-rulebar")).toContainText("Day Off: 주 1번");
 
     await visit(pageB, groupUrl("week"));
     const cardB = pageB.locator(".friend-card", { hasText: "비이" });
-    await expect(cardB.locator(".row-label", { hasText: "06:30" }).locator(".fa-sun")).toBeVisible();
+    await expect(cardB.locator(".row-label", { hasText: "기상 06:30" })).toBeVisible();
     await expect(mark(pageB, B.id, "wake").first()).toBeVisible();
 
     // B는 이미 Day Off 1개 → 창을 열면 나머지 요일은 누를 수 없다

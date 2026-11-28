@@ -33,8 +33,10 @@ test("준비: 그룹을 만들고 두 사람 모두 지난주부터 참여한 �
     groupId = pageA.url().match(/#\/g\/([^/]+)\/manage/)[1];
     const code = (await pageA.locator(".invite-code strong").textContent()).trim();
 
-    await pageB.goto(`/#/join/${code}`);
-    await loginOnScreen(pageB, B);
+    await login(pageB, B);
+    await pageB.getByRole("link", { name: "그룹 추가" }).click();
+    await pageB.locator("input[name=code]").fill(code);
+    await pageB.locator("form[data-join]").getByRole("button", { name: "참여하기" }).click();
     await pageB.getByRole("button", { name: "참여하기" }).click();
     await expect(pageB.getByText("그룹에 참여했어요!")).toBeVisible();
 
