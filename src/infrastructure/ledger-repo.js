@@ -12,7 +12,7 @@ async function fetchAllRecords(groupId, untilKey, sinceKey = null) {
     const rows = [];
     for (let from = 0; ; from += PAGE) {
         let query = supabase.from("daily_records")
-            .select("user_id, date, study_done, start_done, bonus_done, wake_done, cert_done, is_day_off")
+            .select("user_id, date, study_done, start_done, bonus_done, wake_done, is_day_off")
             .eq("group_id", groupId)
             .lte("date", untilKey);
         if (sinceKey) query = query.gte("date", sinceKey);

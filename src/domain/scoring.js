@@ -1,26 +1,24 @@
 import { datesForWeekKey, parseWeekKeyDate, startOfDay, weekKeyOf } from "./dates.js";
 
 // wakeDone: 기상 체크 (기상 시간을 켠 그룹만 넘긴다. 끈 그룹은 null)
-// certDone: 공부 인증 체크 (인증을 켠 그룹만 넘긴다)
-export function dayDelta(studyDone, goalDone, bonusDone, isDayOff, bonusEnabled = true, wakeDone = null, certDone = null) {
+export function dayDelta(studyDone, goalDone, bonusDone, isDayOff, bonusEnabled = true, wakeDone = null) {
     if (isDayOff) return 0;
     let d = 0;
     if (studyDone === false) d -= 1;
     if (goalDone === false) d -= 1;
     if (wakeDone === false) d -= 1;
-    if (certDone === false) d -= 1;
     if (bonusEnabled && bonusDone === true) d += 1;
     return d;
 }
 
-export function dayDeltaDisplay(studyDone, goalDone, bonusDone, isDayOff, isFuture, bonusEnabled = true, wakeDone = null, certDone = null) {
+export function dayDeltaDisplay(studyDone, goalDone, bonusDone, isDayOff, isFuture, bonusEnabled = true, wakeDone = null) {
     if (isDayOff) return { text: "DAY OFF", cls: "dayoff-score" };
     if (isFuture) return { text: "-", cls: "text-slate-300" };
     const hasBonus = bonusEnabled && bonusDone === true;
-    if (studyDone === null && goalDone === null && wakeDone === null && certDone === null && !hasBonus) {
+    if (studyDone === null && goalDone === null && wakeDone === null && !hasBonus) {
         return { text: "-", cls: "text-slate-300" };
     }
-    const d = dayDelta(studyDone, goalDone, bonusDone, false, bonusEnabled, wakeDone, certDone);
+    const d = dayDelta(studyDone, goalDone, bonusDone, false, bonusEnabled, wakeDone);
     if (d > 0) return { text: "+" + d, cls: "text-emerald-600 font-extrabold" };
     if (d < 0) return { text: String(d), cls: "text-rose-600 font-extrabold" };
     return { text: "0", cls: "text-slate-400 font-bold" };
@@ -44,23 +42,21 @@ export function dayOffIndices(row) {
  * @param {boolean} [options.bonusEnabled] 상점 사용 여부 (기본: true)
  * @param {boolean} [options.wakeEnabled] 기상 시간 사용 여부 (기본: false)
  * @param {boolean} [options.startEnabled] 공부 시작 시간 사용 여부 (기본: true)
- * @param {boolean} [options.certEnabled] 공부 인증 사용 여부 (기본: false)
  */
-export function computeWeekRaw(row, weekKey, { today = new Date(), bonusEnabled = true, wakeEnabled = false, startEnabled = true, certEnabled = false } = {}) {
+export function computeWeekRaw(row, weekKey, { today = new Date(), bonusEnabled = true, wakeEnabled = false, startEnabled = true } = {}) {
     const dates = datesForWeekKey(weekKey);
     const base = startOfDay(today);
     const emptyWeek = [null, null, null, null, null, null, null];
     const studyArr = (row && row.study_done_list && row.study_done_list.length === 7) ? row.study_done_list : emptyWeek;
     const startArr = (startEnabled && row && row.start_done_list && row.start_done_list.length === 7) ? row.start_done_list : emptyWeek;
     const bonusArr = (row && row.bonus_done_list && row.bonus_done_list.length === 7) ? row.bonus_done_list : emptyWeek;
-    const certArr = (certEnabled && row && row.cert_done_list && row.cert_done_list.length === 7) ? row.cert_done_list : emptyWeek;
     const wakeArr = (wakeEnabled && row && row.wake_done_list && row.wake_done_list.length === 7) ? row.wake_done_list : emptyWeek;
     const dayOffs = dayOffIndices(row);
     let sum = 0;
     for (let i = 0; i < 7; i++) {
         if (dates[i] > base) continue;
         if (dayOffs.includes(i)) continue;
-        sum += dayDelta(studyArr[i], startArr[i], bonusArr[i], false, bonusEnabled, wakeArr[i], certArr[i]);
+        sum += dayDelta(studyArr[i], startArr[i], bonusArr[i], false, bonusEnabled, wakeArr[i]);
     }
     return sum;
 }

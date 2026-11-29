@@ -164,25 +164,22 @@ describe("기상 시간·Day Off 횟수", () => {
     });
 });
 
-describe("공부 시작 시간 끄기·공부 인증 (22단계)", () => {
+describe("공부 시작 시간 끄기 (22단계)", () => {
     const base = {
         group, members, monday: MON, me: { userId: "b", role: "member" },
         today: new Date(2026, 9, 7, 12), now: new Date(2026, 9, 7, 12), payments: [],
     };
-    const records = [rec("b", "2026-10-05", { study_done: true, start_done: false, cert_done: false })];
+    const records = [rec("b", "2026-10-05", { study_done: true, start_done: false })];
 
-    it("기본: 시작 시간 X는 벌점, 인증은 무시", () => {
+    it("기본: 시작 시간 X는 벌점", () => {
         const l = buildLedger({ ...base, records });
         expect(l.startEnabled).toBe(true);
-        expect(l.certEnabled).toBe(false);
         expect(l.rows[1].fine.amount).toBe(-500);
     });
 
-    it("시작 시간을 끄면 그 X는 빠지고, 인증을 켜면 인증 X가 벌점", () => {
-        const l = buildLedger({ ...base, group: { ...group, start_enabled: false, cert_enabled: true }, records });
-        expect(l.rows[1].days[0]).toMatchObject({ start: null, cert: false, score: { text: "-1" } });
-        expect(l.rows[1].fine.amount).toBe(-500);
+    it("시작 시간을 끄면 그 X는 빠진다", () => {
         const none = buildLedger({ ...base, group: { ...group, start_enabled: false }, records });
+        expect(none.rows[1].days[0]).toMatchObject({ start: null });
         expect(none.rows[1].fine.amount).toBe(0);
     });
 });

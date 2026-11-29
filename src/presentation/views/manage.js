@@ -25,7 +25,7 @@ function settingRow(field, label, value, editable, { sub = false, icon = "" } = 
 }
 
 // 켜고 끌 수 있는 줄: 맨 왼쪽 스위치 · 이름 · 오른쪽 값(누르면 작은 창). 필수 항목은 스위치 자리만 비워 맞춘다.
-// toggle: 켜고 끄는 칸 이름(null이면 필수), field: 값을 고치는 칸 이름(null이면 값 없음 – 공부 인증)
+// toggle: 켜고 끄는 칸 이름(null이면 필수), field: 값을 고치는 칸 이름(null이면 값 없음)
 function ruleRow({ toggle, locked = false, on = true, field, label, name = label, value, editable }) {
     // name: 화면 읽기용 이름. locked: 항상 켜져 있는 필수 항목 (끄려 하면 안내만)
     const sw = locked
@@ -57,7 +57,6 @@ function rulesSection(group, isAdmin) {
                 ${ruleRow({ locked: true, field: "min_study_hours", label: "최소 공부 시간", value: hoursText(group.min_study_hours), editable: isAdmin })}
                 ${ruleRow({ toggle: "start_enabled", on: group.start_enabled !== false, field: "default_start_time", label: "공부 시작 시간", value: time(group.default_start_time), editable: isAdmin })}
                 ${ruleRow({ toggle: "wake_enabled", on: group.wake_enabled === true, field: "wake_time", label: "기상", value: time(group.wake_time), editable: isAdmin })}
-                ${ruleRow({ toggle: "cert_enabled", on: group.cert_enabled === true, field: null, label: "공부 인증", value: "", editable: isAdmin })}
             </div>
         </section>
         <section class="manage-section">

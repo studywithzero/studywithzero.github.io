@@ -203,7 +203,7 @@ test("기상 시간을 켜면 기상 줄이 생기고, Day Off는 주당 횟수�
     await editSetting(pageA, "day_off_limit", "", { done: "Day Off 횟수를 바꿨어요." });
 });
 
-test("공부 시작 시간은 끌 수 있고, 공부 인증은 켜면 ○/X 줄이 생긴다 (왼쪽 스위치)", async () => {
+test("공부 시작 시간은 끌 수 있다 (왼쪽 스위치)", async () => {
     await visit(pageA, groupUrl("manage"));
     // 최소 공부 시간은 스위치가 켜진 채 고정: 끄려 하면 안내만 뜨고 그대로
     const locked = pageA.locator("[data-locked]");
@@ -214,20 +214,15 @@ test("공부 시작 시간은 끌 수 있고, 공부 인증은 켜면 ○/X 줄�
     await pageA.locator("[data-toggle=start_enabled]").uncheck();
     await expect(pageA.locator("[data-edit=default_start_time]")).toHaveCount(0);
     await expect(pageA.locator(".setting-row", { hasText: "공부 시작 시간" })).toContainText("사용 안 함");
-    await pageA.locator("[data-toggle=cert_enabled]").check();
-    await expect(pageA.locator("[data-toggle=cert_enabled]")).toBeChecked();
     await screens(pageA, "03-manage-penalty-bonus");
 
     await visit(pageA, groupUrl("week"));
     await expect(mark(pageA, B.id, "start")).toHaveCount(0);
-    await expect(mark(pageA, B.id, "cert")).toBeVisible();
 
     // 원래대로
     await visit(pageA, groupUrl("manage"));
     await pageA.locator("[data-toggle=start_enabled]").check();
     await expect(pageA.locator("[data-edit=default_start_time]")).toBeVisible();
-    await pageA.locator("[data-toggle=cert_enabled]").uncheck();
-    await expect(pageA.locator("[data-toggle=cert_enabled]")).not.toBeChecked();
 });
 
 test("방장 관리 모드: B는 조회만, A는 B 기록을 고칠 수 있다", async () => {
