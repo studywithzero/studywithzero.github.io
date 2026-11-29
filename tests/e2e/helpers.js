@@ -56,6 +56,9 @@ export async function screens(page, name) {
     await page.screenshot({ path: `test-results/screens/${name}-mobile.png`, fullPage: true });
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.screenshot({ path: `test-results/screens/${name}-desktop.png`, fullPage: true });
+    // 중간 폭(세로로 긴 창, 태블릿)도 함께 본다
+    await page.setViewportSize({ width: 820, height: 1100 });
+    await page.screenshot({ path: `test-results/screens/${name}-tablet.png`, fullPage: true });
     await page.setViewportSize(size);
 }
 

@@ -1036,13 +1036,13 @@ label.setting-row:hover {
     padding: 3px 9px !important;
 }
 
-/* 글꼴: Pretendard (불러오지 못하면 기기 기본 글꼴) */
+/* 글꼴: 예전 사이트와 같은 기기 기본 글꼴 (맥·아이폰은 Apple SD 산돌고딕 Neo) */
 body.study-shell,
 body.study-shell button,
 body.study-shell input,
 body.study-shell select,
 body.study-shell textarea {
-    font-family: "Pretendard Variable", "Pretendard", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
 }
 
 /* 상단바: STUDY MATE 줄과 규칙 칩 줄 사이 점선 없음 */
@@ -1586,5 +1586,32 @@ button.setting-main {
 @media (max-width: 640px) {
     #account-link {
         margin-left: 0 !important;
+    }
+}
+
+/* 벌금 칸: 입금 버튼을 구석에 띄우지 않고 금액 바로 아래에 둔다.
+   화면 비율·폭이 달라도 금액과 버튼이 한 덩어리로 가운데에 놓인다. */
+.fine-summary {
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 10px !important;
+}
+.fine-summary .fine-amount {
+    order: 1;
+}
+.fine-summary .fine-paid-button,
+.fine-summary .fine-status {
+    order: 2;
+    position: static !important;
+}
+.fine-summary .fine-status:empty {
+    display: none;
+}
+/* 휴대폰: 카드 아래 한 줄에 금액 · 버튼을 나란히 */
+@media (max-width: 640px) {
+    .fine-summary {
+        flex-direction: row !important;
+        gap: 12px !important;
     }
 }
