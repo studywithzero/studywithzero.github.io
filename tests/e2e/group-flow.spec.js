@@ -286,6 +286,10 @@ test("디데이는 하나: 줄을 누르면 이름 + 달력, 날짜를 누르는
     await expect(pageA.getByText("디데이를 저장했어요.")).toBeVisible();
     await expect(row).toContainText(/수능 · D-\d+/);
     await expect(pageA.locator("#header-metrics .study-chip")).toHaveCount(1);
+    // 상단 오른쪽 세 버튼은 높이가 같다
+    const heights = await Promise.all(["#header-metrics .study-chip", "#header-manage", "#account-link"]
+        .map(sel => pageA.locator(sel).evaluate(el => Math.round(el.getBoundingClientRect().height))));
+    expect(new Set(heights).size).toBe(1);
     await screens(pageA, "10-manage-ddays");
 });
 

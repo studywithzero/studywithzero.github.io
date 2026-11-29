@@ -1615,3 +1615,46 @@ button.setting-main {
         gap: 12px !important;
     }
 }
+
+/* 상단 오른쪽 세 버튼(D-day · 그룹 관리 · 계정 관리)은 높이·안쪽 여백을 똑같이 */
+#header-manage-slot {
+    display: inline-flex;
+    align-items: center;
+}
+.header-right .study-chip,
+#header-manage,
+#account-link {
+    box-sizing: border-box;
+    display: inline-flex !important;
+    align-items: center;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 12px !important;
+    line-height: 1 !important;
+    white-space: nowrap;
+}
+.header-right .study-chip span,
+#header-manage span,
+#account-link span {
+    line-height: 1 !important;
+}
+#header-manage i,
+#account-link i {
+    margin-right: 6px;
+    gap: 0;
+}
+#account-link {
+    gap: 0;
+}
+#header-manage {
+    gap: 0;
+}
+@media (max-width: 640px) {
+    .header-right .study-chip,
+    #header-manage,
+    #account-link {
+        height: 30px !important;
+        min-height: 30px !important;
+        padding: 0 9px !important;
+    }
+}

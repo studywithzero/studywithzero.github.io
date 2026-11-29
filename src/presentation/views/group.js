@@ -16,7 +16,7 @@ function fillHeader(group, tab) {
     const ddays = upcomingDdays(group.group_ddays ?? []);
     const onManage = tab === "manage";
     document.getElementById("header-metrics").innerHTML = ddays.map(d => `
-        <div class="study-chip">${escapeHtml(d.label)} · <span>${escapeHtml(d.text)}</span></div>`).join("");
+        <div class="study-chip"><span>${escapeHtml(d.label)} · ${escapeHtml(d.text)}</span></div>`).join("");
     document.getElementById("header-manage-slot").innerHTML = `
         <a id="header-manage" class="study-chip-button ${onManage ? "is-active" : ""}"
            href="#/g/${escapeHtml(group.id)}/${onManage ? "week" : "manage"}" ${onManage ? 'aria-current="page" title="다시 누르면 장부로"' : ""}>
