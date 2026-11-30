@@ -2,6 +2,9 @@
 // CI에서는 돌리지 않는다 (로컬 DB 필요). 화면 캡처는 test-results/screens/ 에 남는다.
 import { defineConfig } from "@playwright/test";
 
+// 다른 개발 서버가 5173을 쓰고 있으면 E2E_PORT=5180 npm run test:e2e 처럼 포트를 바꾼다
+const port = Number(process.env.E2E_PORT ?? 5173);
+
 export default defineConfig({
     testDir: "tests/e2e",
     fullyParallel: false,
@@ -10,7 +13,7 @@ export default defineConfig({
     expect: { timeout: 10_000 },
     reporter: "list",
     use: {
-        baseURL: "http://localhost:5173",
+        baseURL: `http://localhost:${port}`,
         channel: "chrome",
         locale: "ko-KR",
         timezoneId: "Asia/Seoul",
@@ -18,8 +21,8 @@ export default defineConfig({
         trace: "retain-on-failure",
     },
     webServer: {
-        command: "npm run dev -- --port 5173 --strictPort",
-        url: "http://localhost:5173",
+        command: `npm run dev -- --port ${port} --strictPort`,
+        url: `http://localhost:${port}`,
         reuseExistingServer: true,
     },
 });

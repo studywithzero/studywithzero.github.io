@@ -40,9 +40,13 @@ function markRow(row, kind, name, detail = "") {
 }
 
 function card(row, ledger, group) {
+    // 방장: [입금]은 [Day Off] 옆(왼쪽 아래 버튼 줄). 멤버: 금액 아래에 정산 상태만
     const paidButton = ledger.canMarkPaid
         ? `<button type="button" class="fine-paid-button ${row.fine.status === "paid" ? "is-paid" : row.fine.overdue ? "is-overdue" : "is-open"} ${row.fine.paidThisWeek ? "is-current-paid" : ""}"
                data-action="paid" data-user="${row.userId}" aria-pressed="${row.fine.paidThisWeek}">입금</button>`
+        : "";
+    const paidStatus = ledger.canMarkPaid
+        ? ""
         : `<span class="fine-status ${row.fine.status === "paid" ? "is-paid" : ""}">${{ paid: "정산 완료", unpaid: "미입금" }[row.fine.status] ?? ""}</span>`;
 
     return `
@@ -51,9 +55,10 @@ function card(row, ledger, group) {
                 <div class="ledger-person">
                     <h3 class="text-lg font-bold text-slate-900">${escapeHtml(row.nickname)}${row.role === "admin" ? ` <span class="role-badge" role="img" aria-label="방장" title="방장"><i class="fa-solid fa-crown" aria-hidden="true"></i></span>` : ""}</h3>
                 </div>
-                ${row.canEdit ? `
+                ${row.canEdit || paidButton ? `
                 <div class="ledger-actions">
-                    <button type="button" class="dayoff-button ${row.dayOffIndices.length ? "is-active" : ""} text-xs font-bold px-3 py-1.5 rounded-xl border transition cursor-pointer" data-action="dayoff" data-user="${row.userId}">Day Off</button>
+                    ${row.canEdit ? `<button type="button" class="dayoff-button ${row.dayOffIndices.length ? "is-active" : ""} text-xs font-bold px-3 py-1.5 rounded-xl border transition cursor-pointer" data-action="dayoff" data-user="${row.userId}">Day Off</button>` : ""}
+                    ${paidButton}
                 </div>` : ""}
             </div>
             <div class="ledger-row-body">
@@ -73,7 +78,7 @@ function card(row, ledger, group) {
             </div>
             <div class="ledger-row-foot">
                 <div class="fine-summary bg-rose-50 px-6 py-3.5 border-t border-rose-100 flex justify-between items-center ${row.fine.tone} ${row.fine.status === "paid" ? "is-paid" : ""}">
-                    ${paidButton}
+                    ${paidStatus}
                     <span class="fine-amount text-sm font-extrabold text-rose-700">${row.fine.display}</span>
                 </div>
             </div>

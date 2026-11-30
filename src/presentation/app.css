@@ -1363,10 +1363,20 @@ button.setting-main {
 .fine-summary .fine-amount {
     order: 1;
 }
-.fine-summary .fine-paid-button,
 .fine-summary .fine-status {
     order: 2;
     position: static !important;
+}
+/* 입금 버튼: Day Off 옆에 같은 크기로 (2026-11-30) */
+.ledger-actions {
+    gap: 6px !important;
+}
+.ledger-actions .fine-paid-button {
+    position: static !important;
+    min-height: 32px;
+    padding: 0 12px !important;
+    font-size: 10px !important;
+    letter-spacing: 0.04em;
 }
 .fine-summary .fine-status:empty {
     display: none;
