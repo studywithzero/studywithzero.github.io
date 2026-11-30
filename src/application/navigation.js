@@ -11,7 +11,7 @@ export function parseRoute(hash) {
     if (parts.length === 0) return { name: "home", params: {} };
     const [head, ...rest] = parts;
 
-    if (rest.length === 0 && ["login", "signup", "forgot", "reset", "groups", "account", "add"].includes(head)) {
+    if (rest.length === 0 && ["login", "signup", "forgot", "reset", "groups", "account", "add", "create", "enter"].includes(head)) {
         return { name: head, params: {} };
     }
     if (head === "join" && rest.length === 1) {

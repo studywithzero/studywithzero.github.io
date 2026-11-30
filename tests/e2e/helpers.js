@@ -40,7 +40,7 @@ export async function loginOnScreen(page, user) {
 export async function login(page, user) {
     await page.goto("/#/login");
     await loginOnScreen(page, user);
-    // 그룹이 없으면 홈의 [그룹 추가], 있으면 맨 앞 그룹의 칩 줄
+    // 그룹이 없으면 홈의 시작하기(만들기·참여하기), 있으면 그룹 화면의 [그룹 관리]
     await expect(page.locator(".home-empty, #header-manage").first()).toBeVisible();
 }
 

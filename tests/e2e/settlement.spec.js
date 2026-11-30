@@ -26,7 +26,7 @@ const card = (page, name) => page.locator(".friend-card", { hasText: name });
 
 test("준비: 그룹을 만들고 두 사람 모두 지난주부터 참여한 것으로 맞춘다", async () => {
     await login(pageA, A);
-    await pageA.getByRole("link", { name: "그룹 추가" }).click();
+    await pageA.getByRole("link", { name: /그룹 만들기/ }).click();
     await pageA.locator("input[name=name]").fill("정산 테스트");
     await pageA.getByRole("button", { name: "만들기", exact: true }).click();
     await expect(pageA.getByText("그룹을 만들었어요!")).toBeVisible();
@@ -34,11 +34,11 @@ test("준비: 그룹을 만들고 두 사람 모두 지난주부터 참여한 �
     const code = (await pageA.locator(".invite-code-value").textContent()).trim();
 
     await login(pageB, B);
-    await pageB.getByRole("link", { name: "그룹 추가" }).click();
+    await pageB.getByRole("link", { name: /그룹 참여하기/ }).click();
     await pageB.locator("input[name=code]").fill(code);
-    await pageB.locator("form[data-join]").getByRole("button", { name: "참여하기" }).click();
+    await pageB.getByRole("button", { name: "다음" }).click();
     await pageB.getByRole("button", { name: "참여하기" }).click();
-    await expect(pageB.getByText("그룹에 참여했어요!")).toBeVisible();
+    await expect(pageB.locator(".friend-card")).toHaveCount(2);
 
     sql(`update public.group_members set start_week = '${lastMondayKey()}' where group_id = '${groupId}';`);
 });

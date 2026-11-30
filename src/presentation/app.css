@@ -497,28 +497,124 @@ body.is-landing .study-main { padding: 0 !important; }
     gap: 12px;
     text-align: center;
 }
-.home-add {
-    min-width: 180px;
+/* 처음 화면(그룹 없음): 만들기 · 참여하기 카드 두 개 */
+.start-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ink);
 }
-
-/* 그룹 추가 화면: 만들기와 참여 사이 구분선 */
-.add-group-or {
-    display: flex;
-    align-items: center;
+.start-lead {
+    margin: 0 0 20px;
+    font-size: 14px;
+    color: var(--muted);
+}
+.start-options {
+    width: min(100%, 560px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 12px;
-    color: var(--quiet);
-    font-size: 12px;
 }
-.add-group-or::before,
-.add-group-or::after {
-    content: "";
-    flex: 1;
-    border-top: 1px solid var(--grid);
-}
-.home-add {
+.start-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 24px 22px 52px;
+    border: 1px solid var(--faint);
+    border-radius: 14px;
+    background: var(--panel-bg);
+    color: var(--ink);
+    text-align: left;
     text-decoration: none;
-    display: inline-grid;
-    place-items: center;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+.start-card:hover,
+.start-card:focus-visible {
+    border-color: var(--ink);
+    background: var(--soft-bg);
+}
+.start-card-title {
+    font-size: 17px;
+    font-weight: 600;
+}
+.start-card-desc {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+.start-card-arrow {
+    position: absolute;
+    left: 22px;
+    bottom: 20px;
+    font-size: 14px;
+    color: var(--quiet);
+    transition: transform 0.15s ease, color 0.15s ease;
+}
+.start-card:hover .start-card-arrow {
+    color: var(--ink);
+    transform: translateX(3px);
+}
+@media (max-width: 640px) {
+    .start-options {
+        grid-template-columns: 1fr;
+    }
+    .start-card {
+        padding: 20px 20px 20px;
+    }
+    .start-card-arrow {
+        left: auto;
+        right: 20px;
+        bottom: auto;
+        top: 50%;
+        margin-top: -7px;
+    }
+    .start-card:hover .start-card-arrow {
+        transform: translateX(3px);
+    }
+}
+/* 만들기·참여하기 화면: 폼 하나만, 좁게 */
+.start-form {
+    width: min(100%, 420px);
+    margin-top: 6vh;
+}
+.start-form .auth-lead {
+    margin-top: -8px;
+}
+.start-back {
+    justify-content: center;
+}
+/* 참여 화면: 초대받은 그룹 카드 */
+.join-body {
+    display: grid;
+    gap: 16px;
+}
+.invite-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 20px 22px;
+    border: 1px solid var(--faint);
+    border-radius: 14px;
+    background: var(--soft-bg);
+}
+.invite-card-label {
+    font-size: 12px;
+    color: var(--muted);
+}
+.invite-card-name {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+.invite-card-meta {
+    font-size: 13px;
+    color: var(--muted);
+}
+.join-note {
+    margin: 0;
 }
 
 /* 장부 카드: 모서리 깔끔하게 (간격·글씨는 예전 사이트 클래스 그대로) */

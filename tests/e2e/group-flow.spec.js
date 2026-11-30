@@ -54,15 +54,15 @@ test("첫 화면 로고 → Sign in to start → 처음 로그인하면 빈 그�
     await expect(pageA.getByRole("button", { name: "구글 계정으로 계속하기" })).toBeVisible();
     await screens(pageA, "01-login");
     await loginOnScreen(pageA, A);
-    await expect(pageA.getByText("아직 들어간 그룹이 없어요.")).toBeVisible();
+    await expect(pageA.getByRole("heading", { name: "어떻게 시작할까요?" })).toBeVisible();
     await screens(pageA, "02-groups-empty");
     // 왼쪽 위 이름은 로고 첫 화면이 아니라 내 그룹(홈)으로 간다
     await pageA.locator(".study-title-link").click();
-    await expect(pageA.getByRole("heading", { name: "내 그룹" })).toBeVisible();
+    await expect(pageA.getByRole("heading", { name: "어떻게 시작할까요?" })).toBeVisible();
 });
 
 test("A가 그룹을 만들면 관리 탭에서 초대 코드를 받는다 (링크 없음)", async () => {
-    await pageA.getByRole("link", { name: "그룹 추가" }).click();
+    await pageA.getByRole("link", { name: /그룹 만들기/ }).click();
     await pageA.locator("input[name=name]").fill("E2E 스터디");
     await expect(pageA.locator("input[name=nickname]")).toHaveValue("에이");
     await pageA.getByRole("button", { name: "만들기", exact: true }).click();
@@ -76,19 +76,21 @@ test("A가 그룹을 만들면 관리 탭에서 초대 코드를 받는다 (링�
     await screens(pageA, "03-manage-admin");
 });
 
-test("B가 로그인해서 그룹 추가 화면에 초대 코드를 넣으면 가입 화면이 나온다", async () => {
+test("B가 로그인해서 그룹 참여하기에 초대 코드를 넣으면 가입 화면이 나온다", async () => {
     await login(pageB, B);
-    await pageB.getByRole("link", { name: "그룹 추가" }).click();
+    await pageB.getByRole("link", { name: /그룹 참여하기/ }).click();
+    await expect(pageB.getByRole("heading", { name: "그룹 참여하기" })).toBeVisible();
+    await screens(pageB, "04-enter-code");
     await pageB.locator("input[name=code]").fill(inviteCode);
-    await pageB.locator("form[data-join]").getByRole("button", { name: "참여하기" }).click();
+    await pageB.getByRole("button", { name: "다음" }).click();
 
-    await expect(pageB.getByText("E2E 스터디")).toBeVisible();
-    await expect(pageB.getByText("지금 멤버 1명")).toBeVisible();
+    await expect(pageB.locator(".invite-card-name")).toHaveText("E2E 스터디");
+    await expect(pageB.getByText("멤버 1명")).toBeVisible();
     await expect(pageB.locator("input[name=nickname]")).toHaveValue("비이");
     await screens(pageB, "04-join");
     await pageB.getByRole("button", { name: "참여하기" }).click();
 
-    await expect(pageB.getByText("E2E 스터디 그룹에 참여했어요!")).toBeVisible();
+    await expect(pageB.getByText("그룹에 참여했어요!")).toHaveCount(0);
     await expect(pageB).toHaveURL(new RegExp(`#/g/${groupId}`));
     await expect(pageB.locator(".friend-card")).toHaveCount(2);
 });
@@ -329,15 +331,17 @@ test("한 사람은 그룹 하나만: 홈은 내 그룹 장부, 그룹 추가·�
     await expect(pageB.locator("#header-manage")).toContainText("그룹 관리");
     await screens(pageB, "12-one-group-home");
 
-    await visit(pageB, "/#/add");
-    await expect(pageB).toHaveURL(/#\/g\/.+\/week$/);
+    for (const path of ["/#/add", "/#/create", "/#/enter"]) {
+        await visit(pageB, path);
+        await expect(pageB).toHaveURL(/#\/g\/.+\/week$/);
+    }
 
     const C = await makeUser("c", "씨이");
     const pageC = await (await browser.newContext()).newPage();
     await login(pageC, C);
-    await pageC.getByRole("link", { name: "그룹 추가" }).click();
-    await expect(pageC.getByRole("heading", { name: "그룹 추가" })).toBeVisible();
-    await screens(pageC, "12-add-group");
+    await pageC.getByRole("link", { name: /그룹 만들기/ }).click();
+    await expect(pageC.getByRole("heading", { name: "그룹 만들기" })).toBeVisible();
+    await screens(pageC, "12-create-group");
     await pageC.locator("input[name=name]").fill("다른 그룹");
     await pageC.getByRole("button", { name: "만들기", exact: true }).click();
     await expect(pageC.getByText("그룹을 만들었어요!")).toBeVisible();
@@ -356,7 +360,7 @@ test("내보낸 멤버는 그룹을 더 이상 볼 수 없다", async () => {
     await expect(pageB.getByText("에이 님을 내보냈어요.")).toBeVisible();
 
     await visit(pageA, "/#/groups");
-    await expect(pageA.getByText("아직 들어간 그룹이 없어요.")).toBeVisible();
+    await expect(pageA.getByRole("heading", { name: "어떻게 시작할까요?" })).toBeVisible();
     await visit(pageA, groupUrl("week"));
     await expect(pageA.getByText("그룹을 볼 수 없어요")).toBeVisible();
 });
