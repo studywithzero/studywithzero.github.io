@@ -1106,14 +1106,14 @@ button.setting-main {
 #account-link span {
     font-weight: 400 !important;
 }
-/* 머리글의 D-day 칩·그룹 관리·계정 관리는 굵게 (2026-11-30) */
+/* 머리글의 D-day 칩·그룹 관리·계정 관리는 장부 줄 이름(기상·시작·공부)과 같은 굵기 (2026-11-30) */
 .study-header .study-chip,
 .study-header .study-chip span,
 .study-header .study-chip-button,
 .study-header .study-chip-button span,
 #account-link,
 #account-link span {
-    font-weight: 700 !important;
+    font-weight: 500 !important;
 }
 
 /* 초대 코드: 둥근 사각 버튼, 누르면 복사 */
