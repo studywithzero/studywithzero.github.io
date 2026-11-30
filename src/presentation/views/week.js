@@ -63,8 +63,8 @@ function card(row, ledger, group) {
                     </div>
                     ${ledger.wakeEnabled ? markRow(row, "wake", "기상", ledger.wakeTime) : ""}
                     ${ledger.startEnabled ? markRow(row, "start", "시작", ledger.startTime) : ""}
-                    ${markRow(row, "study", "공부", `${formatHours(group.min_study_hours)}↑`)}
-                    ${ledger.bonusEnabled ? markRow(row, "bonus", "상점", `${formatHours(group.bonus_hours)}↑`) : ""}
+                    ${markRow(row, "study", "공시", `${formatHours(group.min_study_hours)}↑`)}
+                    ${ledger.bonusEnabled ? markRow(row, "bonus", "공시", `${formatHours(group.bonus_hours)}↑`) : ""}
                     <div class="score-row grid grid-cols-8 items-center text-center pt-1 border-t border-slate-100">
                         <div class="row-label row-label-split"><span class="rl-name">일일 점수</span></div>
                         ${row.days.map(d => `<div class="text-[11px] ${d.score.cls}">${d.score.text}</div>`).join("")}
