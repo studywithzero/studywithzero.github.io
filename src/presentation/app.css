@@ -159,21 +159,6 @@
     opacity: 0.5;
 }
 
-.auth-divider {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--quiet);
-    font-size: 11px;
-}
-
-.auth-divider::before,
-.auth-divider::after {
-    content: "";
-    flex: 1;
-    border-top: 1px solid var(--grid);
-}
-
 .auth-links {
     display: flex;
     justify-content: center;
@@ -223,46 +208,10 @@
     width: 100%;
 }
 
-.group-list,
-.member-list,
-.dday-list {
+.member-list {
     list-style: none;
     margin: 0;
     padding: 0;
-}
-
-.group-list {
-    display: grid;
-    gap: 8px;
-}
-
-.group-card {
-    display: grid;
-    gap: 6px;
-    padding: 16px;
-    border: 1px solid var(--faint);
-    border-radius: var(--radius);
-    color: var(--ink);
-    text-decoration: none;
-    transition: border-color 120ms ease, background 120ms ease;
-}
-
-.group-card:hover {
-    border-color: var(--ink);
-    background: var(--hover-bg);
-}
-
-.group-name {
-    font-size: 15px;
-    font-weight: 600;
-}
-
-.group-meta {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--muted);
-    font-size: 12px;
 }
 
 /* 방장 표시: 글자 대신 왕관 아이콘 */
@@ -275,40 +224,10 @@
     vertical-align: 1px;
 }
 
-.group-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-}
-
 .group-form {
     padding: 16px;
     border: 1px solid var(--grid);
     border-radius: var(--radius);
-}
-
-.empty-state {
-    display: grid;
-    gap: 6px;
-    padding: 28px 16px;
-    border: 1px solid var(--grid);
-    border-radius: var(--radius);
-    text-align: center;
-}
-
-.group-head {
-    display: grid;
-    gap: 12px;
-}
-
-.group-back {
-    color: var(--muted);
-    font-size: 12px;
-    text-decoration: none;
-}
-
-.group-back:hover {
-    color: var(--ink);
 }
 
 .group-title {
@@ -317,34 +236,6 @@
     font-weight: 600;
     letter-spacing: 0.04em;
     word-break: break-all;
-}
-
-.dday-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.group-tabs {
-    display: flex;
-    border-bottom: 1px solid var(--faint);
-}
-
-.group-tab {
-    flex: 1;
-    padding: 10px 0;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
-    color: var(--muted);
-    font-size: 13px;
-    font-weight: 600;
-    text-align: center;
-    text-decoration: none;
-}
-
-.group-tab.is-active {
-    border-bottom-color: var(--ink);
-    color: var(--ink);
 }
 
 .coming-soon {
@@ -357,28 +248,6 @@
     gap: 10px;
     padding: 16px 0;
     border-bottom: 1px solid var(--grid);
-}
-
-.invite-box {
-    display: grid;
-    gap: 8px;
-    padding: 14px;
-    border: 1px solid var(--faint);
-    border-radius: var(--radius);
-    background: var(--soft-bg);
-}
-
-.invite-label {
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 600;
-}
-
-.invite-link {
-    color: var(--ink);
-    font-size: 13px;
-    word-break: break-all;
-    user-select: all;
 }
 
 .invite-code {
@@ -407,24 +276,6 @@
 
 .member-list li:last-child {
     border-bottom: 0;
-}
-
-/* ── 주간 장부 ── */
-
-.rule-summary {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.7;
-}
-
-.rule-summary strong {
-    color: var(--ink);
-    font-weight: 600;
-}
-
-.rule-mode {
-    color: var(--warning);
-    font-weight: 600;
 }
 
 .study-toolbar {
@@ -484,53 +335,6 @@
 .toast.is-visible {
     opacity: 1;
     transform: translate(-50%, 0);
-}
-
-/* ── 관리 탭 ── */
-
-.field-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-}
-
-.check-field {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--ink);
-    font-size: 13px;
-}
-
-.choice-field {
-    display: grid;
-    gap: 8px;
-    margin: 0;
-    padding: 12px;
-    border: 1px solid var(--grid);
-    border-radius: var(--radius);
-    font-size: 13px;
-    color: var(--ink);
-}
-
-.choice-field legend {
-    padding: 0 4px;
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 600;
-}
-
-.choice-field label {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    line-height: 1.5;
-}
-
-.check-field input,
-.choice-field input {
-    accent-color: var(--ink);
-    margin-top: 3px;
 }
 
 .text-button {
@@ -593,12 +397,6 @@
     margin-top: 24px;
     padding-top: 16px;
     border-top: 1px solid var(--grid);
-}
-
-@media (max-width: 480px) {
-    .field-row {
-        grid-template-columns: 1fr;
-    }
 }
 
 /* ── 로그인 ── */
@@ -728,8 +526,6 @@ body.is-landing .study-main { padding: 0 !important; }
     overflow: hidden;
 }
 
-
-
 /* 중간 폭(641~1100px)에서는 3칸이 들어가지 않아 벌금 칸이 잘렸다.
    이 폭에서는 위 줄 = 이름·버튼 | 벌금, 아래 줄 = 장부 전체 폭으로 나눈다. */
 @media (min-width: 641px) and (max-width: 1100px) {
@@ -755,26 +551,6 @@ body.is-landing .study-main { padding: 0 !important; }
     }
 }
 
-/* 금액 입력 칸 앞에 ₩ 표시 */
-.money-input {
-    position: relative;
-    display: block;
-}
-.money-input > em {
-    font-style: normal;
-    font-size: 15px;
-    position: absolute;
-    left: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--muted);
-    pointer-events: none;
-}
-.money-input > input {
-    width: 100%;
-    padding-left: 28px !important;
-}
-
 /* 머리글 오른쪽: D-day 칩 + 계정 관리 */
 .header-right {
     display: flex;
@@ -786,22 +562,6 @@ body.is-landing .study-main { padding: 0 !important; }
 #header-metrics:empty {
     display: none;
 }
-/* 규칙 칩 줄: 방장은 눌러서 관리로, 멤버는 보기만 */
-a.rulebar-setting-button {
-    color: var(--ink);
-    text-decoration: none;
-}
-.rulebar-setting-button.is-static {
-    cursor: default;
-}
-.rulebar-setting-button.is-static:hover {
-    border-color: var(--faint);
-    background: transparent;
-}
-.rulebar-manage {
-    margin-left: 6px !important;
-}
-
 /* 휴대폰: 첫 줄 = STUDY MATE · 계정 관리, 둘째 줄 = D-day 칩 */
 @media (max-width: 640px) {
     .app-header-inner.study-header-inner {
@@ -831,11 +591,6 @@ a.rulebar-setting-button {
 /* 성공 안내는 초록색 (같은 칸을 오류 안내와 함께 쓴다) */
 .auth-error.is-success {
     color: var(--success) !important;
-}
-
-button.rulebar-setting-button {
-    font: inherit;
-    cursor: pointer;
 }
 
 /* Day Off 주당 횟수를 다 고르면 나머지 요일은 흐리게 (누를 수 없음) */
@@ -945,22 +700,6 @@ label.setting-row:hover {
     opacity: 0.6;
 }
 
-/* 디데이 추가 줄 */
-.dday-add input {
-    min-width: 0;
-    flex: 1;
-    border: 0;
-    background: transparent;
-    font: inherit;
-    font-size: 14px;
-    color: var(--ink);
-    outline: none;
-}
-.dday-add input[type=date] {
-    flex: 0 0 auto;
-    color: var(--muted);
-}
-
 /* 기록 모드 고르는 작은 창 */
 .choice-list {
     display: grid;
@@ -1002,19 +741,6 @@ label.setting-row:hover {
     font-size: 14px;
 }
 
-
-/* 그룹 관리 화면에 있을 때: 눌린 상태처럼 회색 (다시 누르면 장부로) */
-.rulebar-setting-button.rulebar-manage.is-active {
-    background: var(--grid);
-    border-color: var(--faint);
-    color: var(--muted);
-}
-
-/* 규칙 칩 글씨는 보통 굵기로 (예전 600은 너무 굵어 보임) */
-.rulebar-setting-button {
-    font-weight: 400 !important;
-}
-
 /* 상단바 글씨를 조금 크게 (제목 18→20, 칩·버튼 10→12) */
 .study-title {
     font-size: 20px !important;
@@ -1027,14 +753,6 @@ label.setting-row:hover {
 #account-link span {
     font-size: 12px !important;
 }
-.study-rulebar p,
-.rulebar-setting-button {
-    font-size: 12px !important;
-}
-.rulebar-setting-button {
-    min-height: 26px;
-    padding: 3px 9px !important;
-}
 
 /* 글꼴: 예전 사이트와 같은 기기 기본 글꼴 (맥·아이폰은 Apple SD 산돌고딕 Neo) */
 body.study-shell,
@@ -1043,11 +761,6 @@ body.study-shell input,
 body.study-shell select,
 body.study-shell textarea {
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
-}
-
-/* 상단바: STUDY MATE 줄과 규칙 칩 줄 사이 점선 없음 */
-.study-rulebar p {
-    border-top: 0 !important;
 }
 
 /* ── 점선 없애기: 깔끔하게 연한 실선만 (2026-11-28) ── */
@@ -1062,9 +775,6 @@ body.study-shell textarea {
 }
 .score-row {
     border-top: 1px solid var(--grid) !important;
-}
-.score-summary > div {
-    border-left: 1px solid var(--grid);
 }
 /* 체크 동그라미: 빈칸·아직 안 된 날도 실선 (빈칸은 연한 회색, 미래는 더 연하게) */
 .mark-button.is-empty {
@@ -1221,33 +931,6 @@ button.setting-main {
     color: var(--muted);
 }
 
-/* ── 그룹 관리: 카카오톡 설정처럼 (상자·구분선 없이 여백만, 왼쪽 선 아이콘) ── */
-.manage-page.is-airy .manage-top {
-    display: grid;
-    grid-template-columns: 40px 1fr 40px;
-    align-items: center;
-    margin: 0 0 12px;
-}
-.manage-page.is-airy .manage-top h2 {
-    margin: 0;
-    text-align: center;
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--ink);
-}
-.manage-back {
-    display: inline-grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    color: var(--ink);
-    font-size: 18px;
-    text-decoration: none;
-}
-.manage-back:hover {
-    background: var(--hover-bg);
-}
 .manage-page.is-airy .manage-section {
     gap: 2px;
     padding: 6px 0 22px;
@@ -1282,22 +965,8 @@ button.setting-main {
 .manage-page.is-airy .setting-row.has-switch:hover {
     background: var(--hover-bg);
 }
-.manage-page.is-airy .setting-icon {
-    flex: 0 0 34px;
-    display: inline-grid;
-    place-items: center;
-    font-size: 18px;
-    color: var(--ink);
-}
-.manage-page.is-airy .setting-row.is-danger .setting-icon {
-    color: var(--danger);
-}
 .manage-page.is-airy .setting-row .setting-label {
     flex: 1;
-}
-.manage-page.is-airy .invite-box {
-    border: 0;
-    background: var(--soft-bg);
 }
 /* 휴대폰에서 넘치지 않게: 줄·입력 칸이 좁아질 수 있게 */
 .page-panel > *,
@@ -1310,23 +979,6 @@ button.setting-main {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-.manage-page .dday-add input[type=date] {
-    width: 132px;
-    min-width: 0;
-}
-@media (max-width: 640px) {
-    .manage-page .dday-add {
-        flex-wrap: wrap;
-        padding-top: 6px !important;
-        padding-bottom: 6px !important;
-    }
-    .manage-page .dday-add input[name=label] {
-        flex-basis: 100%;
-    }
-    .manage-page .dday-add input[type=date] {
-        flex: 1;
-    }
 }
 
 /* 디데이 고르기 창: 이름 칸 + 달력 */
@@ -1453,6 +1105,15 @@ button.setting-main {
 #account-link,
 #account-link span {
     font-weight: 400 !important;
+}
+/* 머리글의 D-day 칩·그룹 관리·계정 관리는 굵게 (2026-11-30) */
+.study-header .study-chip,
+.study-header .study-chip span,
+.study-header .study-chip-button,
+.study-header .study-chip-button span,
+#account-link,
+#account-link span {
+    font-weight: 700 !important;
 }
 
 /* 초대 코드: 둥근 사각 버튼, 누르면 복사 */

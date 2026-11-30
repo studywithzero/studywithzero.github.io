@@ -38,12 +38,3 @@ export function orderGroups(groups, savedOrder) {
         })
         .map(item => item.group);
 }
-
-/** 목록에서 from 위치의 항목을 to 위치로 옮긴 새 목록 */
-export function moveItem(list, from, to) {
-    const next = [...list];
-    if (from < 0 || from >= next.length) return next;
-    const [item] = next.splice(from, 1);
-    next.splice(Math.max(0, Math.min(to, next.length)), 0, item);
-    return next;
-}

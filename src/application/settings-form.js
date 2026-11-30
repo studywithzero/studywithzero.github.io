@@ -17,31 +17,6 @@ function dayOffLimit(value) {
     return n;
 }
 
-/** 그룹 설정 폼(FormData 또는 Map) → groups 컬럼 값. 잘못된 값이면 { userMessage } 를 던진다 */
-export function parseSettingsForm(form) {
-    const name = String(form.get("name") ?? "").trim();
-    if (!name || name.length > 40) fail("그룹 이름을 입력해 주세요.");
-
-    const fine = Number(String(form.get("fine_unit") ?? "").replace(/[,\s]/g, ""));
-    if (!Number.isInteger(fine) || fine < 0 || fine > 1000000) fail("벌금 단위는 0원 이상 1,000,000원 이하로 입력해 주세요.");
-
-    const editMode = form.get("edit_mode");
-    if (editMode !== "self" && editMode !== "admin_only") fail("기록 모드를 골라 주세요.");
-
-    return {
-        name,
-        min_study_hours: hours(form.get("min_study_hours"), "공부 시간"),
-        bonus_enabled: form.get("bonus_enabled") === "on",
-        bonus_hours: hours(form.get("bonus_hours"), "상점 기준 시간"),
-        fine_unit: fine,
-        default_start_time: normalizeTimeText(form.get("default_start_time")),
-        wake_enabled: form.get("wake_enabled") === "on",
-        wake_time: normalizeTimeText(form.get("wake_time") ?? "07:00"),
-        day_off_limit: dayOffLimit(form.get("day_off_limit")),
-        edit_mode: editMode,
-    };
-}
-
 /**
  * 규칙 칩 하나만 고칠 때 (예전 사이트처럼 칩을 누르면 작은 창): 칸 이름과 입력값 → 바꿀 컬럼 값.
  * 잘못된 값이면 { userMessage } 를 던진다

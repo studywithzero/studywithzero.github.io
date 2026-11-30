@@ -2,7 +2,7 @@
 
 **상태**: 🔄 9단계 – 사용자 설정(구글 로그인)·테스트 대기
 **작성일**: 2026-10-11
-**최종 수정**: 2026-11-27
+**최종 수정**: 2026-11-30
 **참고 문서**: [요구사항](../PLAN.md) · [화면 구조](../IA.md)
 
 ---
@@ -586,3 +586,10 @@ Supabase 접근 토큰이 만료돼서 원격 설정은 Claude가 바꿀 수 없
 - [x] 그룹 관리의 공부 인증 스위치, 장부의 공부 인증 줄, 점수 계산에서 제외 (DB의 cert_enabled·cert_done 칸은 그대로 두고 쓰지 않음)
 - [x] 24.2 글꼴을 예전 사이트처럼 기기 기본 글꼴(system-ui)로 되돌림 (글자 크기는 그대로)
 - [x] 24.3 입금 버튼을 벌금 칸 구석이 아니라 금액 바로 아래(휴대폰은 옆)에 붙여, 화면 비율이 달라도 어색하지 않게. e2e 캡처에 중간 폭(820px) 추가
+
+### 25단계: 안 쓰는 것 정리 (2026-11-30)
+- [x] 25.1 머리글의 규칙 칩 줄 자리(`header-rulebar`)와 관련 스타일 삭제, 화면 어디에도 안 쓰는 CSS 규칙 삭제
+- [x] 25.2 안 쓰는 함수 삭제: `regenerateInviteCode`, `moveItem`, `parseSettingsForm`, `getWeekDates`, `formatTimeTyping`, `src/domain/targets.js` (관련 단위 테스트도)
+- [x] 25.3 마이그레이션 `20261130000000_drop_unused.sql`: `groups.cert_enabled`, `daily_records.cert_done`, `regenerate_invite_code`, `member_day_targets` 삭제. 화면 코드는 이 칸들을 안 쓰므로 원격 적용 전에 배포해도 됨
+- [x] 25.4 머리글의 D-day 칩·그룹 관리·계정 관리 글씨를 굵게
+- [ ] 25.5 원격 SQL 적용 (사용자)

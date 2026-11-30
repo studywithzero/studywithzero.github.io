@@ -29,21 +29,6 @@ export function normalizeTimeText(value) {
     return "08:40";
 }
 
-export function formatTimeTyping(value) {
-    const digits = String(value || "").replace(/[^\d]/g, "").slice(0, 4);
-    if (digits.length <= 1) return digits;
-    // 9 → 93 처럼 시가 될 수 없는 두 자리(24 이상)면 첫 자리만 시로 본다 (93 → 09:3)
-    const hourLength = Number(digits.slice(0, 2)) > 23 ? 1 : 2;
-    const hour = Number(digits.slice(0, hourLength));
-    if (digits.length === hourLength) return String(hour).padStart(2, "0");
-    const minuteDigits = digits.slice(hourLength, hourLength + 2);
-    const minute = Math.min(59, Number(minuteDigits.padEnd(2, "0")));
-    const minuteText = minuteDigits.length === 1
-        ? Number(minuteDigits) > 5 ? "59" : minuteDigits
-        : String(minute).padStart(2, "0");
-    return `${String(hour).padStart(2, "0")}:${minuteText}`;
-}
-
 /** 시·분 칸 입력 정리: 숫자 두 자리까지, max(시 23 / 분 59)를 넘으면 max */
 export function typeClockPart(value, max) {
     const digits = String(value ?? "").replace(/\D/g, "").slice(0, 2);

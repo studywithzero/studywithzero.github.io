@@ -30,24 +30,12 @@
     display: grid;
 }
 
-.grid-cols-1 {
-    grid-template-columns: minmax(0, 1fr);
-}
-
-.grid-cols-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 .grid-cols-8 {
     grid-template-columns: repeat(8, minmax(0, 1fr));
 }
 
 .items-center {
     align-items: center;
-}
-
-.items-start {
-    align-items: flex-start;
 }
 
 .justify-center {
@@ -60,10 +48,6 @@
 
 .text-center {
     text-align: center;
-}
-
-.text-left {
-    text-align: left;
 }
 
 .cursor-pointer {
@@ -110,7 +94,6 @@ body.study-shell ::selection {
 }
 
 .study-header-inner,
-.study-rulebar,
 .study-main {
     width: min(100%, 1120px);
     margin: 0 auto;
@@ -143,18 +126,6 @@ body.study-shell ::selection {
     text-transform: uppercase;
 }
 
-.study-subtitle {
-    margin-top: 5px;
-    color: var(--muted) !important;
-    font-size: 10px !important;
-    font-weight: 400 !important;
-    letter-spacing: 0.12em;
-}
-
-.study-subtitle:empty {
-    display: none;
-}
-
 .study-metrics {
     display: flex;
     flex-wrap: wrap;
@@ -164,9 +135,7 @@ body.study-shell ::selection {
 
 .study-chip,
 .study-chip-button,
-.study-primary-button,
 .study-week-control,
-.study-ghost-button,
 .study-modal-button {
     border: 1px solid var(--faint) !important;
     border-radius: var(--radius) !important;
@@ -200,66 +169,9 @@ body.study-shell ::selection {
 }
 
 .study-chip-button:hover,
-.study-primary-button:hover,
-.study-ghost-button:hover,
 .study-modal-button:hover {
     border-color: var(--ink) !important;
     background: var(--hover-bg) !important;
-}
-
-.study-primary-button {
-    height: 34px;
-    padding: 0 14px !important;
-    background: var(--ink) !important;
-    color: var(--page-bg) !important;
-    font-size: 10px !important;
-    font-weight: 500 !important;
-    text-transform: uppercase;
-}
-
-.study-primary-button:hover {
-    background: #333333 !important;
-    color: #ffffff !important;
-}
-
-.study-rulebar {
-    padding: 0 20px 16px !important;
-}
-
-.study-rulebar p {
-    border-top: 1px dashed var(--faint);
-    padding-top: 10px;
-    color: var(--muted) !important;
-    font-size: 10px !important;
-    font-weight: 400 !important;
-    letter-spacing: 0.03em;
-    line-height: 1.8;
-    text-align: left !important;
-}
-
-.rulebar-setting-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    min-height: 22px;
-    margin: 0 2px;
-    padding: 2px 7px;
-    border: 1px solid var(--faint);
-    border-radius: var(--radius);
-    background: var(--panel-bg);
-    color: var(--ink);
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-}
-
-.rulebar-setting-button i {
-    font-size: 9px;
-}
-
-.rulebar-setting-button:hover {
-    border-color: var(--ink);
-    background: var(--hover-bg);
 }
 
 .study-main {
@@ -333,14 +245,6 @@ body.study-shell ::selection {
     will-change: transform;
 }
 
-.friend-card.is-dragging {
-    z-index: 20;
-    border-color: var(--ink) !important;
-    box-shadow: 0 12px 28px rgb(0 0 0 / 0.08) !important;
-    opacity: 0.92;
-    transform: scale(1.01);
-}
-
 .ledger-row {
     display: grid !important;
     grid-template-columns: minmax(190px, 0.34fr) minmax(560px, 1fr) minmax(190px, 0.24fr);
@@ -398,66 +302,7 @@ body.study-shell ::selection {
     text-transform: uppercase;
 }
 
-.drag-handle {
-    position: absolute;
-    inset: 0 auto 0 0;
-    z-index: 5;
-    width: 18px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: transparent !important;
-    cursor: grab;
-    touch-action: none;
-}
-
-.drag-handle::after {
-    content: "";
-    position: absolute;
-    top: 12px;
-    bottom: 12px;
-    left: 6px;
-    width: 2px;
-    border-radius: 999px;
-    background: var(--quiet);
-    opacity: 0;
-    transition: opacity 120ms ease;
-}
-
-.friend-card:hover .drag-handle::after,
-.friend-card.is-dragging .drag-handle::after {
-    opacity: 0.65;
-}
-
-.friend-card.is-dragging .drag-handle {
-    cursor: grabbing;
-}
-
-.card-hint {
-    color: var(--muted) !important;
-    font-size: 10px !important;
-    font-weight: 400 !important;
-    letter-spacing: 0.05em;
-    line-height: 1.6;
-}
-
-.card-action-link {
-    border: 1px solid var(--faint) !important;
-    border-radius: var(--radius) !important;
-    background: var(--panel-bg) !important;
-    color: var(--ink) !important;
-    padding: 0 12px !important;
-    font-size: 10px !important;
-    line-height: 1;
-    text-decoration: none !important;
-}
-
-.card-action-link:hover {
-    border-color: var(--ink) !important;
-}
-
 .dayoff-button,
-.day-selector,
 .mark-button {
     border: 1px solid var(--faint) !important;
     box-shadow: none !important;
@@ -474,8 +319,7 @@ body.study-shell ::selection {
     line-height: 1 !important;
 }
 
-.ledger-actions .dayoff-button,
-.ledger-actions .card-action-link {
+.ledger-actions .dayoff-button {
     min-height: 32px;
     border-radius: var(--radius) !important;
     padding: 0 12px !important;
@@ -483,8 +327,7 @@ body.study-shell ::selection {
     letter-spacing: 0.04em;
 }
 
-.dayoff-button.is-active,
-.day-selector.is-selected {
+.dayoff-button.is-active {
     border-color: var(--ink) !important;
     background: var(--ink) !important;
     color: var(--page-bg) !important;
@@ -552,24 +395,6 @@ body.study-shell ::selection {
     letter-spacing: 0.08em;
 }
 
-.target-row {
-    background: transparent !important;
-    color: var(--ink) !important;
-    font-size: 9px !important;
-    font-weight: 500 !important;
-}
-
-.target-values {
-    grid-column: span 7;
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    align-items: center;
-    min-height: 22px;
-    border: 1px solid var(--grid);
-    border-radius: var(--radius);
-    background: var(--soft-bg);
-}
-
 .row-label {
     color: var(--muted) !important;
     font-size: 10px !important;
@@ -580,44 +405,12 @@ body.study-shell ::selection {
 }
 
 .card-grid-header .row-label,
-.target-row .row-label,
 .score-row .row-label {
     text-align: center !important;
 }
 
 .score-row {
     border-top: 1px dashed var(--faint) !important;
-}
-
-.score-summary {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0 !important;
-    border-top: 0 !important;
-    background: var(--soft-bg) !important;
-    padding: 0 !important;
-}
-
-.score-summary > div {
-    padding: 10px 8px;
-    border-left: 1px dashed var(--faint);
-}
-
-.score-summary > div:first-child {
-    border-left: 0;
-}
-
-.score-label {
-    color: var(--muted) !important;
-    font-size: 9px !important;
-    font-weight: 400 !important;
-    letter-spacing: 0.12em;
-}
-
-.score-value {
-    color: var(--ink) !important;
-    font-size: 14px !important;
-    font-weight: 600 !important;
 }
 
 .fine-summary {
@@ -695,14 +488,12 @@ body.study-shell ::selection {
     cursor: default !important;
 }
 
-.text-emerald-600,
-.text-emerald-700 {
+.text-emerald-600 {
     color: var(--success) !important;
 }
 
 .text-rose-600,
-.text-rose-700,
-.text-rose-500 {
+.text-rose-700 {
     color: var(--danger) !important;
 }
 
@@ -859,30 +650,6 @@ body.study-shell ::selection {
     margin-bottom: 16px;
 }
 
-.target-week-fields {
-    display: grid;
-    gap: 8px;
-    margin-bottom: 18px;
-}
-
-.target-week-field {
-    display: grid;
-    grid-template-columns: 42px 1fr;
-    align-items: center;
-    gap: 10px;
-    color: var(--muted);
-    font-size: 12px;
-}
-
-.target-week-field input {
-    width: 100%;
-    border: 1px solid var(--faint);
-    border-radius: var(--radius);
-    background: var(--soft-bg);
-    color: var(--ink);
-    padding: 9px 10px;
-}
-
 @media (min-width: 768px) {
     .study-header-inner {
         grid-template-columns: 1fr auto auto;
@@ -892,7 +659,6 @@ body.study-shell ::selection {
 
 @media (min-width: 1280px) {
     .study-header-inner,
-    .study-rulebar,
     .study-main {
         width: min(100%, 1240px);
     }
@@ -936,10 +702,6 @@ body.study-shell ::selection {
         user-select: none;
     }
 
-    .drag-handle {
-        display: none;
-    }
-
     .ledger-row-head,
     .ledger-row-body,
     .ledger-row-foot {
@@ -950,10 +712,6 @@ body.study-shell ::selection {
     .ledger-row-head {
         padding: 12px 12px 10px 18px;
         gap: 12px;
-    }
-
-    .drag-handle::after {
-        display: none;
     }
 
     .ledger-row-body {
@@ -967,20 +725,13 @@ body.study-shell ::selection {
 
     .card-grid > .grid-cols-8,
     .card-grid-header.grid-cols-8,
-    .score-row.grid-cols-8,
-    .target-row.grid-cols-8 {
+    .score-row.grid-cols-8 {
         grid-template-columns: 42px repeat(7, minmax(0, 1fr));
     }
 
     .card-grid-header {
         font-size: 7px !important;
         letter-spacing: 0;
-    }
-
-    .target-values {
-        grid-column: 2 / -1;
-        min-height: 20px;
-        font-size: 8px;
     }
 
     .row-label {

@@ -127,12 +127,6 @@ describe("자율 모드 (기본)", () => {
         expect(row.updated_by).toBe(A.id);
     });
 
-    it("멤버는 본인 요일별 시작 시간을 바꿀 수 있고 남의 것은 못 바꾼다", async () => {
-        ok(await B.client.from("member_day_targets").upsert({ group_id: gid, user_id: B.id, weekday: 0, start_time: "09:00" }));
-        const { error } = await B.client.from("member_day_targets").upsert({ group_id: gid, user_id: A.id, weekday: 0, start_time: "09:00" });
-        expect(error).toBeTruthy();
-    });
-
     it("외부인은 그룹에 기록을 쓸 수 없다", async () => {
         const { error } = await C.client.from("daily_records").upsert(record(gid, C.id, "2026-10-06"));
         expect(error).toBeTruthy();
@@ -209,10 +203,9 @@ describe("멤버 정보", () => {
         expect(error).toBeTruthy();
     });
 
-    it("멤버는 역할 변경·초대 코드 재발급·내보내기·순서 변경을 할 수 없다", async () => {
+    it("멤버는 역할 변경·내보내기·순서 변경을 할 수 없다", async () => {
         for (const [fn, args] of [
             ["set_member_role", { gid, target: B.id, new_role: "admin" }],
-            ["regenerate_invite_code", { gid }],
             ["remove_member", { gid, target: A.id }],
             ["reorder_members", { gid, user_ids: [B.id, A.id] }],
         ]) {
@@ -262,14 +255,12 @@ describe("방장 지정·양도·탈퇴", () => {
         ok(await rpc(A, "transfer_admin", { gid, target: B.id }));
         const roles = Object.fromEntries(ok(await A.client.from("group_members").select("user_id, role").eq("group_id", gid)).map(m => [m.user_id, m.role]));
         expect(roles).toEqual({ [A.id]: "member", [B.id]: "admin" });
-        expect((await rpc(A, "regenerate_invite_code", { gid })).error.message).toBe("not_admin");
+        expect((await rpc(A, "reorder_members", { gid, user_ids: [A.id, B.id] })).error.message).toBe("not_admin");
     });
 
-    it("초대 코드를 재발급하면 옛 코드는 쓸 수 없다", async () => {
-        const newCode = ok(await rpc(B, "regenerate_invite_code", { gid }));
-        expect(newCode).not.toBe(code);
-        expect((await rpc(C, "join_group", { p_code: code, p_nickname: "씨" })).error.message).toBe("invalid_invite_code");
-        expect(ok(await rpc(C, "join_group", { p_code: newCode, p_nickname: "씨" }))).toBe(gid);
+    it("초대 코드 재발급 함수는 없다", async () => {
+        expect((await rpc(B, "regenerate_invite_code", { gid })).error).toBeTruthy();
+        expect(ok(await rpc(C, "join_group", { p_code: code, p_nickname: "씨" }))).toBe(gid);
     });
 
     it("방장은 멤버를 내보낼 수 있고, 나간 멤버의 기록은 그룹에 남는다", async () => {

@@ -77,6 +77,5 @@ export const removeMember = (groupId, userId) => call(supabase.rpc("remove_membe
 
 export const leaveGroup = groupId => call(supabase.rpc("leave_group", { gid: groupId }));
 
-export const regenerateInviteCode = groupId => call(supabase.rpc("regenerate_invite_code", { gid: groupId }));
 
 export const reorderMembers = (groupId, userIds) => call(supabase.rpc("reorder_members", { gid: groupId, user_ids: userIds }));

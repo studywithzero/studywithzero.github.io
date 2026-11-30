@@ -3,6 +3,7 @@
 > 작성일: 2026-10-11
 > 상태: 구현 완료, 테스트 단계 (2026-11-27)
 > 2026-11-27: 친구들 전용 옛 사이트는 더 이상 쓰지 않아 저장소에서 삭제함. 새 서비스가 사이트 기본 주소를 씀
+> 2026-11-30: 화면에서 빠진 기능의 DB(공부 인증 칸, 초대 코드 재발급 함수, 멤버별 요일 시작 시간 표)를 삭제함
 > 2026-11-30: 만들면서 바뀐 내용(한 사람 한 그룹, 월간 현황·공부 인증 삭제, 기상·시작 시간 켜고 끄기, Day Off 주당 횟수, 인원 제한, 디데이 하나)을 반영함. 화면 구성은 [IA.md](IA.md)가 기준
 
 ---
@@ -32,7 +33,7 @@
 - **누구나 그룹 생성 가능.** 생성자가 자동으로 방장이 된다.
 - **한 사용자는 그룹 하나에만 참여** (2026-11-28 변경, 처음에는 여러 그룹 가입이었음). 로그인하면 바로 내 그룹 장부로 간다. 화면에서만 막고 서버 제한은 보류.
 - **초대 방법**: 초대 코드(짧은 문자열). 그룹 추가 화면에 코드를 입력하거나 `#/join/<code>` 주소로 연다.
-  - 초대 코드 재발급은 화면에서 뺐다 (2026-11-28. DB 함수는 남아 있음).
+  - 초대 코드 재발급은 뺐다 (2026-11-28 화면, 2026-11-30 DB 함수까지 삭제).
 - **인원 제한**: 방장이 최대 인원(2~50명)을 정할 수 있다. 비우면 제한 없음. 다 차면 초대 코드로 가입할 수 없다.
 - 그룹 탈퇴 / 방장의 멤버 내보내기. 혼자 남은 사람이 나가면 그룹이 삭제된다.
 
@@ -68,7 +69,7 @@
 ### 2.6 화면 / 기능
 - **주간 장부** (기존 화면): 주차 이동, 멤버 카드, 일별 체크, 일일 점수, 쌓인 벌금, 입금 체크.
 - **월간 벌점 현황**: 만들었다가 삭제함 (2026-11-28).
-- **공부 인증**: 만들었다가 삭제함 (2026-11-29. DB 칸 `cert_enabled`, `cert_done`은 남아 있고 쓰지 않음).
+- **공부 인증**: 만들었다가 삭제함 (2026-11-29 화면, 2026-11-30 DB 칸까지 삭제).
 - **그룹 관리**: 그룹 설정, 디데이, 멤버 목록, 방장 지정/해제/넘기기, 내보내기, 그룹 나가기, 초대 코드.
 - **그룹 추가**: 그룹이 없을 때만. 새 그룹 만들기, 코드로 참여하기.
 - **계정 관리**: 그룹 닉네임 변경, 로그아웃, 회원 탈퇴.
@@ -116,7 +117,6 @@ groups
   bonus_hours        numeric  default 7
   fine_unit          int      default 500
   day_off_limit      smallint null             -- 주당 0~7회, null이면 제한 없음
-  cert_enabled       boolean  default false    -- 공부 인증(삭제됨), 쓰지 않음
   created_by → profiles.id
   created_at
 
@@ -137,17 +137,12 @@ group_members
   start_week         date   -- 점수 계산 시작 주 (기존 master_list 역할)
   PK (group_id, user_id)
 
-member_day_targets   (요일별 목표 시작시간 – 처음 설계. 지금 화면은 그룹 공통 시작 시간만 쓴다)
-  group_id, user_id, weekday(0~6), start_time
-  PK (group_id, user_id, weekday)
-
 daily_records        (일 단위 기록 – 기존 *_done_list 배열 대체)
   group_id, user_id, date
   study_done   boolean null     -- 공부시간 달성
   start_done   boolean null     -- 시작시간 지킴
   wake_done    boolean null     -- 기상 지킴
   bonus_done   boolean null     -- 상점
-  cert_done    boolean null     -- 공부 인증(삭제됨), 쓰지 않음
   is_day_off   boolean default false   -- 주당 횟수는 트리거로 제한
   updated_by → profiles.id
   updated_at
@@ -171,7 +166,7 @@ fine_payments        (벌금 납부 – 기존 Notes.finePaid 대체)
 | groups | 그룹 멤버 | 방장 |
 | group_ddays | 그룹 멤버 | 방장 |
 | group_members | 그룹 멤버 | 본인 닉네임은 본인, role/내보내기는 방장 |
-| daily_records, member_day_targets | 그룹 멤버 | 방장: 전체 / 멤버: `edit_mode='self'`이고 본인 행일 때만 |
+| daily_records | 그룹 멤버 | 방장: 전체 / 멤버: `edit_mode='self'`이고 본인 행일 때만 |
 | fine_payments | 그룹 멤버 | 방장 |
 
 - 그룹 가입은 테이블 직접 insert가 아니라 `join_group(code, nickname)` RPC로만 가능 (인원이 다 차면 거절).

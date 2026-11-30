@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDday, getDday, getWeekDates } from "../../src/domain/dates.js";
+import { formatDday, getDday } from "../../src/domain/dates.js";
 
 describe("getDday", () => {
     it("목표일까지 남은 날짜 수를 센다", () => {
@@ -18,15 +18,6 @@ describe("formatDday", () => {
         [-2, "D+2"],
     ])("%i → %s", (days, label) => {
         expect(formatDday(days)).toBe(label);
-    });
-});
-
-describe("getWeekDates", () => {
-    it("월요일부터 일요일까지 7일을 돌려준다", () => {
-        const week = getWeekDates(0);
-        expect(week).toHaveLength(7);
-        expect(week[0].label).toMatch(/\(월\)$/);
-        expect(week[6].label).toMatch(/\(일\)$/);
     });
 });
 

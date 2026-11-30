@@ -156,7 +156,6 @@ test("방장이 정한 시작 시간이 모든 멤버 장부에 쓰이고, Day O
 
 test("규칙 칩은 보기만 하고, 고치는 건 그룹 관리에서", async () => {
     await visit(pageA, groupUrl("week"));
-    await expect(pageA.locator("#header-rulebar p")).toHaveCount(0); // 규칙 칩 줄 없음
     await pageA.locator("#header-manage").click();
     await expect(pageA).toHaveURL(/\/manage$/);
     await expect(pageA.locator("#header-manage.is-active")).toBeVisible(); // 눌린 상태(회색)

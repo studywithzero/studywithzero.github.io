@@ -35,15 +35,6 @@ describe("기록 저장", () => {
         expect(saved).toEqual({ study_done: false, start_done: true, bonus_done: null, is_day_off: true });
     });
 
-    it("요일별 시작 시간 7개를 한 번에 저장·덮어쓴다", async () => {
-        const times = ["09:00", "08:40", "08:40", "08:40", "08:40", "10:00", "10:30"];
-        const save = list => A.client.from("member_day_targets").upsert(list.map((start_time, weekday) => ({ group_id: gid, user_id: A.id, weekday, start_time })));
-        ok(await save(times));
-        ok(await save(times.map(() => "07:00")));
-        const rows = ok(await A.client.from("member_day_targets").select("weekday, start_time").eq("group_id", gid).order("weekday"));
-        expect(rows.map(r => r.start_time)).toEqual(Array(7).fill("07:00:00"));
-    });
-
     it("1000행이 넘는 기록도 페이지로 나눠 모두 읽는다", async () => {
         const rows = [];
         const start = new Date(2023, 0, 2);
