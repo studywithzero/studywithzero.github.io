@@ -1287,10 +1287,6 @@ button.setting-main {
 .card-grid > .grid-cols-8 {
     grid-template-columns: minmax(96px, 1.5fr) repeat(7, minmax(0, 1fr)) !important;
 }
-/* 상점공시: 점수를 더하는 줄이라 이름을 초록색으로 (○·+점수와 같은 색) */
-.row-label-split .rl-name.is-bonus {
-    color: var(--success);
-}
 @media (max-width: 640px) {
     .card-grid > .grid-cols-8 {
         grid-template-columns: 64px repeat(7, minmax(0, 1fr)) !important;

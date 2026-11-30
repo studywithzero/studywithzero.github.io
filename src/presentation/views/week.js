@@ -34,7 +34,7 @@ function markButton(row, dayIndex, kind, rawValue, day) {
 function markRow(row, kind, name, detail = "") {
     return `
         <div class="grid grid-cols-8 items-center text-center">
-            <div class="row-label row-label-split"><span class="rl-name ${kind === "bonus" ? "is-bonus" : ""}">${escapeHtml(name)}</span>${detail ? `<span class="rl-detail">${escapeHtml(detail)}</span>` : ""}</div>
+            <div class="row-label row-label-split"><span class="rl-name">${escapeHtml(name)}</span>${detail ? `<span class="rl-detail">${escapeHtml(detail)}</span>` : ""}</div>
             ${row.days.map((day, i) => markButton(row, i, kind, day[kind], day)).join("")}
         </div>`;
 }
