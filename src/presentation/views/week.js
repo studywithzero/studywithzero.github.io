@@ -103,7 +103,6 @@ export async function weekTab(body, { group, members, me }) {
                     <h3 id="week-title" class="week-title text-sm md:text-base font-bold text-slate-800 px-2 min-w-[180px] text-center">${first} ~ ${last}</h3>
                     <button type="button" class="study-week-button" data-week="1" aria-label="다음 주">›</button>
                 </div>
-                ${toDateKey(mondayOf(new Date())) !== ledger.mondayKey ? `<button type="button" class="study-chip-button" data-week="0"><span>이번 주</span></button>` : ""}
             </div>
             ${ledger.rows.length === 0
                 ? `<p class="auth-note coming-soon">이 주에는 기록할 멤버가 없어요.</p>`
@@ -144,7 +143,7 @@ export async function weekTab(body, { group, members, me }) {
 
         if (button.dataset.week !== undefined) {
             const step = Number(button.dataset.week);
-            monday = step === 0 ? mondayOf(new Date()) : new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + step * 7);
+            monday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + step * 7);
             mondayByGroup.set(group.id, monday);
             await load();
             return;
