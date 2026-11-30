@@ -592,4 +592,4 @@ Supabase 접근 토큰이 만료돼서 원격 설정은 Claude가 바꿀 수 없
 - [x] 25.2 안 쓰는 함수 삭제: `regenerateInviteCode`, `moveItem`, `parseSettingsForm`, `getWeekDates`, `formatTimeTyping`, `src/domain/targets.js` (관련 단위 테스트도)
 - [x] 25.3 마이그레이션 `20261130000000_drop_unused.sql`: `groups.cert_enabled`, `daily_records.cert_done`, `regenerate_invite_code`, `member_day_targets` 삭제. 화면 코드는 이 칸들을 안 쓰므로 원격 적용 전에 배포해도 됨
 - [x] 25.4 머리글의 D-day 칩·그룹 관리·계정 관리 글씨를 굵게
-- [ ] 25.5 원격 SQL 적용 (사용자)
+- [x] 25.5 원격 SQL 적용 (사용자, 2026-11-30)
