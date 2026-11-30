@@ -82,7 +82,7 @@ export async function enterCodeView(container, { session, navigate }) {
     });
 }
 
-/** 홈: 그룹이 있으면 맨 앞 그룹으로 바로, 없으면 가운데 [그룹 추가] */
+/** 홈: 그룹이 있으면 맨 앞 그룹으로 바로, 없으면 시작하기(만들기·참여하기 카드) */
 export async function groupsView(container, { session, flash, navigate }) {
     const $ = render(container, `<p class="auth-note">불러오는 중...</p>`);
     try {

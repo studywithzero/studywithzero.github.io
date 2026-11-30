@@ -487,7 +487,7 @@ body.is-landing .study-main { padding: 0 !important; }
     white-space: nowrap;
 }
 
-/* 홈: 그룹이 없을 때 가운데 [그룹 추가] */
+/* 홈: 그룹이 없을 때 시작하기 화면 */
 .home-empty {
     min-height: 60vh;
     display: flex;
@@ -1285,11 +1285,21 @@ button.setting-main {
     white-space: nowrap;
 }
 .card-grid > .grid-cols-8 {
-    grid-template-columns: minmax(84px, 1.5fr) repeat(7, minmax(0, 1fr)) !important;
+    grid-template-columns: minmax(96px, 1.5fr) repeat(7, minmax(0, 1fr)) !important;
+}
+/* 상점공시: 점수를 더하는 줄이라 이름을 초록색으로 (○·+점수와 같은 색) */
+.row-label-split .rl-name.is-bonus {
+    color: var(--success);
 }
 @media (max-width: 640px) {
     .card-grid > .grid-cols-8 {
         grid-template-columns: 64px repeat(7, minmax(0, 1fr)) !important;
+    }
+    /* 휴대폰: 줄 이름(4글자) 아래에 기준을 한 줄 더 */
+    .row-label-split {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 1px !important;
     }
 }
 

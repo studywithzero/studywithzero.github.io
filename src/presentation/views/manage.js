@@ -144,7 +144,7 @@ export function manageTab(body, { group, members, me, refresh, navigate }) {
                     </button>
                 </div>
             </div>
-            <p class="auth-note invite-help">친구는 그룹 추가 → 초대받은 그룹 참여에 코드를 입력하면 돼요.</p>
+            <p class="auth-note invite-help">친구는 첫 화면의 그룹 참여하기에서 이 코드를 입력하면 돼요.</p>
         </section></div>`);
 
     // 설정 줄: 누르면 작은 창, 스위치는 바로 저장
