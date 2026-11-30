@@ -88,9 +88,9 @@ body.study-shell ::selection {
     top: 0;
     z-index: 50;
     border-bottom: 1px solid var(--faint) !important;
-    background: color-mix(in srgb, var(--page-bg) 94%, transparent) !important;
+    /* 불투명 배경: 반투명·흐림 층 위 글씨는 맥 Chrome에서 얇게 그려진다 */
+    background: var(--page-bg) !important;
     box-shadow: none !important;
-    backdrop-filter: blur(12px);
 }
 
 .study-header-inner,
